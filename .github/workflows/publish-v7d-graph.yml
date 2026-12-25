@@ -1,0 +1,50 @@
+name: Publish v7d public IDEA graph snapshot
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-v7d-graph.yml'
+      - 'Idea-app/snapshots/v7d-public/manifest.json'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Assemble and verify exact public graph
+        run: |
+          python3 - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          p = Path('Idea-app/snapshots/v7d-public')
+          m = json.loads((p / 'manifest.json').read_text())
+          a = m['archive']
+          expected = '66911d6f0188f74c881dea936ef1a9d8ad5ada77a6c8072894db695c71f0c516'
+          assert a['sha256'] == expected and a['file'] == 'idea-graph-v7d-public.zip'
+          out = p / a['file']
+          with out.open('xb') as f:
+              for i, part in enumerate(a['parts']):
+                  assert part['file'] == a['file'] + f'.part{i:02d}'
+                  b = (p / part['file']).read_bytes()
+                  assert len(b) == part['bytes'] and hashlib.sha256(b).hexdigest() == part['sha256']
+                  f.write(b)
+          assert out.stat().st_size == a['bytes'] and hashlib.sha256(out.read_bytes()).hexdigest() == expected
+          PY
+          python3 Idea-app/snapshots/restore.py Idea-app/snapshots/v7d-public/manifest.json /tmp/idea-v7d-restored
+      - name: Publish immutable release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=graph-v7d-public
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite immutable assets."
+            exit 0
+          fi
+          gh release create "$tag" \
+            Idea-app/snapshots/v7d-public/idea-graph-v7d-public.zip \
+            Idea-app/snapshots/v7d-public/manifest.json \
+            --target "$GITHUB_SHA" \
+            --title "IDEA public graph snapshot v7d" \
+            --notes "Cold-verified native Grafeo public seed. ZIP SHA-256: 66911d6f0188f74c881dea936ef1a9d8ad5ada77a6c8072894db695c71f0c516. See Idea-app/snapshots/README.md for scope, attribution and restore instructions."
