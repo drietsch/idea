@@ -128,3 +128,44 @@ partition/identity adversarial checks. No independent corpus or labels were
 used in implementing these routes. The separately frozen data custodian,
 not this module or development fixture, controls future actual human
 acquisition.
+
+## Verified authored outcome (final integrated runtime)
+
+On the exact final Rust application binary
+`e8646c8b79edf40869405bf2d4158aca79c5dfd4693651c60b00e55becfe8955`,
+the registered acquired syntax prior proposed exactly one bounded,
+conditional candidate for the existing authored sentence. The actual
+label-blind scene projector checked invented complete scene membership;
+no numeral interpretation or target program entered acquisition.
+
+- Native focused tests: 3/3 linked-measurement tests, 4/4 original and new
+  standalone core tests, including malformed annotation/null, exact
+  bank partition/ID, generic human-source bypass and cold forged-record
+  refusal, atomic append, source digest replay, and existing authored
+  correction behavior.
+- Standard actual stdio smoke: 5 linked authored observations (4 known,
+  1 null), 10 core/link records, 2 root records and 1 activation record
+  (5703 → 5716). Remaining finite behaviors 48 → 46 → 2 → 1 → 1.
+  The unique provisional program was equality to 2 on the supplied 0..24
+  domain, learned from the invented labels, not supplied by syntax.
+  Exact historical source/annotation subreceipt replay, malformed receipt,
+  duplicate, direct-feedback refusal and cold status passed; all 16
+  non-lock DB files and the logical graph audit remained unchanged across
+  read-only replay.
+- Sealed-bank actual stdio smoke: 5 authored rows (4 acquisition, 1 held
+  reserved), forged seal/order and reserved-first-start refused before
+  mutation, held reserve measurement refused both before and after
+  activation, 4/4 historical receipt replays, +11 records (5703 → 5714).
+  All 16 non-lock DB files and logical audit remained unchanged across
+  read-only replay. First partial run passed acquisition and activation
+  but stopped at a Python harness argument-shadowing error before final
+  audit; corrected harness on a fresh copy reproduced syntax, root, linked
+  status and activation byte-for-byte and completed all checks.
+  Both bank run logical graph audits were byte-identical; first four typed
+  observations/provenance and Nat status matched the unbanked run exactly.
+
+These are deliberately invented development controls, not evidence of
+human annotation accuracy, confirmed English numerals or broad English
+understanding. Human binding confirmation is still required; no world
+commitment. All external-corpus custody and prospective human release
+checks remain separate from this module and these tests.
