@@ -72,6 +72,11 @@ impl World{
 struct Source{source_id:String,source_kind:String,artifact_sha256:String,license_sha256:String,row_sha256:String,group_sha256:String,scene_sha256:String,projection_sha256:String,annotation_sha256:String,complete_world_attested:bool,interpretation_attested:bool}
 impl Source{
  fn check(&self)->Res<()>{if !id_ok(&self.source_id)||!matches!(self.source_kind.as_str(),"authored_development_control"|"caller_attested_grounded_count_observation")||!self.complete_world_attested||!self.interpretation_attested||[&self.artifact_sha256,&self.license_sha256,&self.row_sha256,&self.group_sha256,&self.scene_sha256,&self.projection_sha256,&self.annotation_sha256].iter().any(|x|!hash_ok(x)){return Err("complete explicit source/projection attestation required".into())}Ok(())}
+ fn standalone_ok(&self)->bool{
+  use super::a9n_count_grounded::{NLVR_SOURCE,NLVR_ARTIFACT,NLVR_LICENSE};
+  self.source_kind=="authored_development_control"&&self.source_id!=NLVR_SOURCE&&
+   self.artifact_sha256!=NLVR_ARTIFACT&&self.license_sha256!=NLVR_LICENSE
+ }
  fn group(&self)->(&str,&str){(&self.artifact_sha256,&self.group_sha256)}
  fn same_row(&self,o:&Self)->bool{self.source_id==o.source_id&&self.source_kind==o.source_kind&&self.artifact_sha256==o.artifact_sha256&&self.license_sha256==o.license_sha256&&self.row_sha256==o.row_sha256&&self.group_sha256==o.group_sha256&&self.scene_sha256==o.scene_sha256&&self.projection_sha256==o.projection_sha256}
 }
@@ -112,12 +117,31 @@ struct State{root:Root,catalog:Catalog,entries:Vec<Observation>,current:Option<P
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Available{available_counts:Vec<usize>}
+/// Prepare the exact existing root record without appending; the grounded
+/// bridge links it atomically with its separate immutable source binding.
+pub(super) fn nat_count_prepare_start(id:&str,spec:Value)->Res<(String,Record)>{
+ let root=Root::start(id,serde_json::from_value(spec)?)?;Ok((key(id),root.record()?))
+}
 impl Store{
  pub fn nat_count_catalog(&self,max_count:usize)->Res<Value>{let c=catalog(max_count)?;Ok(json!({"schema":GRAMMAR,"catalog":c,"finite_domain_only":true,"human_semantics_acquired":false}))}
- pub fn nat_count_start(&mut self,id:&str,spec:Value)->Res<Value>{let root=Root::start(id,serde_json::from_value(spec)?)?;self.append(Book::from([(key(id),root.record()?)]))?;self.nat_count_status(id)}
+ pub fn nat_count_start(&mut self,id:&str,spec:Value)->Res<Value>{
+  if self.book.contains_key(&super::a9n_count_grounded::grounded_key(id)){return Err("grounded inquiry requires linked API".into())}
+  if id.starts_with("natg-")||spec["declared_domain_receipt_sha256"]==super::a9n_count_grounded::NLVR_DOMAIN{
+   return Err("human source/domain requires linked sealed-bank inquiry".into())
+  }
+  let (k,r)=nat_count_prepare_start(id,spec)?;self.append(Book::from([(k,r)]))?;self.nat_count_status(id)}
  fn nat_count_load(&self,id:&str)->Res<State>{
   if !id_ok(id){return Err("invalid Nat inquiry ID".into())}let root_record=self.book.get(&key(id)).ok_or("unknown Nat inquiry")?;let root:Root=serde_json::from_value(root_record.value["root"].clone())?;let c=root.check(id)?;if *root_record!=root.record()?{return Err("stored Nat root mismatch".into())}
-  let mut entries=vec![];let prefix=format!("{}:measurement:",key(id));for (k,r) in self.book.iter().filter(|(k,_)|k.starts_with(&prefix)){let e:Observation=serde_json::from_value(r.value["observation"].clone())?;validate_measurement(&root,&entries,&e)?;if *k!=event_key(id,e.ordinal)||*r!=e.record(id)?{return Err("stored Nat measurement mismatch".into())}entries.push(e);}
+  let is_grounded=self.book.contains_key(&super::a9n_count_grounded::grounded_key(id));
+  if !is_grounded&&(id.starts_with("natg-")||root.declared_domain_receipt_sha256==super::a9n_count_grounded::NLVR_DOMAIN){
+   return Err("standalone Nat root cannot claim human grounded domain".into())
+  }
+  let mut entries=vec![];let prefix=format!("{}:measurement:",key(id));for (k,r) in self.book.iter().filter(|(k,_)|k.starts_with(&prefix)){let e:Observation=serde_json::from_value(r.value["observation"].clone())?;validate_measurement(&root,&entries,&e)?;if !is_grounded&&!e.source.standalone_ok(){
+   return Err("standalone Nat measurement cannot claim human source or reserved pins".into())
+  }if *k!=event_key(id,e.ordinal)||*r!=e.record(id)?{return Err("stored Nat measurement mismatch".into())}entries.push(e);}
+  // Grounded roots must replay exactly one immutable provenance link for
+  // every core observation; a direct or orphan measurement cannot activate.
+  if self.book.contains_key(&super::a9n_count_grounded::grounded_key(id)){super::a9n_count_grounded::replay_grounded_link_records(self,id)?;}
   let current_hash=sha(&entries)?;let prefix=format!("{}:policy:",key(id));let mut current=None;for(k,r)in self.book.iter().filter(|(k,_)|k.starts_with(&prefix)){
    let p:Policy=serde_json::from_value(r.value["policy"].clone())?;let mut found=false;for n in 0..=entries.len(){if sha(&&entries[..n])?==p.history_sha256{if policy(&root,&c,&entries[..n])?.as_ref()!=Some(&p){return Err("historical Nat policy replay mismatch".into())}found=true;break}}
    if !found||*k!=policy_key(id,&p.history_sha256)||*r!=p.record(id)?{return Err("stored Nat policy mismatch".into())}if p.history_sha256==current_hash{current=Some(p)}
@@ -128,11 +152,23 @@ impl Store{
   let mut choices=vec![];if v.conflicts.is_empty(){for n in xs{let t=v.remaining.iter().filter(|h|h.behavior[n]).count();let f=v.remaining.len()-t;choices.push((t.min(f),n,t,f));}}choices.sort_by_key(|x|(std::cmp::Reverse(x.0),x.1));let selection=if let Some(x)=choices.first().filter(|x|x.0>0){Some(json!({"count":x.1,"worst_case_elimination":x.0,"true_hypotheses":x.2,"false_hypotheses":x.3,"selection_id":format!("nat-exp-{}",sha(&(id,&s.catalog.catalog_sha256,sha(&s.entries)?,x))?)}))}else{None};
   Ok(json!({"schema":GRAMMAR,"status":if selection.is_some(){"distinguishing_count_available"}else if ready(&v){"ready_for_activation"}else{"abstain_no_informative_available_count"},"id":id,"history_sha256":sha(&s.entries)?,"catalog_sha256":s.catalog.catalog_sha256,"selection":selection,"required_zero_witness":!v.known_zero,"required_known_groups":3usize.saturating_sub(v.known_groups),"label_seen_by_selector":false,"human_semantics_acquired":false}))
  }
- fn nat_count_commit(&mut self,id:&str,request:Value,correction:bool)->Res<Value>{if request.get("truth").is_none(){return Err("explicit true/false/null measurement required".into())}let f:Feedback=serde_json::from_value(request)?;if !f.persist_measurement||f.supersedes_measurement_id.is_some()!=correction{return Err("wrong measurement/correction mode or missing persistence permission".into())}let s=self.nat_count_load(id)?;let w=f.world.normalize(s.root.max_count)?;let supersedes_ordinal=f.supersedes_measurement_id.as_ref().and_then(|id|s.entries.iter().find(|p|&p.measurement_id==id).map(|p|p.ordinal));let e=Observation{schema:GRAMMAR.into(),ordinal:s.entries.len(),measurement_id:f.measurement_id,root_sha256:sha(&s.root)?,previous_history_sha256:sha(&s.entries)?,count:w.count(),world:w,truth:f.truth,source:f.source,supersedes_measurement_id:f.supersedes_measurement_id,supersedes_ordinal};validate_measurement(&s.root,&s.entries,&e)?;self.append(Book::from([(event_key(id,e.ordinal),e.record(id)?)]))?;self.nat_count_status(id)}
+ /// Prepare and validate the same exact observation record used by the
+ /// generic APIs. Grounded bridge appends this record and its provenance
+ /// link in one immutable committed batch; no partial core observation.
+ pub(super) fn nat_count_prepare_measurement(&self,id:&str,request:Value,correction:bool)->Res<(String,Record)>{
+  if request.get("truth").is_none(){return Err("explicit true/false/null measurement required".into())}let f:Feedback=serde_json::from_value(request)?;if !f.persist_measurement||f.supersedes_measurement_id.is_some()!=correction{return Err("wrong measurement/correction mode or missing persistence permission".into())}let s=self.nat_count_load(id)?;if !self.book.contains_key(&super::a9n_count_grounded::grounded_key(id))&&!f.source.standalone_ok(){
+   return Err("standalone Nat measurement requires authored source, excluding reserved human source pins".into())
+  }let w=f.world.normalize(s.root.max_count)?;let supersedes_ordinal=f.supersedes_measurement_id.as_ref().and_then(|id|s.entries.iter().find(|p|&p.measurement_id==id).map(|p|p.ordinal));let e=Observation{schema:GRAMMAR.into(),ordinal:s.entries.len(),measurement_id:f.measurement_id,root_sha256:sha(&s.root)?,previous_history_sha256:sha(&s.entries)?,count:w.count(),world:w,truth:f.truth,source:f.source,supersedes_measurement_id:f.supersedes_measurement_id,supersedes_ordinal};validate_measurement(&s.root,&s.entries,&e)?;Ok((event_key(id,e.ordinal),e.record(id)?))
+ }
+ fn nat_count_commit(&mut self,id:&str,request:Value,correction:bool)->Res<Value>{
+  if self.book.contains_key(&super::a9n_count_grounded::grounded_key(id)){return Err("grounded measurements require atomically linked verified projection and annotation; direct generic feedback refused".into())}
+  let(k,r)=self.nat_count_prepare_measurement(id,request,correction)?;self.append(Book::from([(k,r)]))?;self.nat_count_status(id)
+ }
  pub fn nat_count_observe(&mut self,id:&str,request:Value)->Res<Value>{self.nat_count_commit(id,request,false)}
  pub fn nat_count_challenge(&mut self,id:&str,request:Value)->Res<Value>{self.nat_count_commit(id,request,true)}
  pub fn nat_count_activate(&mut self,id:&str)->Res<Value>{let s=self.nat_count_load(id)?;let p=policy(&s.root,&s.catalog,&s.entries)?.ok_or("unique full-domain behavior, both labels, zero witness and three groups required")?;self.append(Book::from([(policy_key(id,&p.history_sha256),p.record(id)?)]))?;self.nat_count_status(id)}
  pub fn nat_count_apply(&self,id:&str,world:Value)->Res<Value>{let s=self.nat_count_load(id)?;let request_sha256=sha(&world)?;let w:World=serde_json::from_value(world)?;let history=sha(&s.entries)?;let base=json!({"schema":GRAMMAR,"id":id,"root_sha256":sha(&s.root)?,"history_sha256":history,"catalog_sha256":s.catalog.catalog_sha256,"request_world_sha256":request_sha256,"raw_source_verified":false,"human_semantics_acquired":false,"world_commitment":false,"answer":null});let mut out=base;
+  if self.book.contains_key(&super::a9n_count_grounded::grounded_key(id)){out["human_binding_confirmation_required"]=json!(true);}
   if w.complete_ids.len()>s.root.max_count||w.members.len()>s.root.max_count{out["status"]=json!("abstain_outside_declared_count_domain");return Ok(out)}
   let Ok(w)=w.normalize(s.root.max_count)else{out["status"]=json!("abstain_incomplete_or_invalid_membership");return Ok(out)};
   let Some(p)=s.current else{out["status"]=json!("abstain_no_current_policy");return Ok(out)};let n=w.count();let a=p.candidate.ast.execute(n,s.root.max_count)?;let independent=p.candidate.ast.independent(s.root.max_count)?;if independent!=p.candidate.behavior||a!=independent[n]{return Err("independent Nat AST/behavior mismatch".into())}
@@ -164,6 +200,34 @@ mod tests{
   let mut c=fb("correction","conflict-group",5,Some(true));c["supersedes_measurement_id"]=json!("conflict");s.nat_count_challenge("lab",c.clone()).unwrap();assert!(s.nat_count_challenge("lab",c).is_err());assert_eq!(s.nat_count_apply("lab",w(5,12)).unwrap()["status"],"abstain_no_current_policy");s.nat_count_activate("lab").unwrap();corrected=s.nat_count_apply("lab",w(5,12)).unwrap();assert_ne!(receipt["policy_sha256"],corrected["policy_sha256"]);
   }
   let before=fs::read(&path).unwrap();{let s=Store::open(&path).unwrap();assert_eq!(s.nat_count_apply("lab",w(5,12)).unwrap(),corrected);assert!(s.nat_count_verify("lab",w(5,12),receipt).is_err());assert!(s.nat_count_verify("lab",w(5,12),corrected).is_ok());}assert_eq!(fs::read(&path).unwrap(),before);
+ }
+ #[test]
+ fn standalone_reserved_source_and_cold_forgery_refused(){
+  use super::super::a9n_count_grounded::{HUMAN,NLVR_SOURCE,NLVR_ARTIFACT,NLVR_LICENSE,NLVR_DOMAIN};
+  let t=Temp::new();let path=t.0.join("nat.grafeo");let mut s=Store::open(&path).unwrap();
+  let mut domain=spec("opaque-authored-control");domain["declared_domain_receipt_sha256"]=json!(NLVR_DOMAIN);
+  assert!(s.nat_count_start("standalone-domain-forged",domain).is_err());
+  assert!(s.nat_count_start("natg-forged",spec("opaque-authored-control")).is_err());
+  s.nat_count_start("standalone-control",spec("opaque-authored-control")).unwrap();
+  let before=s.book.clone();let mut human=fb("synthetic-human-metadata","synthetic-human-group",2,None);
+  human["source"]["source_kind"]=json!(HUMAN);
+  assert!(s.nat_count_observe("standalone-control",human.clone()).is_err());
+  for (field,pin) in [("source_id",NLVR_SOURCE),("artifact_sha256",NLVR_ARTIFACT),("license_sha256",NLVR_LICENSE)]{
+   let mut x=fb("synthetic-pin-metadata","synthetic-pin-group",2,None);x["source"][field]=json!(pin);
+   assert!(s.nat_count_observe("standalone-control",x).is_err());
+  }
+  assert_eq!(s.book,before);
+  // Construct an exact internally shaped legacy record to test cold
+  // rejection of a persisted bypass, not only the public write endpoint.
+  let state=s.nat_count_load("standalone-control").unwrap();let f:Feedback=serde_json::from_value(human).unwrap();
+  let world=f.world.normalize(state.root.max_count).unwrap();
+  let e=Observation{schema:GRAMMAR.into(),ordinal:0,measurement_id:f.measurement_id,root_sha256:sha(&state.root).unwrap(),
+   previous_history_sha256:sha(&state.entries).unwrap(),count:world.count(),world,truth:f.truth,source:f.source,
+   supersedes_measurement_id:None,supersedes_ordinal:None};
+  let id="standalone-control";
+  s.append(Book::from([(event_key(id,0),e.record(id).unwrap())])).unwrap();
+  assert!(s.nat_count_status(id).is_err());s.close().unwrap();
+  let x=Store::open(&path).unwrap();assert!(x.nat_count_status(id).is_err());x.close().unwrap();
  }
  #[test]
  fn constant_or_missing_zero_cannot_activate(){let c=catalog(4).unwrap();let r=Root::start("lab",serde_json::from_value(spec("opaque-77")).unwrap()).unwrap();assert!(!ready(&version(&c,&[])));assert!(r.check("other").is_err());let mut bad=w(3,5);bad["complete_ids"]=json!(["a","a"]);assert!(serde_json::from_value::<World>(bad).unwrap().normalize(12).is_err());let mut request=fb("m","g",2,None);request["target"]=json!(2);assert!(serde_json::from_value::<Feedback>(request).is_err());}

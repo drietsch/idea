@@ -1,0 +1,504 @@
+{
+  "scope": "synthetic authored operational control only; no human source label, no independent corpus",
+  "sentence": "There are two blue circles.",
+  "inquiry_id": "a9n-bridge-authored-inquiry",
+  "source_id": "a9n-bridge-authored-source",
+  "source_kind": "authored_development_control",
+  "artifact_receipt_text": "a9n-bridge-authored-artifact-v1",
+  "license_receipt_text": "a9n-bridge-authored-license-v1",
+  "domain_custodian_receipt_text": "a9n-bridge-authored-domain-custodian-v1",
+  "projection_custodian_receipt_prefix": "a9n-bridge-authored-source-attestation:",
+  "annotation_custodian_receipt_prefix": "a9n-bridge-authored-label-custodian:",
+  "rows": [
+    {
+      "row_id": "a9n-bridge-private-row-0",
+      "presentation_group_id": "a9n-bridge-private-group-0",
+      "measurement_id": "a9n-m0",
+      "structured_rep": [
+        [
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 0,
+            "y_loc": 0
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 12,
+            "y_loc": 0
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 24,
+            "y_loc": 0
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 36,
+            "y_loc": 0
+          }
+        ],
+        [
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 0,
+            "y_loc": 12
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 12,
+            "y_loc": 12
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 24,
+            "y_loc": 12
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 36,
+            "y_loc": 12
+          }
+        ],
+        [
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 0,
+            "y_loc": 24
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 12,
+            "y_loc": 24
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 24,
+            "y_loc": 24
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 36,
+            "y_loc": 24
+          }
+        ]
+      ],
+      "invented_truth": false
+    },
+    {
+      "row_id": "a9n-bridge-private-row-1",
+      "presentation_group_id": "a9n-bridge-private-group-1",
+      "measurement_id": "a9n-m1",
+      "structured_rep": [
+        [
+          {
+            "type": "circle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 0,
+            "y_loc": 0
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 12,
+            "y_loc": 0
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 24,
+            "y_loc": 0
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 36,
+            "y_loc": 0
+          }
+        ],
+        [
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 0,
+            "y_loc": 12
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 12,
+            "y_loc": 12
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 24,
+            "y_loc": 12
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 36,
+            "y_loc": 12
+          }
+        ],
+        [
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 0,
+            "y_loc": 24
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 12,
+            "y_loc": 24
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 24,
+            "y_loc": 24
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 36,
+            "y_loc": 24
+          }
+        ]
+      ],
+      "invented_truth": false
+    },
+    {
+      "row_id": "a9n-bridge-private-row-2",
+      "presentation_group_id": "a9n-bridge-private-group-2",
+      "measurement_id": "a9n-m2",
+      "structured_rep": [
+        [
+          {
+            "type": "circle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 0,
+            "y_loc": 0
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 12,
+            "y_loc": 0
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 24,
+            "y_loc": 0
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 36,
+            "y_loc": 0
+          }
+        ],
+        [
+          {
+            "type": "circle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 0,
+            "y_loc": 12
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 12,
+            "y_loc": 12
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 24,
+            "y_loc": 12
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 36,
+            "y_loc": 12
+          }
+        ],
+        [
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 0,
+            "y_loc": 24
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 12,
+            "y_loc": 24
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 24,
+            "y_loc": 24
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 36,
+            "y_loc": 24
+          }
+        ]
+      ],
+      "invented_truth": true
+    },
+    {
+      "row_id": "a9n-bridge-private-row-3",
+      "presentation_group_id": "a9n-bridge-private-group-3",
+      "measurement_id": "a9n-m3",
+      "structured_rep": [
+        [
+          {
+            "type": "circle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 0,
+            "y_loc": 0
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 12,
+            "y_loc": 0
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 24,
+            "y_loc": 0
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 36,
+            "y_loc": 0
+          }
+        ],
+        [
+          {
+            "type": "circle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 0,
+            "y_loc": 12
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 12,
+            "y_loc": 12
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 24,
+            "y_loc": 12
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 36,
+            "y_loc": 12
+          }
+        ],
+        [
+          {
+            "type": "circle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 0,
+            "y_loc": 24
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 12,
+            "y_loc": 24
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 24,
+            "y_loc": 24
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 36,
+            "y_loc": 24
+          }
+        ]
+      ],
+      "invented_truth": false
+    },
+    {
+      "row_id": "a9n-bridge-private-row-4",
+      "presentation_group_id": "a9n-bridge-private-group-4",
+      "measurement_id": "a9n-m4",
+      "structured_rep": [
+        [
+          {
+            "type": "circle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 0,
+            "y_loc": 0
+          },
+          {
+            "type": "circle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 12,
+            "y_loc": 0
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 24,
+            "y_loc": 0
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 36,
+            "y_loc": 0
+          }
+        ],
+        [
+          {
+            "type": "circle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 0,
+            "y_loc": 12
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 12,
+            "y_loc": 12
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 24,
+            "y_loc": 12
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 36,
+            "y_loc": 12
+          }
+        ],
+        [
+          {
+            "type": "circle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 0,
+            "y_loc": 24
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 12,
+            "y_loc": 24
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 24,
+            "y_loc": 24
+          },
+          {
+            "type": "triangle",
+            "color": "#0099ff",
+            "size": 10,
+            "x_loc": 36,
+            "y_loc": 24
+          }
+        ]
+      ],
+      "invented_truth": null
+    }
+  ]
+}

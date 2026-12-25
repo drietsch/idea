@@ -185,6 +185,16 @@
       <div class="feedback-buttons"><button type="button" class="outline" id="structured-scene-propose">Find exact scene construction</button><button type="button" class="primary" id="structured-scene-project" disabled data-locked="true">Project complete membership</button></div>
       <div id="structured-scene-result" class="teach-state" aria-live="polite"><div class="empty">No scene reading selected. Unresolved interpretations are withheld.</div></div>
     </details>
+    <details class="advanced observe-form"><summary>Inspect a whole-scene counting construction (A9n)</summary>
+      <p class="hint">Number words are opaque source spans. The local shape/colour contract is supplied for projection, but the English number meaning is not assumed. Box-relative readings and unresolved scopes abstain.</p>
+      <label>Exact existential sentence<textarea id="nat-count-sentence" rows="2" maxlength="1024" placeholder="There are two blue circles."></textarea></label>
+      <div class="feedback-buttons"><button type="button" class="outline" id="nat-count-propose">Find exact count construction</button></div>
+      <div id="nat-count-syntax-result" class="teach-state" aria-live="polite"><div class="empty">No count construction selected.</div></div>
+      <label>Complete attested projection request (JSON)<textarea id="nat-count-scene-request" rows="5" maxlength="100000" placeholder='{"sentence":"…","candidate_id":"natc-…","structured_rep":[[],[],[]],"source":{…}}'></textarea></label>
+      <p class="hint">Paste an exact source receipt and complete three-box scene. This view does not read a corpus, fabricate attestation, record a judgment, or teach a program.</p>
+      <div class="feedback-buttons"><button type="button" class="primary" id="nat-count-project">Verify full count projection</button><button type="button" class="outline" id="nat-count-project-replay" disabled data-locked="true">Replay exact projection receipt</button></div>
+      <div id="nat-count-scene-result" class="teach-state" aria-live="polite"><div class="empty">No count world projected.</div></div>
+    </details>
     <div class="observe-form" id="grounded-operator-selection"><p class="hint">No reading selected.</p></div>
     <div class="observe-form">
       <label class="check"><input type="checkbox" id="grounded-start-consent">Allow a persistent construction inquiry and assume the complete finite grammar and 1–4 entity worlds. This does not assume the operator's meaning.</label>
