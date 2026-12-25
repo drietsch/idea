@@ -101,7 +101,7 @@ impl Store{
     pub fn grounded_procedural_start(&mut self,request:Value)->Res<Value>{
         let r:Start=serde_json::from_value(request)?;
         if !r.closed_grammar_domain_attested||!r.persist_construction{return Err("explicit closed grammar and construction persistence consent required".into())}
-        let p=self.grounded_operator_propose(&r.sentence)?;
+        let p=self.grounded_operator_propose_for_candidate(&r.sentence,&r.candidate_id)?;
         let c=chosen(&p,&r.candidate_id)?;
         let id=c["construction_id"].as_str().ok_or("missing construction ID")?.to_owned();
         // Keep exact graph construction root; a partial crash can leave an
@@ -113,7 +113,23 @@ impl Store{
     pub fn grounded_procedural_status(&self,id:&str)->Res<Value>{
         let stored=self.grounded_operator_status(id)?;
         let h=self.procedural_measurement_history(id)?;
-        linked_history(id,&stored,&h)
+        let mut status=linked_history(id,&stored,&h)?;
+        // Structured-world measurements must be linked to the exact original
+        // scene receipt before operational use. The normal copular A9j path
+        // and its existing hashes are unchanged. Historical links must also
+        // survive exact replay, including explicit source-row corrections.
+        if stored["construction"]["projection"]=="a9_structured_nlvr_syntax_only"{
+            let mut missing=Vec::new();
+            for x in stored["evidence"].as_array().ok_or("missing structured grounding history")?{
+                let e:Evidence=serde_json::from_value(x["evidence"].clone())?;
+                let key=event_key(id,&e.attestation.measurement_id);
+                if !self.structured_scene_evidence_link_present(&key,&sha(&e)?)?{missing.push(key);}
+            }
+            status["structured_scene_provenance_required"]=json!(true);
+            status["missing_structured_scene_links"]=json!(missing);
+            if !missing.is_empty(){status["operational_history_exactly_grounded"]=json!(false);status["status"]=json!("withheld_unlinked_structured_scene_provenance");}
+        }
+        Ok(status)
     }
     pub fn grounded_procedural_next(&self,id:&str)->Res<Value>{
         let stored=self.grounded_operator_status(id)?;
@@ -131,9 +147,12 @@ impl Store{
         self.grounded_operator_status(id)?;
         let r=parse_request(request.clone())?;
         if !r.persist_attested_evidence||r.supersedes_measurement_id.is_some(){return Err("active observation requires explicit persistence and no correction target".into())}
-        let p=self.grounded_operator_propose(&r.sentence)?;
+        let p=self.grounded_operator_propose_for_candidate(&r.sentence,&r.candidate_id)?;
         let (e,c)=preparation(&r,&p)?;
         if e.construction_id!=id{return Err("raw sentence belongs to a different construction".into())}
+        if c["projection"]=="a9_structured_nlvr_syntax_only" && !self.structured_scene_evidence_link_present(&event_key(id,&e.attestation.measurement_id),&sha(&e)?)?{
+            return Err("record and verify exact structured scene provenance before operational feedback".into())
+        }
         let h=self.procedural_measurement_history(id)?;
         let mid=measurement_id(&e)?;
         for m in history_measurements(&h)?{
@@ -158,9 +177,12 @@ impl Store{
         let stored=self.grounded_operator_status(id)?;
         let r=parse_request(request.clone())?;
         if !r.persist_attested_evidence{return Err("challenge requires explicit evidence persistence".into())}
-        let p=self.grounded_operator_propose(&r.sentence)?;
+        let p=self.grounded_operator_propose_for_candidate(&r.sentence,&r.candidate_id)?;
         let (e,c)=preparation(&r,&p)?;
         if e.construction_id!=id{return Err("raw sentence belongs to a different construction".into())}
+        if c["projection"]=="a9_structured_nlvr_syntax_only" && !self.structured_scene_evidence_link_present(&event_key(id,&e.attestation.measurement_id),&sha(&e)?)?{
+            return Err("record and verify exact structured scene provenance before operational feedback".into())
+        }
         let h=self.procedural_measurement_history(id)?;
         let ms=history_measurements(&h)?;
         let mid=measurement_id(&e)?;
@@ -203,7 +225,7 @@ impl Store{
             !matches!(r.mode.as_str(),"caller_attested_scoped"|"controlled_development"){
             return Err("explicit scoped application assumptions required".into())
         }
-        let p=self.grounded_operator_propose(&r.sentence)?;
+        let p=self.grounded_operator_propose_for_candidate(&r.sentence,&r.candidate_id)?;
         let c=chosen(&p,&r.candidate_id)?;
         let id=c["construction_id"].as_str().ok_or("missing construction ID")?;
         let s=self.grounded_procedural_status(id)?;

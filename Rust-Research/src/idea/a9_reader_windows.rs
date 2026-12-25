@@ -25,7 +25,7 @@ const METADATA_RESERVE:usize=256*1024;
 // reader after this elapsed time. It does NOT interrupt an in-progress call.
 const MAX_SCHEDULE_ELAPSED:Duration=Duration::from_secs(30);
 
-fn text_sha(s:&str)->String{format!("{:x}",Sha256::digest(s.as_bytes()))}
+pub(super) fn text_sha(s:&str)->String{format!("{:x}",Sha256::digest(s.as_bytes()))}
 fn span_meta(r:&Range<usize>)->Value{json!({"start_byte":r.start,"end_byte":r.end})}
 fn range(v:&Value)->Res<Range<usize>>{
     let a:usize=v["start_byte"].as_u64().ok_or("missing source span start")?.try_into()?;
@@ -45,13 +45,13 @@ fn array<'a>(v:&'a Value,k:&str)->Res<&'a Vec<Value>>{
 }
 
 #[derive(Clone,Debug)]
-struct Block{index:usize,range:Range<usize>,periods:usize}
+pub(super) struct Block{pub(super) index:usize,pub(super) range:Range<usize>,pub(super) periods:usize}
 #[derive(Clone,Debug)]
-struct Window{index:usize,range:Range<usize>,blocks:Vec<usize>,periods:usize}
+pub(super) struct Window{pub(super) index:usize,pub(super) range:Range<usize>,pub(super) blocks:Vec<usize>,pub(super) periods:usize}
 #[derive(Clone,Debug)]
-struct Withheld{block:Block,reason:&'static str}
+pub(super) struct Withheld{pub(super) block:Block,pub(super) reason:&'static str}
 #[derive(Debug)]
-struct Plan{blocks:usize,windows:Vec<Window>,withheld:Vec<Withheld>}
+pub(super) struct Plan{pub(super) blocks:usize,pub(super) windows:Vec<Window>,pub(super) withheld:Vec<Withheld>}
 
 fn blocks(p:&str)->Res<Vec<Block>>{
     let mut out=Vec::new();
@@ -79,7 +79,7 @@ fn blocks(p:&str)->Res<Vec<Block>>{
     Ok(out)
 }
 
-fn plan(p:&str)->Res<Plan>{
+pub(super) fn plan(p:&str)->Res<Plan>{
     let blocks=blocks(p)?;
     let mut windows:Vec<Window>=Vec::new();
     let mut withheld=Vec::new();
@@ -111,7 +111,7 @@ fn plan(p:&str)->Res<Plan>{
     Ok(Plan{blocks:blocks.len(),windows,withheld})
 }
 
-fn window_id(source_sha:&str,w:&Window)->String{
+pub(super) fn window_id(source_sha:&str,w:&Window)->String{
     format!("a9-window-{source_sha}-{}-{}-{}",w.index,w.range.start,w.range.end)
 }
 fn map_span(passage:&str,w:&Window,v:&Value)->Res<Value>{
@@ -136,7 +136,7 @@ fn no_world(v:&Value)->bool{
 /// Validate exact source hashes, local receipt envelope and all translated
 /// original-coordinate spans. The local joined-coordinate proof remains
 /// immutable in its own receipt. It is not translated into a global proof.
-fn map_local(passage:&str,question:&str,w:&Window,local:&Value,id:&str)->Res<(Vec<Value>,Vec<Value>,Vec<Value>,usize,bool)>{
+pub(super) fn map_local(passage:&str,question:&str,w:&Window,local:&Value,id:&str)->Res<(Vec<Value>,Vec<Value>,Vec<Value>,usize,bool)>{
     let text=passage.get(w.range.clone()).ok_or("invalid local source window")?;
     let local_sha=text_sha(text);
     if local["schema"]!="idea-a9-evidence-reader-v1"||local["source_sha256"]!=local_sha
@@ -258,7 +258,7 @@ impl Write for BudgetWriter{
     }
     fn flush(&mut self)->io::Result<()>{Ok(())}
 }
-fn encoded_len(v:&Value,max:usize)->Option<usize>{
+pub(super) fn encoded_len(v:&Value,max:usize)->Option<usize>{
     let mut w=BudgetWriter{n:0,max};
     serde_json::to_writer(&mut w,v).ok().map(|_|w.n)
 }
@@ -287,6 +287,13 @@ impl Store{
     /// Read long documents as independent windows of complete explicit blocks.
     /// No raw source persisted, no cross-window equality or deduction.
     pub fn a9_read_evidence_windows(&self,passage:&str,question:&str)->Res<Value>{
+        self.a9_read_evidence_windows_inner(passage,question,None)
+    }
+    /// Opt-in scheduling only; the same planner, local reader and remapper.
+    pub fn a9_read_evidence_windows_attention(&self,passage:&str,question:&str,request:Value)->Res<Value>{
+        self.a9_read_evidence_windows_inner(passage,question,Some(&request))
+    }
+    fn a9_read_evidence_windows_inner(&self,passage:&str,question:&str,request:Option<&Value>)->Res<Value>{
         let mut root=base(passage,question);
         if passage.is_empty()||passage.len()>MAX_PASSAGE_BYTES||question.is_empty()||question.len()>MAX_QUESTION_BYTES{
             root["status"]=json!("unknown_resource_limit");root["reason"]=json!("document_or_question_budget");
@@ -306,31 +313,47 @@ impl Store{
         let mut n_calls=0usize;let mut n_witnesses=0usize;let mut used=METADATA_RESERVE;
         let mut resource_limited=!p.withheld.is_empty();
         let begin=Instant::now();
-        for w in &p.windows{
+        let schedule=request.map(|r|super::a9_window_attention::schedule(self,passage,question,&p.windows,r,&begin));
+        let order:Vec<usize>=schedule.as_ref().map_or_else(||(0..p.windows.len()).collect(),|s|s.order.clone());
+        let call_budget=schedule.as_ref().map_or(MAX_LOCAL_CALLS,|s|s.call_budget);
+        if let Some(s)=&schedule{
+            root["attention"]=s.metadata.clone();root["evaluation_order"]=json!(order);
+        }
+        let annotate=|mut row:Value,index:usize,attempt:Option<usize>|{
+            if let Some(s)=&schedule{
+                row["attempted"]=json!(attempt.is_some());row["attempt_sequence"]=json!(attempt);
+                row["schedule_reason"]=s.windows[index]["schedule_reason"].clone();
+                row["attention_features"]=s.windows[index]["attention_features"].clone();
+                row["attention_priority"]=s.windows[index]["attention_priority"].clone();
+            }
+            row
+        };
+        for &i in &order{
+            let w=&p.windows[i];
             let id=window_id(&source_sha,w);
-            let stop=if n_calls>=MAX_LOCAL_CALLS{Some("unresolved_window_count_budget")}
+            let stop=if n_calls>=call_budget{Some("unresolved_window_count_budget")}
                 else if begin.elapsed()>=MAX_SCHEDULE_ELAPSED{Some("unresolved_cooperative_time_budget")}
                 else if used>=MAX_OUTPUT_BYTES{Some("unresolved_output_budget")}else{None};
-            if let Some(reason)=stop{resource_limited=true;windows.push(unresolved_window(w,&id,reason));continue}
+            if let Some(reason)=stop{resource_limited=true;windows.push(annotate(unresolved_window(w,&id,reason),i,None));continue}
             n_calls+=1;
             let source=passage.get(w.range.clone()).ok_or("planned window invalid UTF8 range")?;
             let local=match self.a9_read_evidence(source,question){
                 Ok(x)=>x,
-                Err(_)=>{windows.push(unresolved_window(w,&id,"unresolved_local_reader_error"));continue}
+                Err(_)=>{windows.push(annotate(unresolved_window(w,&id,"unresolved_local_reader_error"),i,Some(n_calls)));continue}
             };
             // Prevent duplicated local receipt/mapped candidate construction
             // from growing without bound; the core call's own return is already
             // materialized, so this is not a hard in-call memory interruption.
             if encoded_len(&local,MAX_WINDOW_OUTPUT_BYTES).is_none(){
-                resource_limited=true;windows.push(unresolved_window(w,&id,"unresolved_output_budget"));continue
+                resource_limited=true;windows.push(annotate(unresolved_window(w,&id,"unresolved_output_budget"),i,Some(n_calls)));continue
             }
             let (mapped,admitted,rejected,n,unresolved)=match map_local(passage,question,w,&local,&id){
                 Ok(x)=>x,
-                Err(_)=>{windows.push(unresolved_window(w,&id,"unresolved_local_receipt_or_span"));continue}
+                Err(_)=>{windows.push(annotate(unresolved_window(w,&id,"unresolved_local_receipt_or_span"),i,Some(n_calls)));continue}
             };
             if local["status"]=="unknown_resource_limit"{resource_limited=true;}
             if candidates.len()+mapped.len()>MAX_EXPORTED_CANDIDATES||n_witnesses+n>MAX_EXPORTED_WITNESSES{
-                resource_limited=true;windows.push(unresolved_window(w,&id,"unresolved_witness_budget"));continue
+                resource_limited=true;windows.push(annotate(unresolved_window(w,&id,"unresolved_witness_budget"),i,Some(n_calls)));continue
             }
             let local_status=str_field(&local,"status")?.to_owned();
             let local_digest=sha(&local)?;
@@ -341,16 +364,22 @@ impl Store{
                 "local_receipt_sha256":local_digest,"local_receipt_coordinate_system":
                     "local reader original spans are window-relative; joined execution is local internal coordinates",
                 "local_receipt":local});
+            let row=annotate(row,i,Some(n_calls));
             let m=Value::Array(mapped);
             let row_bytes=encoded_len(&row,MAX_WINDOW_OUTPUT_BYTES);
             let candidate_bytes=encoded_len(&m,MAX_WINDOW_OUTPUT_BYTES);
             if row_bytes.zip(candidate_bytes).is_none_or(|(a,b)|a+b>MAX_WINDOW_OUTPUT_BYTES||used+a+b+16>MAX_OUTPUT_BYTES){
-                resource_limited=true;windows.push(unresolved_window(w,&id,"unresolved_output_budget"));continue
+                resource_limited=true;windows.push(annotate(unresolved_window(w,&id,"unresolved_output_budget"),i,Some(n_calls)));continue
             }
             used+=row_bytes.unwrap()+candidate_bytes.unwrap()+16;
             n_witnesses+=n;
             candidates.extend(m.as_array().expect("mapped candidates").iter().cloned());
             windows.push(row);
+        }
+        if schedule.is_some(){
+            windows.sort_by_key(|w|w["window_index"].as_u64().unwrap_or(u64::MAX));
+            let idx:BTreeMap<_,_>=windows.iter().filter_map(|w|Some((w["window_id"].as_str()?.to_owned(),w["window_index"].as_u64()?))).collect();
+            candidates.sort_by_key(|c|(idx.get(c["window_id"].as_str().unwrap_or("")).copied().unwrap_or(u64::MAX),c["local_candidate_index"].as_u64().unwrap_or(u64::MAX)));
         }
         let unresolved_windows=windows.iter().filter(|w|w["unresolved"]==true).count();
         root["status"]=json!(if !candidates.is_empty(){"local_evidence_candidates"}
@@ -366,6 +395,32 @@ impl Store{
             limited["reason"]=json!("final_serialized_output_budget");
             limited["explicit_block_count"]=json!(p.blocks);
             limited["planned_window_count"]=json!(p.windows.len());
+            if let Some(s)=&schedule{
+                limited["attention"]=s.metadata.clone();limited["evaluation_order"]=json!(s.order);
+                limited["scheduled_local_calls"]=json!(n_calls);
+                limited["reason"]=json!("final_serialized_output_budget");
+                // All evidence withheld, not a truncated answer. Recover all
+                // source window offsets and attempt flags in compact metadata.
+                limited["windows"]=json!(p.windows.iter().map(|w|{
+                    let old=root["windows"].as_array().and_then(|v|v.get(w.index));
+                    annotate(unresolved_window(w,&window_id(&source_sha,w),"unresolved_final_output_budget"),w.index,
+                        old.and_then(|v|v["attempt_sequence"].as_u64()).map(|x|x as usize))
+                }).collect::<Vec<_>>());
+                limited["withheld_blocks"]=root["withheld_blocks"].clone();
+                limited["resource_limited"]=json!(true);
+                // Compact metadata remains bounded: at most 512 windows,
+                // bounded feature payload, no local receipts or raw source.
+                if encoded_len(&limited,MAX_OUTPUT_BYTES).is_none(){
+                    limited["windows"]=json!(p.windows.iter().map(|w|{
+                        let old=root["windows"].as_array().and_then(|v|v.get(w.index));
+                        let mut row=unresolved_window(w,&window_id(&source_sha,w),"unresolved_final_output_budget");
+                        row["attempted"]=old.map_or(json!(false),|v|v["attempted"].clone());
+                        row["attempt_sequence"]=old.map_or(Value::Null,|v|v["attempt_sequence"].clone());
+                        row["schedule_reason"]=json!("final_output_budget");
+                        row
+                    }).collect::<Vec<_>>());
+                }
+            }
             return Ok(limited)
         }
         Ok(root)

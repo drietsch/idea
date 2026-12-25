@@ -26,9 +26,11 @@ mod a9_logic_english;
 mod a9_logic_interface;
 mod a9_quantifier_acquire;
 mod a9_grounded_operator;
+mod a9_structured_scene;
 mod a9_procedural_invent;
 mod a9l_procedure_library;
 mod a9_reader_windows;
+mod a9_window_attention;
 mod a7c_negation;
 mod a7h_raw_scope;
 #[allow(dead_code)]

@@ -276,9 +276,21 @@ impl Store{
         // Do not infer the operational program from the supplied formula.
         proposals(sentence,&c["compilation"])
     }
+    /// Keep the ordinary copular proposal unchanged. An explicitly selected
+    /// structured-scene candidate may be replayed only when no copular
+    /// candidate was admitted and exactly one structured reading survives.
+    /// A separately verified scene receipt is required for scene provenance;
+    /// this helper alone does not establish membership or empirical truth.
+    pub(super) fn grounded_operator_propose_for_candidate(&self,sentence:&str,id:&str)->Res<Value>{
+        let ordinary=self.grounded_operator_propose(sentence)?;
+        if ordinary["candidates"].as_array().is_some_and(|xs|!xs.is_empty()) || !digest_id(id,"goc-"){return Ok(ordinary)}
+        let scene=self.structured_scene_propose(sentence,"nlvr_v1")?;
+        if scene["candidates"].as_array().is_some_and(|xs|xs.len()==1&&xs[0]["candidate_id"]==id){return Ok(scene)}
+        Ok(ordinary)
+    }
     pub fn grounded_operator_prepare(&self,request:Value)->Res<Value>{
         let r=parse_request(request)?;
-        let p=self.grounded_operator_propose(&r.sentence)?;
+        let p=self.grounded_operator_propose_for_candidate(&r.sentence,&r.candidate_id)?;
         let (e,c)=preparation(&r,&p)?;
         prepared_receipt(&e,&c)
     }
@@ -301,7 +313,7 @@ impl Store{
     pub fn grounded_operator_record(&mut self,request:Value)->Res<Value>{
         let r=parse_request(request)?;
         if !r.persist_attested_evidence{return Err("explicit persistent evidence permission required".into())}
-        let p=self.grounded_operator_propose(&r.sentence)?;
+        let p=self.grounded_operator_propose_for_candidate(&r.sentence,&r.candidate_id)?;
         let (e,c)=preparation(&r,&p)?;
         self.grounded_record_checked(e,c)
     }

@@ -48,8 +48,21 @@
   </section>
   <section id="read-panel" class="panel">
     <div class="panel-head"><div><h2>Read a passage</h2><p>Use executable event questions and independently checked passage witnesses. The reader is bounded; unsupported text stays unknown.</p></div></div>
-    <form id="read-form" class="observe-form"><label>Passage<textarea id="read-context" rows="8" maxlength="262144" required placeholder="Paste an English passage…"></textarea></label><label>Question<input id="read-question" maxlength="1000" required placeholder="What does the passage establish?"></label><button class="primary" type="submit" value="a9">Check passage evidence</button><button class="outline" type="submit" value="windows">Read long passage in local windows</button><button class="outline" type="submit" value="candidate">Propose a retrieval span (experimental)</button></form>
+    <form id="read-form" class="observe-form"><label>Passage<textarea id="read-context" rows="8" maxlength="262144" required placeholder="Paste an English passage…"></textarea></label><label>Question<input id="read-question" maxlength="1000" required placeholder="What does the passage establish?"></label><button class="primary" type="submit" value="a9">Check passage evidence</button><button class="outline" type="submit" value="windows">Read long passage in local windows</button><button class="outline" type="submit" value="candidate">Propose a retrieval span (experimental)</button>
+      <details class="advanced"><summary>Evidence-directed window scheduling (experimental)</summary>
+        <p class="hint">Choose a bounded local-reader call budget. Scheduling changes only window order; skipped windows remain unresolved.</p>
+        <label>Ordering<select id="attention-mode"><option value="document">Document order</option><option value="lexical">Literal overlap</option><option value="learned">Learned categorical policy</option></select></label>
+        <label>Local calls<input id="attention-budget" type="number" min="1" max="32" value="4"></label>
+        <label>Learned policy ID<input id="attention-policy" maxlength="80" placeholder="Registered review policy"></label>
+        <div class="feedback-buttons"><button type="submit" value="attention-plan" class="outline">Plan without reading</button><button type="submit" value="attention" class="primary">Read with bounded attention</button></div>
+      </details></form>
     <div id="read-result" class="teach-state" aria-live="polite"><div class="empty">Exact source spans and typed evidence appear here. Unconfirmed references are not answers.</div></div>
+    <details class="advanced observe-form"><summary>Review an attention policy</summary><p class="hint">Policies store measured categorical usefulness, not learned neural parameters or answer text. Use authored, independently reviewed annotations only.</p>
+      <form id="attention-train-form" class="observe-form"><label>Policy ID<input id="attention-train-id" maxlength="80" required placeholder="attention-review-01"></label>
+      <label>Reviewed training JSON<textarea id="attention-train-spec" rows="4" maxlength="1048576" placeholder="Exact annotated development windows, source IDs and explicit review attestation"></textarea></label>
+      <div class="feedback-buttons"><button class="outline" type="submit" value="status">Inspect policy</button><button class="primary" type="submit" value="train">Measure and register</button></div></form>
+      <div id="attention-train-result" class="teach-state" aria-live="polite"><div class="empty">No policy loaded.</div></div>
+    </details>
   </section>
   <section id="logic-panel" class="panel">
     <div class="panel-head"><div><h2>Check a logical consequence</h2><p>Propose a bounded literal English interpretation, or explicitly assume it for a conditional proof. This never establishes a world fact.</p></div></div>
@@ -166,6 +179,12 @@
       <button class="primary" type="submit">Find syntactic candidates</button>
     </form>
     <div id="grounded-operator-result" class="teach-state" aria-live="polite"><div class="empty">Compatible source-backed alternatives will appear here. Select the intended construction explicitly.</div></div>
+    <details class="advanced observe-form"><summary>Project an exact structured-scene utterance (NLVR development)</summary>
+      <p class="hint">The raw sentence above is used unchanged. Supply all three boxes and their original object attributes, not the human answer. The local attribute/containment mapping is supplied; the operator meaning is not.</p>
+      <label>Complete structured scene (JSON array of three object lists)<textarea id="structured-scene-json" rows="4" maxlength="100000" placeholder='[[{"type":"circle","color":"Yellow","size":10,"x_loc":0,"y_loc":0}],[],[]]'></textarea></label>
+      <div class="feedback-buttons"><button type="button" class="outline" id="structured-scene-propose">Find exact scene construction</button><button type="button" class="primary" id="structured-scene-project" disabled data-locked="true">Project complete membership</button></div>
+      <div id="structured-scene-result" class="teach-state" aria-live="polite"><div class="empty">No scene reading selected. Unresolved interpretations are withheld.</div></div>
+    </details>
     <div class="observe-form" id="grounded-operator-selection"><p class="hint">No reading selected.</p></div>
     <div class="observe-form">
       <label class="check"><input type="checkbox" id="grounded-start-consent">Allow a persistent construction inquiry and assume the complete finite grammar and 1–4 entity worlds. This does not assume the operator's meaning.</label>

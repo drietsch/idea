@@ -87,13 +87,26 @@ function showMessage(q,a){
  list.append(item);list.scrollTop=list.scrollHeight;
 }
 $('ask-form').onsubmit=e=>{e.preventDefault();const q=$('question').value.trim();const world=$('ask-world').value;if(!world&&!/^(what does |what is |define )/i.test(q)){status('Observe a world first.',true);return}if(!q)return;run(async()=>{const a=await api('ask',{world,question:q});showMessage(q,a);$('question').value=''})};
+$('attention-train-form').onsubmit=e=>{e.preventDefault();const mode=e.submitter?.value||'status';run(async()=>{const id=$('attention-train-id').value.trim();const r=await api(mode==='status'?'a9-attention-status':'a9-attention-train',mode==='status'?{id}:{id,spec:JSON.parse($('attention-train-spec').value)});const n=$('attention-train-result');n.replaceChildren();const card=el('div','question-card');card.append(el('h3',null,String(r.status).replaceAll('_',' ')),el('p','hint','Ranking is operational scheduling, not answer correctness or a world fact.'));const cells=r.policy?.table||[];for(const c of cells.slice(0,30))card.append(el('p',null,`${c.priority?.replaceAll('_',' ')||'neutral'} · ${c.useful||0} useful / ${c.not_useful||0} not useful / ${c.unknown||0} unknown`));const d=el('details');d.append(el('summary',null,'Exact training policy receipt'),el('pre','explain-data',JSON.stringify(r,null,2)));card.append(d);n.append(card);if(mode==='train'&&r.status==='attention_policy_registered')$('attention-policy').value=id;})};
 $('read-form').onsubmit=e=>{e.preventDefault();const mode=e.submitter?.value||'a9';run(async()=>{
- if(mode==='windows'){
-   const r=await api('a9-read-evidence-windows',{passage:$('read-context').value,question:$('read-question').value});
+ if(['windows','attention','attention-plan'].includes(mode)){
+   const payload={passage:$('read-context').value,question:$('read-question').value};
+   if(mode!=='windows'){
+     const m=$('attention-mode').value,b=Number($('attention-budget').value),id=$('attention-policy').value.trim();
+     if(!Number.isInteger(b)||b<1||b>32)throw Error('Choose a local call budget from 1 to 32.');
+     if(m==='learned'&&!id)throw Error('Choose a registered attention policy ID.');
+     payload.request={mode:m,call_budget:b,...(m==='learned'?{attention_policy_id:id}:{})};
+   }
+   const r=await api(mode==='windows'?'a9-read-evidence-windows':mode==='attention-plan'?'a9-attention-plan':'a9-read-evidence-windows-attention',payload);
    const n=$('read-result');n.replaceChildren();const card=el('div','question-card');card.append(el('div','learn-label',String(r.status).replaceAll('_',' ')));
    card.append(el('p','hint',`${r.planned_window_count||0} local windows; ${r.unresolved_window_count||0} unresolved; ${r.withheld_block_count||0} withheld blocks. No cross-window identity or document-global proof.`));
+   if(r.attention){
+     const a=r.attention;card.append(el('h3',null,`Window order: ${String(a.applied_mode).replaceAll('_',' ')}`),el('p','hint',`Requested ${a.requested_mode} · ${r.scheduled_local_calls??r.reader_calls??0}/${a.call_budget} local calls · order ${(r.evaluation_order||[]).map(x=>x+1).join(', ')||'none'}.`));
+     if(a.fallback_reason)card.append(el('p','warning','Explicit fallback: '+a.fallback_reason.replaceAll('_',' ')));
+     for(const w of (r.windows||[]).slice(0,40)){const row=el('div','sense-card');row.append(el('strong',null,`Window ${Number(w.window_index)+1}`),el('p','hint',`${mode==='attention-plan'?'Planned only':w.attempted?'Attempt '+w.attempt_sequence:'Unresolved / skipped'} · ${String(w.attention_priority||'neutral').replaceAll('_',' ')} · source bytes ${w.original_range?.start_byte??'?'}–${w.original_range?.end_byte??'?'}`));card.append(row);}
+   }
    for(const a of r.local_evidence_candidates||[]){for(const sp of a.answer_spans||[])card.append(el('h3',null,sp.text||sp.surface),el('p','hint',`Original source bytes ${sp.start_byte}–${sp.end_byte} · local window candidate`));for(const w of (a.witnesses||[]).slice(0,8))if(w.whole)card.append(el('p',null,'Window witness: '+(w.whole.text||w.whole.surface)));}
-   if(!r.local_evidence_candidates?.length)card.append(el('h3',null,'No supported local candidate established'));
+   if(!r.local_evidence_candidates?.length)card.append(el('h3',null,mode==='attention-plan'?'Plan only: no reader calls or proof':'No supported local candidate established'));
    card.append(el('p','hint','A local checked passage witness does not establish a world fact, cross-window identity, or a complete answer.'));
    const d=el('details');d.append(el('summary',null,'Window boundaries, source evidence and original local receipts'),el('pre','explain-data',JSON.stringify(r,null,2)));card.append(d);n.append(card);return;
  }
@@ -411,9 +424,9 @@ function groundedSelect(c,sentence){
  if(groundedSelection?.candidate?.candidate_id!==c.candidate_id)groundedClearSelection();
  groundedSelection={candidate:c,sentence};
  $('grounded-construction-id').value=c.construction_id||'';
- const m=c.projection?.span_map||{},n=$('grounded-operator-selection');n.replaceChildren();
+ const m=c.projection?.span_map||{},roles=c.projection?.role_spans||{},n=$('grounded-operator-selection');n.replaceChildren();
  n.append(el('strong',null,'Selected exact reading'),el('p',null,
-  `Operator: ${m.operator?.surface||'?'} · restrictor: ${m.restrictor_phrase?.surface||'?'} · predicate: ${m.predicate_phrase?.surface||'?'}`),
+  `Operator: ${m.operator?.surface||roles.operator?.surface||'?'} · restrictor: ${m.restrictor_phrase?.surface||roles.restrictor_head?.surface||'?'} · predicate: ${m.predicate_phrase?.surface||roles.predicate?.surface||'?'}`),
   el('p','hint','The syntactic reading is a candidate, not an acquired meaning. The finite world and judgment must be explicitly attested.'));
 }
 $('grounded-operator-form').onsubmit=e=>{e.preventDefault();run(async()=>{
@@ -431,6 +444,12 @@ $('grounded-operator-form').onsubmit=e=>{e.preventDefault();run(async()=>{
  if(!(r.candidates||[]).length)card.append(el('pre','explain-data',JSON.stringify(r.source_diagnostic||r,null,2)));
  n.append(card)
 })};
+let sceneReading=null;
+function sceneClear(){sceneReading=null;enableReplay('structured-scene-project',null);$('structured-scene-result').replaceChildren(el('div','empty','The input changed. Find an exact scene reading again.'));}
+$('structured-scene-json').oninput=sceneClear;
+$('grounded-operator-sentence').addEventListener('input',sceneClear);
+$('structured-scene-propose').onclick=()=>run(async()=>{const sentence=$('grounded-operator-sentence').value;sceneClear();groundedClearSelection();const r=await api('structured-scene-propose',{sentence,source:'nlvr_v1'});const n=$('structured-scene-result');n.replaceChildren();const c=el('div','question-card');c.append(el('h3',null,String(r.status).replaceAll('_',' ')),el('p','hint',`${(r.candidates||[]).length} raw source-backed candidates. Only a single unique reading is eligible for projection.`));const d=el('details');d.append(el('summary',null,'Exact raw syntax and supplied local predicate contract'),el('pre','explain-data',JSON.stringify(r,null,2)));c.append(d);n.append(c);if(r.candidates?.length===1){sceneReading={sentence,candidate:r.candidates[0]};enableReplay('structured-scene-project',sceneReading);}});
+$('structured-scene-project').onclick=()=>run(async()=>{if(!sceneReading||sceneReading.sentence!==$('grounded-operator-sentence').value)throw Error('Find the current scene reading first.');const structured_rep=JSON.parse($('structured-scene-json').value);const request={sentence:sceneReading.sentence,source:'nlvr_v1',candidate_id:sceneReading.candidate.candidate_id,structured_rep};const r=await api('structured-scene-project',{request});const n=$('structured-scene-result');n.replaceChildren();const c=el('div','question-card');c.append(el('h3',null,String(r.status).replaceAll('_',' ')),el('p','hint','Projection is conditional on the supplied scene and independently attested local reading. It is not a human judgment.'));if(r.world){c.append(el('p',null,`Universe: ${r.world.universe.join(', ')} · Restrictor: ${r.world.restrictor.join(', ')} · Scope: ${r.world.scope.join(', ')}`));const b=el('button','outline','Use this reading and projected membership');b.type='button';b.onclick=()=>{groundedSelect(sceneReading.candidate,sceneReading.sentence);$('grounded-universe').value=r.world.universe.join(', ');$('grounded-restrictor').value=r.world.restrictor.join(', ');$('grounded-scope').value=r.world.scope.join(', ');$('grounded-attestation').checked=false;$('grounded-judgment').value='';};c.append(b)}const d=el('details');d.append(el('summary',null,'Exact scene projection receipt'),el('pre','explain-data',JSON.stringify(r,null,2)));c.append(d);n.append(c)});
 const groundedIds=id=>$(id).value.split(',').map(s=>s.trim()).filter(Boolean);
 function groundedRequest(){
  if(!groundedSelection||groundedSelection.sentence!==$('grounded-operator-sentence').value)throw Error('Choose an exact candidate for the current sentence first.');

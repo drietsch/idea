@@ -1,0 +1,127 @@
+{
+  "scope": "authored development only, not independent evaluation",
+  "training": {
+    "attestation": "independently_reviewed_authored_window_annotations_v1",
+    "cases": [
+      {
+        "document_id": "a9k-authored-doc-neva",
+        "template_family": "a9k-family-one",
+        "passage": "Néva helped a dog.",
+        "question": "Who helped a dog?",
+        "window_index": 0,
+        "annotation": {
+          "status": "complete",
+          "witnesses": [
+            {
+              "answer_span": {
+                "start_byte": 0,
+                "end_byte": 5,
+                "text": "Néva"
+              },
+              "support_span": {
+                "start_byte": 0,
+                "end_byte": 19,
+                "text": "Néva helped a dog."
+              },
+              "predicate": "help",
+              "role": "agent"
+            }
+          ]
+        }
+      },
+      {
+        "document_id": "a9k-authored-doc-telin",
+        "template_family": "a9k-family-one",
+        "passage": "Télin helped a dog.",
+        "question": "Who helped a dog?",
+        "window_index": 0,
+        "annotation": {
+          "status": "complete",
+          "witnesses": [
+            {
+              "answer_span": {
+                "start_byte": 0,
+                "end_byte": 6,
+                "text": "Télin"
+              },
+              "support_span": {
+                "start_byte": 0,
+                "end_byte": 20,
+                "text": "Télin helped a dog."
+              },
+              "predicate": "help",
+              "role": "agent"
+            }
+          ]
+        }
+      },
+      {
+        "document_id": "a9k-authored-doc-mivaro",
+        "template_family": "a9k-family-two",
+        "passage": "Mivaro helped a dog.",
+        "question": "Who helped a dog?",
+        "window_index": 0,
+        "annotation": {
+          "status": "complete",
+          "witnesses": [
+            {
+              "answer_span": {
+                "start_byte": 0,
+                "end_byte": 6,
+                "text": "Mivaro"
+              },
+              "support_span": {
+                "start_byte": 0,
+                "end_byte": 20,
+                "text": "Mivaro helped a dog."
+              },
+              "predicate": "help",
+              "role": "agent"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "challenge": {
+    "attestation": "independently_reviewed_authored_window_annotations_v1",
+    "cases": [
+      {
+        "document_id": "a9k-authored-doc-oril",
+        "template_family": "a9k-family-two",
+        "passage": "Oril helped a dog.",
+        "question": "Who helped a dog?",
+        "window_index": 0,
+        "annotation": {
+          "status": "unknown",
+          "witnesses": []
+        }
+      }
+    ]
+  },
+  "runtime": {
+    "prefix": "She said that he helped a dog.",
+    "barrier_character": "z",
+    "barrier_count": 16385,
+    "suffix": "Oril helped a dog.",
+    "passage_recipe": "prefix + two LF + barrier repeated count + period + two LF + suffix",
+    "question": "Who helped a dog?"
+  },
+  "feature_probes": [
+    "Who helped a dog?",
+    "Néva helped a dog.",
+    "A dog helped Néva.",
+    "Néva helped. A dog left.",
+    "She said that he did not help a dog.",
+    "Who saw Émi?",
+    "ÉMI saw a cat."
+  ],
+  "draft_phrases": [
+    "Ravéla helped a dog.",
+    "Tórven helped a dog.",
+    "Luémi helped a dog.",
+    "A cat helped a dog.",
+    "A rabbit helped a dog.",
+    "A dog helped a dog."
+  ]
+}
