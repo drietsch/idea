@@ -77,12 +77,29 @@
       <button class="primary" type="submit">Inspect syntax evidence</button>
     </form>
     <div id="syntax-result" class="teach-state" aria-live="polite"><div class="empty">Learned proposals and source counts.</div></div>
+    <form class="observe-form" id="lexicon-form">
+      <label>Word or short sentence<input id="lexicon-sentence" maxlength="512" required placeholder="Inspect spellings, lemmas, morphology"></label>
+      <button class="primary" type="submit">Inspect acquired lexical candidates</button>
+    </form>
+    <div id="lexicon-result" class="teach-state" aria-live="polite"><div class="empty">Observed spellings and grammatical readings, without choosing a sense.</div></div>
+
+    <form class="observe-form" id="a7b-form">
+      <label>Raw sentence<input id="a7b-sentence" required maxlength="512"></label>
+      <button class="primary" type="submit">Decode acquired grammar</button>
+    </form>
+    <div id="a7b-result" class="teach-state" aria-live="polite"><div class="empty">Candidate grammatical and semantic event reading; unsupported input stays unresolved.</div></div>
+    <form class="observe-form" id="negation-form">
+      <label>Sentence with a negative cue<input id="negation-sentence" required maxlength="512"></label>
+      <button class="primary" type="submit">Inspect negation and possible scope</button>
+    </form>
+    <div id="negation-result" class="teach-state" aria-live="polite"><div class="empty">Negative morphology and attachment candidates are separate from logical polarity.</div></div>
     <div class="divider"></div>
     <div class="panel-head"><div><h2>Discourse graph</h2><p>Persistent candidate claims, document-relative entities, evidence spans, and explicit unresolved references.</p></div></div>
     <form class="observe-form" id="discourse-form">
       <label>Discourse ID<input id="discourse-id" maxlength="160" required placeholder="discourse-01"></label>
       <label>Sentences, one per line<textarea id="discourse-sentences" maxlength="16000" rows="4" required></textarea></label>
-      <button class="primary" type="submit">Build discourse</button>
+      <button class="primary" type="submit" value="a7">Build discourse (strict chart)</button>
+      <button class="outline" type="submit" value="a7b">Build discourse (acquired grammar)</button>
       <button class="outline" type="button" id="discourse-restore">View persisted discourse</button>
     </form>
     <div id="discourse-result" class="teach-state" aria-live="polite"><div class="empty">Typed discourse claims and entities appear here.</div></div>
@@ -95,6 +112,23 @@
       <button class="primary" type="submit">Execute typed query</button>
     </form>
     <div id="discourse-query-result" class="teach-state" aria-live="polite"><div class="empty">A typed query is not unrestricted English interpretation.</div></div>
+    <form class="observe-form" id="deduction-form">
+      <label>Conjunctive typed query<textarea id="deduction-query" rows="3" maxlength="8000" required placeholder='{"clauses":[{"predicate":"help","agent":{"var":"x"}}],"select":["x"]}'></textarea></label>
+      <button class="primary" type="submit">Execute claim deduction</button>
+    </form>
+    <div id="deduction-result" class="teach-state" aria-live="polite"><div class="empty">Conjunctions over resolved local entities; proof evidence stays linked to passage claims.</div></div>
+    <div class="divider"></div>
+    <div class="panel-head"><div><h2>Evidence and revision</h2><p>Inspect independently supplied observations, passage links and immutable corrections. Source attestation is not inferred from text.</p></div></div>
+    <form class="observe-form" id="evidence-form">
+      <label>Evidence ledger ID<input id="evidence-id" required maxlength="160" placeholder="evidence-01"></label>
+      <button class="primary" type="submit">Inspect evidence ledger</button>
+    </form>
+    <div id="evidence-result" class="teach-state" aria-live="polite"><div class="empty">Observation provenance and revision history.</div></div>
+    <form class="observe-form" id="evidence-assess-form">
+      <label>Event (typed JSON)<textarea id="evidence-event" rows="3" maxlength="4000" required placeholder='{"world":"lab","predicate":"inspect","agent":"person","theme":"cabin","time":"t1","recipient":null}'></textarea></label>
+      <button class="primary" type="submit">Assess evidence for event</button>
+    </form>
+    <div id="evidence-assess-result" class="teach-state" aria-live="polite"><div class="empty">Supported, refuted, conflicting, or unknown.</div></div>
   </section>
   <section id="teach-panel" class="panel">
     <div class="panel-head"><div><h2>Teach a concept</h2><p>Evidence, not memorized answers, guides the next question.</p></div></div>

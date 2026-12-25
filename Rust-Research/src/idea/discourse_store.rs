@@ -9,9 +9,10 @@ use serde_json::{Value,json};
 use std::collections::BTreeMap;
 
 fn row_id(v:&Value,k:&str)->Res<u64>{v[k].as_u64().ok_or_else(||format!("invalid {k}").into())}
-fn records(id:&str,sentences:&[String],snapshot:&Value,chart_registered:bool)->Res<Book>{
+fn records(id:&str,sentences:&[String],snapshot:&Value,chart_registered:bool,a7b:bool)->Res<Book>{
     let key=format!("discourse:{id}");let mut b=Book::new();
     let mut source=vec![];if chart_registered{source.push(("GRAMMAR_SOURCE","source:phase33-chart"));}
+    if a7b{source.push(("SYNTAX_SOURCE","source:ewt-syntax-a7"));source.push(("LEXICAL_SOURCE","source:ewt-lexicon-a7b"));}
     b.insert(key.clone(),rec("IdeaDiscourseSource",json!({"source":snapshot["source"],"sentences":sentences,"schema":snapshot["schema"],"snapshot_digest":sha(snapshot)?,"world_commitment":false}),&source));
     let mut claim_sentence=BTreeMap::<u64,String>::new();
     for o in snapshot["observations"].as_array().ok_or("missing discourse observations")? {
@@ -67,11 +68,21 @@ impl Store{
         if sentences.is_empty()||sentences.len()>256||sentences.iter().any(|s|s.is_empty()||s.len()>8192){return Err("discourse input size".into())}
         let charts=sentences.iter().map(|s|self.chart_parse(s)).collect::<Res<Vec<_>>>()?;
         let built=build_discourse(id,&sentences,&charts)?;
-        let b=records(id,&sentences,&built.snapshot,self.book.contains_key("source:phase33-chart"))?;
+        let b=records(id,&sentences,&built.snapshot,self.book.contains_key("source:phase33-chart"),false)?;
         let n=self.append(b)?;
         Ok(json!({"records_appended":n,"snapshot":built.snapshot}))
     }
-    fn discourse_cold(&self,id:&str)->Res<BuiltDiscourse>{
+    pub fn discourse_observe_a7b(&mut self,id:&str,sentences:Vec<String>)->Res<Value>{
+        valid_id(id)?;
+        if sentences.is_empty()||sentences.len()>256||sentences.iter().any(|s|s.is_empty()||s.len()>8192){return Err("discourse input size".into())}
+        if ["source:phase33-chart","source:ewt-syntax-a7","source:ewt-lexicon-a7b"].iter().any(|k|!self.book.contains_key(*k)){return Err("A7b discourse requires registered chart, EWT syntax and EWT lexical priors".into())}
+        let charts=sentences.iter().map(|s|self.a7b_decode(s)).collect::<Res<Vec<_>>>()?;
+        let built=build_discourse(id,&sentences,&charts)?;
+        let b=records(id,&sentences,&built.snapshot,true,true)?;
+        let n=self.append(b)?;
+        Ok(json!({"records_appended":n,"snapshot":built.snapshot,"decoder":"a7b","world_commitment":false}))
+    }
+    pub(super) fn discourse_cold(&self,id:&str)->Res<BuiltDiscourse>{
         valid_id(id)?;let key=format!("discourse:{id}");let p=self.book.get(&key).ok_or("unknown discourse document")?;
         if p.kind!="IdeaDiscourseSource"{return Err("wrong discourse source kind".into())}
         let sentences:Vec<String>=serde_json::from_value(p.value["sentences"].clone())?;
@@ -82,13 +93,48 @@ impl Store{
             charts.push(r.value["chart_candidate"].clone());
         }
         let built=build_discourse(id,&sentences,&charts)?;
-        let expected=records(id,&sentences,&built.snapshot,p.links.contains_key("GRAMMAR_SOURCE"))?;
+        let expected=records(id,&sentences,&built.snapshot,p.links.contains_key("GRAMMAR_SOURCE"),p.links.contains_key("LEXICAL_SOURCE"))?;
         let prefix=format!("{key}:");
         let actual:Book=self.book.iter().filter(|(k,_)|**k==key||k.starts_with(&prefix)).map(|(k,v)|(k.clone(),v.clone())).collect();
         if expected!=actual{return Err("cold discourse graph mismatch".into())}
         Ok(built)
     }
     pub fn discourse_view(&self,id:&str)->Res<Value>{Ok(self.discourse_cold(id)?.snapshot)}
+    pub fn discourse_role_projection(&self,id:&str)->Res<Value>{
+        let built=self.discourse_cold(id)?;
+        let s=&built.snapshot;
+        let text=s["source"]["text"].as_str().ok_or("discourse source text")?;
+        let claims=s["claims"].as_array().ok_or("discourse claims")?;
+        let mut events=vec![];
+        for c in claims{
+            let cid=row_id(c,"claim_id")?;
+            let pred=&c["predicate_evidence"];
+            let span=|r:&Value|->Res<Value>{
+                let start:usize=row_id(r,"start_byte")?.try_into()?;let end:usize=row_id(r,"end_byte")?.try_into()?;
+                if r["source"].as_str()!=Some(id){return Err("role span source mismatch".into())}
+                let surface=text.get(start..end).ok_or("invalid role span")?;
+                Ok(json!({"surface":surface,"start_byte":start,"end_byte":end}))
+            };
+            let mut roles=serde_json::Map::new();
+            for role in ["agent","theme","recipient"]{
+                let r=&c[role];if r.is_null(){continue}
+                let mut out=span(&r["mention"])?;
+                let entity=r["resolved"].as_u64();
+                if let Some(e)=entity{
+                    let key=format!("discourse:{id}:entity:{e}");
+                    let er=self.book.get(&key).ok_or("resolved role lacks persisted entity")?;
+                    let features=er.value["features"].as_array().ok_or("entity features")?;
+                    // Typed A7 nominal adapter introduces observed named mentions with
+                    // no noun-class feature, common noun phrases with a class feature.
+                    out["kind"]=json!(if features.is_empty(){"name"}else{"common"});
+                    out["entity_id"]=json!(key);
+                }else{out["kind"]=Value::Null;}
+                out["reference_resolved"]=json!(entity.is_some());roles.insert(role.into(),out);
+            }
+            events.push(json!({"claim_id":format!("discourse:{id}:claim:{cid}"),"predicate":c["predicate"],"predicate_span":span(pred)?,"roles":roles,"world_commitment":false}));
+        }
+        Ok(json!({"document":id,"events":events,"rejections":s["rejections"],"world_commitment":false}))
+    }
     pub fn discourse_query(&self,id:&str,request:Value)->Res<Value>{
         let q:TypedQuery=serde_json::from_value(request)?;
         if q.predicate.is_empty()||q.predicate.len()>128{return Err("invalid query predicate".into())}

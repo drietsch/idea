@@ -135,6 +135,57 @@ $('syntax-form').onsubmit=e=>{e.preventDefault();run(async()=>{
  card.append(el('p','hint','Syntax evidence does not establish semantic scope, role or reference.'));
  const d=el('details');d.append(el('summary',null,'Exact syntax evidence'),el('pre','explain-data',JSON.stringify(r,null,2)));card.append(d);n.append(card)
 })};
+$('lexicon-form').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const r=await api('ewt-lexicon-lookup',{sentence:$('lexicon-sentence').value});
+ const n=$('lexicon-result');n.replaceChildren();const card=el('div','question-card');
+ card.append(el('div','learn-label',String(r.status).replaceAll('_',' ')));
+ for(const p of r.span_lattice||[]){
+   const exact=p.exact_readings||[],variants=p.case_variant_readings||[],wrappers=p.observed_wrapper_paths||[];
+   card.append(el('h4',null,p.surface+' · '+p.start_byte+'–'+p.end_byte+' bytes'));
+   for(const e of [...exact,...variants].slice(0,12)){
+      card.append(el('p',null,e.reading.lemma+' · '+e.reading.upos+' '+e.reading.xpos+' · '+(e.support.document_ids||[]).length+' documents'));
+   }
+   if(!exact.length&&!variants.length&&!wrappers.length)card.append(el('p','hint','Unseen spelling; no lexical reading selected.'));
+   if(exact.length+variants.length>12)card.append(el('p','hint',(exact.length+variants.length)+' readings total.'));
+   if(wrappers.length)card.append(el('p',null,wrappers.length+' observed segmentation paths.'));
+ }
+ card.append(el('p','hint','All observed alternatives remain candidates. A spelling does not establish a sense, referent or fact.'));
+ n.append(card)
+})};
+$('evidence-form').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const r=await api('evidence-view',{id:$('evidence-id').value.trim()});
+ const n=$('evidence-result');n.replaceChildren();const card=el('div','question-card');
+ card.append(el('div','learn-label','Evidence revision '+r.revision),el('p','hint','Source authenticity is caller-attested. Passage claims remain separate.'));
+ for(const [i,v] of (r.records||[]).entries())card.append(el('p',null,'#'+i+' · '+Object.keys(v)[0]));
+ const d=el('details');d.append(el('summary',null,'Immutable records and provenance'),el('pre','explain-data',JSON.stringify(r,null,2)));card.append(d);n.append(card)
+})};
+$('evidence-assess-form').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const r=await api('evidence-assess',{id:$('evidence-id').value.trim(),event:JSON.parse($('evidence-event').value)});
+ const n=$('evidence-assess-result');n.replaceChildren();const card=el('div','question-card');
+ card.append(el('div','learn-label',r.assessment.status),el('p','hint','Only active independent observations are counted.'));
+ const d=el('details');d.open=true;d.append(el('summary',null,'Evidence assessment'),el('pre','explain-data',JSON.stringify(r,null,2)));card.append(d);n.append(card)
+})};
+$('a7b-form').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const r=await api('a7b-decode',{sentence:$('a7b-sentence').value});
+ const n=$('a7b-result');n.replaceChildren();const card=el('div','question-card');
+ card.append(el('div','learn-label',String(r.status).replaceAll('_',' ')));
+ if(r.reason)card.append(el('p','hint',String(r.reason).replaceAll('_',' ')));
+ for(const a of r.meaning_graph||[])card.append(el('p',null,a.p+' '+a.suffix+' '+JSON.stringify(a.args)));
+ for(const h of r.a7b_decoder?.name_hypotheses||[])card.append(el('p','hint',h.surface+' · local name candidate; identity unresolved'));
+ const d=el('details');d.append(el('summary',null,'Exact acquired grammar and semantic provenance'),el('pre','explain-data',JSON.stringify(r,null,2)));card.append(d);n.append(card)
+})};
+$('negation-form').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const r=await api('a7c-negation',{sentence:$('negation-sentence').value});
+ const n=$('negation-result');n.replaceChildren();const card=el('div','question-card');
+ card.append(el('div','learn-label',String(r.status).replaceAll('_',' ')));
+ card.append(el('p','hint','Logical polarity: '+(r.logical_polarity||'unresolved')+'. This does not assert a negative fact.'));
+ for(const c of r.cues||[])card.append(el('p',null,JSON.stringify(c.span)));
+ const d=el('details');d.append(el('summary',null,'Attachment and scope candidates'),el('pre','explain-data',JSON.stringify(r,null,2)));card.append(d);n.append(card)
+})};
+$('deduction-form').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const r=await api('discourse-deduce',{id:$('discourse-query-id').value.trim(),query:JSON.parse($('deduction-query').value)});
+ semanticResult('deduction-result',r)
+})};
 function showDiscourse(r){
  const s=r.snapshot||r,n=$('discourse-result');n.replaceChildren();const card=el('div','question-card');
  card.append(el('div','learn-label','Passage candidates only'),el('p',null,s.accepted_sentences+' accepted · '+s.conditional_sentences+' conditional · '+s.abstained_sentences+' withheld'));
@@ -148,7 +199,8 @@ function showDiscourse(r){
 }
 $('discourse-form').onsubmit=e=>{e.preventDefault();run(async()=>{
  const id=$('discourse-id').value.trim(),sentences=$('discourse-sentences').value.split(/\r?\n/).filter(x=>x.trim());
- const r=await api('discourse-observe',{id,sentences});$('discourse-query-id').value=id;showDiscourse(r);await refresh()
+ const op=e.submitter?.value==='a7b'?'discourse-observe-a7b':'discourse-observe';
+ const r=await api(op,{id,sentences});$('discourse-query-id').value=id;showDiscourse(r);await refresh()
 })};
 $('discourse-restore').onclick=()=>run(async()=>{
  const id=$('discourse-id').value.trim();const r=await api('discourse-view',{id});$('discourse-query-id').value=id;showDiscourse(r)

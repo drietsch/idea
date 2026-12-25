@@ -5,9 +5,20 @@ mod chart;
 mod event;
 mod syntax;
 #[allow(dead_code)]
+mod lexicon_model;
+mod ewt_lexicon;
+mod a7b_decoder;
+#[allow(dead_code)]
+mod discourse_reasoner;
+mod discourse_inference;
+mod a7c_negation;
+mod concept_context;
+#[allow(dead_code)]
 mod discourse;
 mod discourse_adapter;
 mod discourse_store;
+mod evidence;
+mod evidence_store;
 pub mod reading;
 #[allow(dead_code)]
 #[path = "../bin/phase45_coordination.rs"]
@@ -77,6 +88,9 @@ pub struct Store {
     _write_lock: fs::File,
     db_path: PathBuf,
     chart_cache: std::cell::OnceCell<chart::ChartCache>,
+    ewt_lexicon_cache: std::cell::OnceCell<ewt_lexicon::LexicalCache>,
+    ewt_syntax_cache: std::cell::OnceCell<syntax::SyntaxCache>,
+    a7b_syntax_cache: std::cell::OnceCell<a7b_decoder::A7bSyntaxIndex>,
 }
 impl Store {
     pub fn open(path: &Path) -> Res<Self> {
@@ -160,6 +174,9 @@ impl Store {
             _write_lock: write_lock,
             db_path: path.to_owned(),
             chart_cache: std::cell::OnceCell::new(),
+            ewt_lexicon_cache: std::cell::OnceCell::new(),
+            ewt_syntax_cache: std::cell::OnceCell::new(),
+            a7b_syntax_cache: std::cell::OnceCell::new(),
         })
     }
     fn append(&mut self, mut b: Book) -> Res<usize> {

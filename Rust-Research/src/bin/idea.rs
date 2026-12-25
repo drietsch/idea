@@ -11,7 +11,7 @@ use std::{
 fn read<T: serde::de::DeserializeOwned>(p: &str) -> Res<T> {
     Ok(serde_json::from_slice(&fs::read(p)?)?)
 }
-const USAGE: &str = "idea DB init|import COORD_MEMORY GRAPH_MEMORY|observe ID WORLD_JSON|ask ID QUESTION|inspect|explain KEY|start ID CONNECTOR POOL_JSON|invent ID CONNECTOR ATTR1 ATTR2|next ID|feedback ID EXPERIMENT true/false|activate ID|scope-invent ID CONNECTOR|scope-next ID|scope-feedback ID EXPERIMENT true/false|scope-activate ID|concept-start ID LABEL WORLD|concept-next ID|concept-passive ID|concept-feedback ID WORLD ENTITY true/false|concept-activate ID|concept-member WORLD ENTITY LABEL|concept-relation CHILD PARENT|wordnet-register DIR|wordnet-preteach DIR|define WORD|wordnet-candidates DIR LEFT RIGHT|read CONTEXT QUESTION|reading-train JSONL SOURCE|reading-batch JSONL|chart-register DIR|chart-parse SENTENCE|chart-compare PREMISE HYPOTHESIS|document-observe ID SENTENCES_JSON|document-query ID QUESTION|discourse-observe ID SENTENCES_JSON|discourse-view ID|discourse-query ID QUERY_JSON|syntax-register ARTIFACT LICENSE|syntax-summary|syntax-probe SENTENCE|a6-eval INPUT_JSONL|web [PORT]|serve";
+const USAGE: &str = "idea DB init|import COORD_MEMORY GRAPH_MEMORY|observe ID WORLD_JSON|ask ID QUESTION|inspect|explain KEY|start ID CONNECTOR POOL_JSON|invent ID CONNECTOR ATTR1 ATTR2|next ID|feedback ID EXPERIMENT true/false|activate ID|scope-invent ID CONNECTOR|scope-next ID|scope-feedback ID EXPERIMENT true/false|scope-activate ID|concept-start ID LABEL WORLD|concept-next ID|concept-passive ID|concept-feedback ID WORLD ENTITY true/false|concept-activate ID|concept-member WORLD ENTITY LABEL|concept-relation CHILD PARENT|wordnet-register DIR|wordnet-preteach DIR|define WORD|wordnet-candidates DIR LEFT RIGHT|read CONTEXT QUESTION|reading-train JSONL SOURCE|reading-batch JSONL|chart-register DIR|chart-parse SENTENCE|chart-compare PREMISE HYPOTHESIS|document-observe ID SENTENCES_JSON|document-query ID QUESTION|discourse-observe ID SENTENCES_JSON|discourse-view ID|discourse-query ID QUERY_JSON|syntax-register ARTIFACT LICENSE|syntax-summary|syntax-probe SENTENCE|ewt-lexicon-register ARTIFACT LICENSE|ewt-lexicon-summary|ewt-lexicon-lookup SENTENCE|evidence-init ID|evidence-apply ID JSON|evidence-view ID|evidence-assess ID EVENT_JSON|evidence-hypotheses-register ID SET SPEC_JSON|evidence-next ID SET EXPERIMENTS_JSON|a7b-decode SENTENCE|discourse-observe-a7b ID SENTENCES_JSON|discourse-role-projection ID|discourse-resolve-proposals ID PROPOSAL_JSON|a7c-negation SENTENCE|discourse-deduce ID QUERY_JSON|context-register ID DESCRIPTOR_JSON|context-bind WORLD CONTEXT LEDGER SOURCE_INDEX ATTESTATION|context-start ID LABEL WORLD CONTEXT TARGET_JSON|context-next ID|context-passive ID|context-feedback ID WORLD ENTITY LEDGER OBSERVATION|context-activate ID|context-member CONTEXT WORLD ENTITY LABEL TARGET_JSON|a7b-gate INPUT_JSONL|a6-eval INPUT_JSONL|web [PORT]|serve";
 fn dispatch(store: &mut Store, request: &Value) -> Res<Value> {
     let get = |key: &str| -> Res<&str> {
         request[key]
@@ -71,9 +71,31 @@ fn dispatch(store: &mut Store, request: &Value) -> Res<Value> {
         "read" => store.read_question(get("context")?, get("question")?)?,
         "discourse-observe" => store.discourse_observe(get("id")?,serde_json::from_value(request["sentences"].clone())?)?,
         "discourse-view" => store.discourse_view(get("id")?)?,
+        "discourse-observe-a7b" => store.discourse_observe_a7b(get("id")?,serde_json::from_value(request["sentences"].clone())?)?,
+        "discourse-role-projection" => store.discourse_role_projection(get("id")?)?,
+        "discourse-resolve-proposals" => store.discourse_resolve_proposals(get("id")?,request["proposal"].clone())?,
         "discourse-query" => store.discourse_query(get("id")?,request["query"].clone())?,
         "syntax-summary" => store.syntax_summary()?,
+        "ewt-lexicon-summary" => store.ewt_lexicon_summary()?,
         "syntax-probe" => store.syntax_probe(get("sentence")?)?,
+        "ewt-lexicon-lookup" => store.ewt_lexicon_lookup(get("sentence")?)?,
+        "a7b-decode" => store.a7b_decode(get("sentence")?)?,
+        "evidence-init" => store.evidence_init(get("id")?)?,
+        "evidence-apply" => store.evidence_apply(get("id")?,request["mutation"].clone())?,
+        "evidence-view" => store.evidence_view(get("id")?)?,
+        "evidence-assess" => store.evidence_assess(get("id")?,request["event"].clone())?,
+        "evidence-hypotheses-register" => store.evidence_hypotheses_register(get("id")?,get("set")?,request["spec"].clone())?,
+        "evidence-next" => store.evidence_next(get("id")?,get("set")?,request["experiments"].clone())?,
+        "a7c-negation" => store.a7c_negation(get("sentence")?)?,
+        "discourse-deduce" => store.discourse_deduce(get("id")?,request["query"].clone())?,
+        "context-register" => store.context_register(get("id")?,request["descriptor"].clone())?,
+        "context-bind" => store.context_bind(get("world")?,get("context")?,get("ledger")?,request["source_index"].as_u64().ok_or("source_index must be numeric")?.try_into()?,get("attestation")?)?,
+        "context-start" => store.context_start(get("id")?,get("label")?,get("world")?,get("context")?,request["target"].clone())?,
+        "context-next" => store.context_next(get("id")?,true)?,
+        "context-passive" => store.context_next(get("id")?,false)?,
+        "context-feedback" => store.context_feedback(get("id")?,get("world")?,get("entity")?,get("ledger")?,request["observation"].as_u64().ok_or("observation must be numeric")?.try_into()?,request["active"].as_bool().unwrap_or(true))?,
+        "context-activate" => store.context_activate(get("id")?)?,
+        "context-member" => store.context_member(get("context")?,get("world")?,get("entity")?,get("label")?,request["target"].clone())?,
         "chart-parse" => store.chart_parse(get("sentence")?)?,
         "chart-compare" => store.chart_compare(get("premise")?,get("hypothesis")?)?,
         "document-observe" => store.document_observe(get("id")?,serde_json::from_value(request["sentences"].clone())?)?,
@@ -138,6 +160,46 @@ fn main() -> Res<()> {
         store.reading_batch(io::BufReader::new(fs::File::open(get(2)?)?),io::stdout().lock())?;
         return store.close()
     }
+    if cmd=="a7b-gate" {
+        // Input-only controlled contrast evaluation. Each exact document is
+        // persisted once using actual decoder and Grafeo, not scored here.
+        // Multi-sentence documents unsupported by this single-slice parser
+        // safely abstain; no oracle-selected target or generated name list.
+        #[derive(serde::Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct InputRow{id:String,document_id:String,text:String}
+        let input=io::BufReader::new(fs::File::open(get(2)?)?);
+        let mut writer=io::stdout().lock();
+        let mut rows=std::collections::BTreeSet::new();
+        let mut docs=std::collections::BTreeSet::new();
+        for line in input.lines(){
+            let row:InputRow=serde_json::from_str(&line?)?;
+            if !rows.insert(row.id.clone())||!docs.insert(row.document_id.clone()){return Err("duplicate evaluation row/document".into())}
+            let observation=store.discourse_observe_a7b(&row.document_id,vec![row.text])?;
+            let projection=store.discourse_role_projection(&row.document_id)?;
+            let events=projection["events"].as_array().ok_or("projection events")?;
+            let mut prediction=json!({"id":row.id,"status":"unsupported_parse"});
+            if events.len()==1 {
+                let event=&events[0];
+                let roles=&event["roles"];
+                if roles["agent"].is_object()&&roles["theme"].is_object(){
+                    let complete=roles["agent"]["reference_resolved"]==true&&roles["theme"]["reference_resolved"]==true;
+                    if complete{
+                        prediction["status"]=json!("candidate");
+                        prediction["event"]=json!({"predicate":event["predicate"],"predicate_span":{"start_byte":event["predicate_span"]["start_byte"],"end_byte":event["predicate_span"]["end_byte"]},"roles":roles});
+                        prediction["reference_status"]=json!("document_local");
+                    } else {prediction["status"]=json!("missing_reference");}
+                }else{prediction["status"]=json!("binding_error");}
+            }else if events.len()>1{prediction["status"]=json!("ambiguous");}
+            else if let Some(reason)=observation["snapshot"]["observations"][0]["chart_candidate"]["reason"].as_str(){
+                if reason=="no_complete_evidenced_event_shape"{prediction["status"]=json!("syntax_error")}
+                else if reason=="no_compatible_learned_semantic_chart"{prediction["status"]=json!("unsupported_parse")}
+                prediction["diagnostic"]=json!(reason);
+            }
+            writeln!(writer,"{}",serde_json::to_string(&prediction)?)?;
+        }
+        writer.flush()?;return store.close()
+    }
     if cmd=="a6-eval" {
         // Test harness, actual integrated Store APIs. This entry point receives
         // only input rows, never gold worlds or labels. Use an isolated copy.
@@ -173,10 +235,33 @@ fn main() -> Res<()> {
         "read" => store.read_question(get(2)?,get(3)?)?,
         "discourse-observe" => store.discourse_observe(get(2)?,read(get(3)?)?)?,
         "discourse-view" => store.discourse_view(get(2)?)?,
+        "discourse-observe-a7b" => store.discourse_observe_a7b(get(2)?,read(get(3)?)?)?,
+        "discourse-role-projection" => store.discourse_role_projection(get(2)?)?,
+        "discourse-resolve-proposals" => store.discourse_resolve_proposals(get(2)?,read(get(3)?)?)?,
         "discourse-query" => store.discourse_query(get(2)?,read(get(3)?)?)?,
         "syntax-register" => store.syntax_register(Path::new(get(2)?),Path::new(get(3)?))?,
         "syntax-summary" => store.syntax_summary()?,
+        "ewt-lexicon-summary" => store.ewt_lexicon_summary()?,
         "syntax-probe" => store.syntax_probe(get(2)?)?,
+        "ewt-lexicon-register" => store.ewt_lexicon_register(Path::new(get(2)?),Path::new(get(3)?))?,
+        "ewt-lexicon-lookup" => store.ewt_lexicon_lookup(get(2)?)?,
+        "a7b-decode" => store.a7b_decode(get(2)?)?,
+        "evidence-init" => store.evidence_init(get(2)?)?,
+        "evidence-apply" => store.evidence_apply(get(2)?,read(get(3)?)?)?,
+        "evidence-view" => store.evidence_view(get(2)?)?,
+        "evidence-assess" => store.evidence_assess(get(2)?,read(get(3)?)?)?,
+        "evidence-hypotheses-register" => store.evidence_hypotheses_register(get(2)?,get(3)?,read(get(4)?)?)?,
+        "evidence-next" => store.evidence_next(get(2)?,get(3)?,read(get(4)?)?)?,
+        "a7c-negation" => store.a7c_negation(get(2)?)?,
+        "discourse-deduce" => store.discourse_deduce(get(2)?,read(get(3)?)?)?,
+        "context-register" => store.context_register(get(2)?,read(get(3)?)?)?,
+        "context-bind" => store.context_bind(get(2)?,get(3)?,get(4)?,get(5)?.parse()?,get(6)?)?,
+        "context-start" => store.context_start(get(2)?,get(3)?,get(4)?,get(5)?,read(get(6)?)?)?,
+        "context-next" => store.context_next(get(2)?,true)?,
+        "context-passive" => store.context_next(get(2)?,false)?,
+        "context-feedback" => store.context_feedback(get(2)?,get(3)?,get(4)?,get(5)?,get(6)?.parse()?,true)?,
+        "context-activate" => store.context_activate(get(2)?)?,
+        "context-member" => store.context_member(get(2)?,get(3)?,get(4)?,get(5)?,read(get(6)?)?)?,
         "chart-register" => store.chart_register(Path::new(get(2)?))?,
         "chart-parse" => store.chart_parse(get(2)?)?,
         "chart-compare" => store.chart_compare(get(2)?,get(3)?)?,

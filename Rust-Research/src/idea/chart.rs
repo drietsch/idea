@@ -223,6 +223,15 @@ impl Store{
         };
         Ok(decorate(result,sentence,&tokens))
     }
+    pub(super) fn chart_parse_with_forms(&self,sentence:&str,forms:&BTreeMap<usize,Vec<(String,String)>>)->Res<Value>{
+        let tokens=tokenize(sentence);
+        if forms.keys().any(|i|*i>=tokens.len()){return Err("lexical hypothesis token outside chart input".into())}
+        let result=match self.active_chart()?{
+            Some(cache)=>cache.chart.parse_bridge_json(&chart_input(&tokens),forms),
+            None=>json!({"status":"abstain","reason":"learned_chart_not_registered","candidates":[]})
+        };
+        Ok(decorate(result,sentence,&tokens))
+    }
     pub fn chart_compare(&self,premise:&str,hypothesis:&str)->Res<Value>{
         let p=tokenize(premise);let h=tokenize(hypothesis);
         let (mut out,first,second)=match self.active_chart()?{

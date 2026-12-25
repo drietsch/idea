@@ -39,6 +39,8 @@ fn validate(m:&Value)->Res<(Value,Vec<Value>)>{
     root["pattern_count"]=json!(patterns.len());root["families"]=json!(families);root["asserted_world_facts"]=json!(0);root["artifact_sha256"]=json!(ARTIFACT);root["patterns_digest"]=json!(sha(&patterns)?);
     Ok((root,patterns.clone()))
 }
+pub(super) struct SyntaxCache { patterns:Vec<Value>,file:(u64,std::time::SystemTime) }
+fn signature(p:&Path)->Res<(u64,std::time::SystemTime)>{let m=fs::metadata(p)?;Ok((m.len(),m.modified()?))}
 impl Store{
     fn syntax_dir(&self)->PathBuf{let mut p=self.db_path.as_os_str().to_os_string();p.push(".ewt-syntax");PathBuf::from(p)}
     pub fn syntax_register(&mut self,artifact:&Path,license:&Path)->Res<Value>{
@@ -82,6 +84,26 @@ impl Store{
     }
     pub fn syntax_summary(&self)->Res<Value>{
         Ok(match self.syntax_graph()?{Some((_db,root))=>json!({"status":"registered_syntax_prior","metadata":root,"world_commitment":false}),None=>json!({"status":"not_registered","world_commitment":false})})
+    }
+    pub(super) fn syntax_cache_integrity(&self)->Res<()>{
+        let cache=self.ewt_syntax_cache.get().ok_or("syntax cache missing")?;
+        if cache.file!=signature(&self.syntax_dir().join("syntax.grafeo"))?{return Err("syntax graph changed during open Store".into())}
+        Ok(())
+    }
+    pub(super) fn syntax_patterns(&self)->Res<Vec<Value>>{
+        if self.ewt_syntax_cache.get().is_none(){
+            let Some((db,_))=self.syntax_graph()? else{return Ok(vec![])};
+            let mut rows=BTreeMap::new();
+            for r in db.session().execute("MATCH (n:A7SyntaxSource)-[:HAS_PATTERN]->(p:A7SyntaxPattern) RETURN p.ordinal,p.payload")?.into_rows(){
+                let id=r[0].as_int64().ok_or("syntax ordinal")?;
+                let v:Value=serde_json::from_str(r[1].as_str().ok_or("syntax payload")?)?;
+                if rows.insert(id,v).is_some(){return Err("duplicate syntax ordinal".into())}
+            }
+            let _=self.ewt_syntax_cache.set(SyntaxCache{patterns:rows.into_values().collect(),file:signature(&self.syntax_dir().join("syntax.grafeo"))?});
+        }
+        let cache=self.ewt_syntax_cache.get().ok_or("syntax cache missing")?;
+        if cache.file!=signature(&self.syntax_dir().join("syntax.grafeo"))?{return Err("syntax graph changed during open Store".into())}
+        Ok(cache.patterns.clone())
     }
     pub fn syntax_probe(&self,sentence:&str)->Res<Value>{
         if sentence.len()>8192{return Err("syntax input too long".into())}

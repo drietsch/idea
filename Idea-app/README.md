@@ -1,4 +1,4 @@
-# IDEA application — milestones A1–A7 (A7 in progress)
+# IDEA application — milestones A1–A9 (bounded slices; A7–A10 gates in progress)
 
 **A persistent Rust world-model application, not an LLM.** This is the first integrated product vertical slice, not a claim of general English comprehension. Prior research remains available as regression binaries. The application shares the actual Phase 44 and Phase 45 implementations rather than copying learned answers into new source.
 
@@ -62,6 +62,7 @@ Write one JSON request per line; each response is one JSON object. The process h
 - **A5: raw reading with independently held-out human questions**. [Reading report](A5-READING.md). The competence gate failed; exact span selection is not complete language understanding.
 - **A6: mathematical grammar and executable event meanings**. Real learned constituent chart, explicit role graphs, passage-scoped entailment and uncertainty, persisted in Grafeo. [A6 report](A6-SEMANTICS.md). See the [subsequent roadmap](ROADMAP.md) and [prospective evaluation](A6-EVALUATION.md).
 - **A7: human-annotated syntax acquisition and persistent discourse (first engineering milestone)**. Actual EWT train-only structural pattern evidence and strict chart adapter with document-local reference candidates; [A7 report](A7-ACQUISITION.md). Independent semantic/discourse gate remains pending.
+- **A7b–A9: acquired raw event candidates, context-scoped learning, and typed deduction**. Actual integrated lexical and syntax prior, conservative reference/negation proposals, append-only evidence and controlled simulator, conditional concept applicability and graph joins. [Integration report](A7B-A9-INTEGRATION.md). These are engineering slices; the broad language gates remain open.
 - Formal verification and operations remain cross-cutting: Keal extraction for Rust invariants, independent Rust proof checking, migration, recovery and resource budgets. Franken Lean remains excluded absent suitable permission.
 
 ### Rust as the second language
