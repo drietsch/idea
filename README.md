@@ -5,6 +5,12 @@ linguistic knowledge without a conventional pretrained language model. The
 architecture represents meaning as typed executable programs, a persistent
 Grafeo concept graph, and explicit observation/counterexample evidence.
 
+## Current application and fast start
+
+The unified Rust/Grafeo application now includes [bounded procedural invention and grounded English evidence acquisition (A9j)](Idea-app/A9J-PROCEDURAL-INTEGRATION.md): 17,496 checked finite program behaviors from typed primitives, active learning of executable procedures, and a source-backed English teaching interface. 218 Rust tests and 1,137 earlier regression cases pass. The independent language gates are still open; these results are not unrestricted human-language understanding.
+
+For immediate recovery without retraining, [download the reviewed v7h-public graph ZIP](https://github.com/drietsch/idea/releases/download/graph-v7h-public/idea-graph-v7h-public.zip) (2,293 committed root records and attributed companion language priors). [Verified restore, exact compatible Rust source, and license details](Idea-app/snapshots/v7h-public/README.md). [Application quickstart and roadmap](Idea-app/README.md) · [Prospective independent procedural-invention evaluation](Idea-app/a9j-eval-staging/PROTOCOL.md).
+
 ## Research boundary
 This is a research prototype, not a general English-understanding system.
 Counts may help choose informative experiments but do not determine the
@@ -14,9 +20,9 @@ can be reported as abstentions.
 The initial source import contains the verified late-stage Rust research
 engine (Phases 27–41), selected protocols, experiment scripts and reports.
 Earlier research phases and complete evidence checkpoints are maintained
-separately. Raw benchmark corpora, graph dumps, the cumulative exposure
-ledger, and generated binaries are deliberately not included in this
-source-only import. Refer to experiment protocols for data sources,
+separately. Raw benchmark corpora, private graph dumps, the cumulative exposure
+ledger, and generated binaries are deliberately not included in the repository.
+Reviewed public graph snapshots are versioned separately. Refer to experiment protocols for data sources,
 licenses, and the required inputs.
 
 ## Current application milestones (A1–A4)

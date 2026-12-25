@@ -1,0 +1,120 @@
+{
+  "authored_fixture_local_ids": [
+    "authored-fixture-a",
+    "authored-fixture-b",
+    "authored-inquiry",
+    "a9j-independent-authored-fixture",
+    "authored-one",
+    "authored-two",
+    "authored-three",
+    "authored-0",
+    "authored-1",
+    "authored-2",
+    "authored-3",
+    "unauthorized-fixture-id"
+  ],
+  "authored_fixture_objects": [
+    {
+      "complete_membership": true,
+      "restrictor": [],
+      "scope": [
+        "authored-fixture-a"
+      ],
+      "universe": [
+        "authored-fixture-a",
+        "authored-fixture-b"
+      ]
+    },
+    {
+      "complete_membership": true,
+      "restrictor": [
+        "authored-fixture-a"
+      ],
+      "scope": [
+        "authored-fixture-b"
+      ],
+      "universe": [
+        "authored-fixture-a",
+        "authored-fixture-b"
+      ]
+    },
+    {
+      "complete_membership": true,
+      "restrictor": [
+        "authored-fixture-a"
+      ],
+      "scope": [
+        "authored-fixture-a"
+      ],
+      "universe": [
+        "authored-fixture-a",
+        "authored-fixture-b"
+      ]
+    },
+    {
+      "comparison": "eq",
+      "kind": "literal",
+      "left": "r_minus_s",
+      "negate": false,
+      "right": "const0"
+    },
+    {
+      "literal": {
+        "atom": {
+          "left": {
+            "op": "cardinality",
+            "set": {
+              "left": "restrictor",
+              "op": "difference",
+              "right": "scope"
+            }
+          },
+          "op": "equal",
+          "right": {
+            "op": "constant",
+            "value": 0
+          }
+        },
+        "op": "atom"
+      },
+      "op": "literal"
+    },
+    {
+      "comparison": "gt",
+      "kind": "literal",
+      "left": "r_minus_s",
+      "negate": true,
+      "right": "const0"
+    },
+    {
+      "behaviors": [
+        1,
+        2,
+        5
+      ],
+      "classification": "tiny invented matrix for mechanics only",
+      "expected_authored_world_labels": [
+        true,
+        false,
+        true
+      ]
+    }
+  ],
+  "authored_fixture_sha256": [
+    "1a1fd72d6d5d80a826dfc1a5d3200ae7847ad4988dc638e0c9b175205d7591f3",
+    "2d4433d31b379ed4acbc9d49570647b677410e7d691c663b28e37abe8e016d79",
+    "4718ab8445e762ff0d121657d2465b4ee032ce2fde255d4973595597b216cb15",
+    "8140658ef945ed51d259d460d3d9743959a1c78af24a36be8cd6520a2460ce90",
+    "c282b5af67d9cdf1230fe256a1a5e691323c65703e63aaeb7009c64ce4063120",
+    "fa65db2eb9c48d51e8d83c370c91bef20a98dc341c7e09a12acc5d022b605c6a",
+    "c185228d4572aedeab7e46eff1b5f597347179aeae0ba55bd15daaae58ff4d2c"
+  ],
+  "authored_named_profile_association": "all_pass (already among reviewed development exclusions)",
+  "classification": "source-only authored mechanics exposure; no independent operational cases/seed/full pool/labels materialized",
+  "independent_population_materialized": false,
+  "independent_seed_created": false,
+  "independent_world_pool_constructed": false,
+  "no_new_natural_language_corpus": true,
+  "source_file": "test_mechanics.py",
+  "source_file_sha256": "50d510d8855fb1dc784948020da287e698a3342b7e6ef8b1931306a2a0fb89e4"
+}
