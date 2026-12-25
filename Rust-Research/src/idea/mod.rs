@@ -29,6 +29,7 @@ mod a9_grounded_operator;
 mod a9_structured_scene;
 mod a9_procedural_invent;
 mod a9l_procedure_library;
+mod a9n_count_acquire;
 mod a9_reader_windows;
 mod a9_window_attention;
 mod a7c_negation;

@@ -19,6 +19,8 @@ Independent English gates are now complete and **failed**: [L1 controlled raw sy
 
 [Label-blind human training grammar discovery](Idea-app/A9J-NLVR-TRAIN-LABEL-BLIND-DISCOVERY.md) on 12,410 prior-exposed NLVR train rows found 2,215 distinct sentences and 1,535 lexical skeletons, with recurrent existential/cardinality frames. No human labels were accessed. The [prospective Nat cardinality acquisition plan](Idea-app/A9N-HUMAN-GROUNDED-CARDINALITY-PLAN.md) treats surface numeral/quantity phrases as opaque symbols, to be learned from independently attested complete scene observations rather than a supplied numeric interpretation.
 
+[A9n bounded Nat operational acquisition core](Idea-app/A9N-NAT-COUNT-CORE-RESULT.md) is integrated. It acquires an opaque cardinality comparison from authored complete membership measurements, with independent finite-domain replay and correction/refusal receipts; native and actual CLI checks passed. The human raw existential/count syntax and independent original human-label binding still remain open.
+
 ## Research boundary
 This is a research prototype, not a general English-understanding system.
 Counts may help choose informative experiments but do not determine the

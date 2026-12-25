@@ -90,6 +90,8 @@ Independent English gates are now complete and **failed**: [L1 controlled raw sy
 
 [Label-blind human training grammar discovery](A9J-NLVR-TRAIN-LABEL-BLIND-DISCOVERY.md) on 12,410 prior-exposed NLVR train rows found 2,215 distinct sentences and 1,535 lexical skeletons, with recurrent existential/cardinality frames. No human labels were accessed. The [prospective Nat cardinality acquisition plan](A9N-HUMAN-GROUNDED-CARDINALITY-PLAN.md) treats surface numeral/quantity phrases as opaque symbols, to be learned from independently attested complete scene observations rather than a supplied numeric interpretation.
 
+[A9n bounded Nat operational acquisition core](A9N-NAT-COUNT-CORE-RESULT.md) is integrated. It acquires an opaque cardinality comparison from authored complete membership measurements, with independent finite-domain replay and correction/refusal receipts; native and actual CLI checks passed. The human raw existential/count syntax and independent original human-label binding still remain open.
+
 ### Rust as the second language
 
 Once the English foundation is independently evaluated, IDEA will learn executable Rust semantics and code synthesis using the compiler, tests, counterexamples and formal checks as feedback, without a conventional LLM. [Rust learning and coding roadmap](RUST-LEARNING.md), with the [detailed execution plan](RUST-EXECUTION-PLAN.md).
