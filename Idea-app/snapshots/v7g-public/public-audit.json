@@ -1,0 +1,16 @@
+{
+  "new_records": 246,
+  "string_fields": 2131,
+  "scope_bindings": 2,
+  "authored_local_reference_attestations": 4,
+  "controlled_worlds": 5,
+  "verified_simulator_artifacts": 29,
+  "verified_feature_packets": 5,
+  "authored_scope_text_values": 4,
+  "reviewed_false_positives": {
+    "generated_sequence_or_digest_id": 151
+  },
+  "unreviewed_risk_matches": {},
+  "private_ledger_copied": false,
+  "general_anonymization_guaranteed": false
+}

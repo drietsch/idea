@@ -1,0 +1,58 @@
+{
+  "status": "passed",
+  "source_commit": "2be20193208b1086de65453f4ec3bdf6f365dd6a",
+  "source_tree_sha256": "8a6f502ee9d739eedf7acf32c2717556cc1f0b039ba94f89b8195bde46583753",
+  "build_verification": {
+    "cargo_locked": true,
+    "source_commit": "2be20193208b1086de65453f4ec3bdf6f365dd6a",
+    "wall_seconds": 79.256,
+    "binary_sha256": "1fda9917e258f43d0c0080ed2a06698dc2e0aab81170abcec865e6215528dba8",
+    "note": "isolated fresh target, registry cache already populated; restore and CLI checks measured separately"
+  },
+  "archive_sha256": "69b0501da6501fa38bcd7d6fdf4b885fd55a19f4abad95a2f0c7b5f40d4bcd46",
+  "manifest_sha256": "ab63297d47e82b0f090db95ff06ad210770e6d6d8a7cd49978d4f92c0d925230",
+  "public_input_audit_sha256": "6fdc1dcedd5a97e579258077548aab5f2bb68ed83363d97b8989084742383dd2",
+  "restore_times": {
+    "zip": 1.927,
+    "parts": 1.527
+  },
+  "zip_cold_logical_main_graph": {
+    "records": 2272,
+    "sha256": "900fecc422743dc89234e9f4bf0519fcfb99589229beb921de8ef6388fad70c0"
+  },
+  "part_only_cold_verification": {
+    "status": "passed",
+    "checks": [
+      "exact main graph records and SHA-256",
+      "WordNet cabin lexical senses",
+      "EWT syntax 31,870 patterns",
+      "public filtered EWT lexical prior",
+      "PropBank EWT observed role prior",
+      "PropBank v3.1 roleset metadata exact inventory",
+      "roleset-local unresolved metadata",
+      "learned positive chart",
+      "raw semantic role candidate: arrive.01 ARG1",
+      "authored role document cold graph",
+      "controlled 14-observation scope policy",
+      "typed conditional scope execution",
+      "unknown scope abstention",
+      "cold roleset-specific candidate probe",
+      "Report operational binding and cold acquisition replay",
+      "Plan operational binding and cold acquisition replay",
+      "cold local reference evidence: supported_same_reference",
+      "cold local reference evidence: supported_distinct_reference",
+      "historical challenged and active revised boundary",
+      "typed crossed-context predictions and independent applicability receipts",
+      "cold explicit-context English query",
+      "unsupported feature/context question abstention",
+      "controlled source observation and correction history"
+    ],
+    "check_count": 23,
+    "cold_cli_wall_seconds": 139.416,
+    "logical_main_graph": {
+      "records": 2272,
+      "sha256": "900fecc422743dc89234e9f4bf0519fcfb99589229beb921de8ef6388fad70c0"
+    },
+    "new_independent_evaluation": false
+  }
+}

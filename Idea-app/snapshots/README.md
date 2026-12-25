@@ -1,6 +1,6 @@
 # IDEA graph snapshots
 
-**Latest reviewed fast-start version: [v7f-public](v7f-public/README.md)**. This 39.6 MiB seed includes the licensed PropBank frame metadata companion, controlled scope program and authored roleset document. Its exact compatible source and cold restore workflow are pinned in the v7f manifest. The earlier v7d version remains unchanged.
+**Latest reviewed fast-start version: [v7g-public](v7g-public/README.md)**. This 39.6 MiB seed includes all earlier licensed language priors plus acquired Report/Plan bindings, explicit document-local identity with independently checked witnesses, and learned measured context programs. The manifest pins the exact compatible Rust source commit separately from the transport tag. Earlier v7d and v7f releases remain unchanged.
 
 The public fast-start snapshot **v7d-public** is a versioned set of native Grafeo files. It avoids retraining or reimporting the language priors. Both the single ZIP and its checked repository transport parts represent exactly the same bytes. This is a public seed, not the complete private laboratory/evaluation archive.
 
