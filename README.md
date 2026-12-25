@@ -20,6 +20,16 @@ source-only import. Refer to experiment protocols for data sources,
 licenses, and the required inputs.
 
 ## Current milestone
+Phase 45 learns two reusable coordination productions from external
+feedback: all 16 Boolean truth tables and four reference bindings are
+candidate executable programs for each connector. Twelve active
+inquiries recover the correct functions and reference bindings, versus
+26 passive. All 1,004 controlled held-out outcomes match, including 972
+typed programs with previously unseen attribute pairs/objects and
+appropriate abstentions. A supplied parsing frame and synthetic teacher
+are still required. See [Phase45 report](Phase45-preflight/REPORT.md).
+
+## Phase 44
 Phase 44 extends the typed compiler to real-world named-object graphs
 on GQA generated questions. All five preregistered gates passed:
 13,431 fresh held-out questions, 4,720/4,833 exact answers
