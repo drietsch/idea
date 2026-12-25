@@ -1,0 +1,45 @@
+{
+  "audit": {
+    "admitted_rule_support_distinct_documents": 499,
+    "admitted_rule_support_distinct_lemmas": 1469,
+    "admitted_rule_support_distinct_source_records": 1469,
+    "bounded_nonidentity_edit_rows": 1854,
+    "clean_exact_lowercase_rows": 1884,
+    "development_diagnostic": {
+      "abstained_lemmas": 9,
+      "ambiguous": 9,
+      "correct_unique": 363,
+      "held_lemmas": 379,
+      "unique": 370,
+      "unsupported": 0,
+      "wrong_unique": 7
+    },
+    "development_distinct_documents": 321,
+    "development_distinct_pairs": 381,
+    "development_held_lemmas": 379,
+    "excluded_from_edit_training_rows": 430,
+    "generated_rule_keys": 696,
+    "independent_catalog_digest": "784dbe4e6b8dc47253193d2e1f02d96d4372e473c2fad16f17f1d0ec76c766ba",
+    "independent_held_result_digest": "d896be1aa0dd63280595f037b37f76b01b3acdf15ea550eb126b5c7f8e6b7c4f",
+    "reusable_rules": 255,
+    "rules_with_training_exceptions": 49,
+    "source_distinct_documents": 525,
+    "source_plural_occurrences": 8253,
+    "source_plural_rows": 2314,
+    "training_distinct_documents": 501,
+    "training_distinct_pairs": 1503,
+    "training_lemmas": 1498
+  },
+  "audit_sha256": "5c79d47a3a440638da2297501d30b12e69efef189dd59f085a0b59f33a859bc5",
+  "license_sha256": "b3d1b0f4c6ae151f7eb78738f46ebd5ee140f8a7f76501ba26af123140d35ae7",
+  "scope": "already exposed EWT TRAIN internal lemma diagnostic; not independent human validation",
+  "source_inventory": {
+    "basic_tokens": 204578,
+    "documents": 540,
+    "empty_enhanced": 37,
+    "lexical_readings": 24570,
+    "multiword_wrappers": 2614,
+    "sentences": 12544
+  },
+  "train_sha256": "d68e06122a702464c613076523d56740f047e5bbe89dd90ec32737e04d952143"
+}
