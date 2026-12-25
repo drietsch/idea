@@ -88,6 +88,8 @@ Independent English gates are now complete and **failed**: [L1 controlled raw sy
 
 [A9k evidence-directed window attention](A9K-WINDOW-ATTENTION-INTEGRATION.md) adds an actual measured categorical scheduler to the local reader. An authored bounded one-call comparison passed and all 228 native tests passed; the independent benefit gate is not run. [Structured scene grounding and the real training intake](A9J-STRUCTURED-HUMAN-INTAKE-RESULT.md) verifies exact scene-to-evidence links, but the fixed 12,410-row prior-exposed human training intake had zero eligible raw constructions. No human labels were acquired yet. The [next independent source recommendation](A9M-HUMAN-CONTEXT-SOURCE-PREFLIGHT.md) is metadata only.
 
+[Label-blind human training grammar discovery](A9J-NLVR-TRAIN-LABEL-BLIND-DISCOVERY.md) on 12,410 prior-exposed NLVR train rows found 2,215 distinct sentences and 1,535 lexical skeletons, with recurrent existential/cardinality frames. No human labels were accessed. The [prospective Nat cardinality acquisition plan](A9N-HUMAN-GROUNDED-CARDINALITY-PLAN.md) treats surface numeral/quantity phrases as opaque symbols, to be learned from independently attested complete scene observations rather than a supplied numeric interpretation.
+
 ### Rust as the second language
 
 Once the English foundation is independently evaluated, IDEA will learn executable Rust semantics and code synthesis using the compiler, tests, counterexamples and formal checks as feedback, without a conventional LLM. [Rust learning and coding roadmap](RUST-LEARNING.md), with the [detailed execution plan](RUST-EXECUTION-PLAN.md).

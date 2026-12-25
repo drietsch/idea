@@ -17,6 +17,8 @@ Independent English gates are now complete and **failed**: [L1 controlled raw sy
 
 [A9k evidence-directed window attention](Idea-app/A9K-WINDOW-ATTENTION-INTEGRATION.md) adds an actual measured categorical scheduler to the local reader. An authored bounded one-call comparison passed and all 228 native tests passed; the independent benefit gate is not run. [Structured scene grounding and the real training intake](Idea-app/A9J-STRUCTURED-HUMAN-INTAKE-RESULT.md) verifies exact scene-to-evidence links, but the fixed 12,410-row prior-exposed human training intake had zero eligible raw constructions. No human labels were acquired yet. The [next independent source recommendation](Idea-app/A9M-HUMAN-CONTEXT-SOURCE-PREFLIGHT.md) is metadata only.
 
+[Label-blind human training grammar discovery](Idea-app/A9J-NLVR-TRAIN-LABEL-BLIND-DISCOVERY.md) on 12,410 prior-exposed NLVR train rows found 2,215 distinct sentences and 1,535 lexical skeletons, with recurrent existential/cardinality frames. No human labels were accessed. The [prospective Nat cardinality acquisition plan](Idea-app/A9N-HUMAN-GROUNDED-CARDINALITY-PLAN.md) treats surface numeral/quantity phrases as opaque symbols, to be learned from independently attested complete scene observations rather than a supplied numeric interpretation.
+
 ## Research boundary
 This is a research prototype, not a general English-understanding system.
 Counts may help choose informative experiments but do not determine the
