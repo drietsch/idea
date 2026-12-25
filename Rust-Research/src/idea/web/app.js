@@ -213,6 +213,176 @@ function semanticResult(id,result){
  card.append(el('p','hint','This is a candidate reading or text-derived claim, not a verified world fact.'));
  const d=el('details');d.open=true;d.append(el('summary',null,'Typed representation and evidence'),el('pre','explain-data',JSON.stringify(result,null,2)));card.append(d);n.append(card)
 }
+
+
+let proceduralExperiment=null,lastProceduralReceipt=null;
+function proceduralId(){const id=$('procedural-id').value.trim();if(!id)throw Error('Enter a persistent inquiry ID first.');return id}
+function proceduralSpec(){
+ if(!$('procedural-closed').checked)throw Error('Confirm the declared complete finite grammar.');
+ return {schema:'idea-a9j-procedural-spec-v1',operator_symbol:$('procedural-symbol').value.trim(),closed_grammar_domain_attested:true,operational_domain:'finite_complete_set_world_1_to_4_v1',grammar_version:'a9j-complete-two-literal-set-grammar-v1'};
+}
+function proceduralButtons(enabled){for(const id of ['procedural-true','procedural-false','procedural-unknown']){const b=$(id);b.dataset.locked=String(!enabled);b.disabled=busy||!enabled}}
+function proceduralResult(result){
+ const n=$('procedural-result');n.replaceChildren();const r=typeof result.status==='object'?result.status:result,card=el('div','question-card');
+ card.append(el('div','learn-label',String(r.status||'finite search space').replaceAll('_',' ')));
+ if(r.survivor_count!==undefined)card.append(el('p',null,`${Number(r.survivor_count).toLocaleString()} finite behavior alternatives · ${r.event_count??'—'} observations.`));
+ if(r.complete_initial_finite_behaviors!==undefined)card.append(el('p','hint',`Complete initial finite behavior catalog: ${Number(r.complete_initial_finite_behaviors).toLocaleString()}.`));
+ const p=r.active_policy?.candidate||r.unique_candidate;
+ if(p){card.append(el('h3',null,'Executable procedure'),el('pre','explain-data',JSON.stringify(p.representative_ast??p,null,2)),el('p','hint','Bounded finite equivalence only; this is not a theorem about unbounded inputs or human language.'))}
+ const sel=r.selection;
+ if(sel?.experiment){
+  proceduralExperiment={id:proceduralId(),experiment:sel.experiment};proceduralButtons(true);
+  card.append(el('h3',null,'Distinguishing world'),el('pre','explain-data',JSON.stringify(sel.experiment.world,null,2)),
+   el('p','hint',`Minimum eliminated alternatives after a resolved label: ${sel.guaranteed_elimination??'not stated'}.`));
+  if(sel.true_witness_behavior_id)$('procedural-left').value=sel.true_witness_behavior_id;
+  if(sel.false_witness_behavior_id)$('procedural-right').value=sel.false_witness_behavior_id
+ }else{proceduralExperiment=null;proceduralButtons(false)}
+ const d=el('details');d.append(el('summary',null,'Exact acquisition and finite proof receipts'),el('pre','explain-data',JSON.stringify(result,null,2)));card.append(d);n.append(card)
+}
+$('procedural-catalog').onclick=()=>run(async()=>proceduralResult(await api('procedural-catalog')));
+$('procedural-form').onsubmit=e=>{e.preventDefault();const mode=e.submitter?.value||'start';run(async()=>{
+ const id=proceduralId(),spec=proceduralSpec(),r=await api(mode==='simulate'?'procedural-simulate':'procedural-start',{id,spec,profile:$('procedural-profile').value});
+ proceduralResult(r);await refresh()
+})};
+$('procedural-status').onclick=()=>run(async()=>proceduralResult(await api('procedural-status',{id:proceduralId()})));
+$('procedural-next').onclick=()=>run(async()=>proceduralResult(await api('procedural-next',{id:proceduralId()})));
+$('procedural-activate').onclick=()=>run(async()=>{proceduralResult(await api('procedural-activate',{id:proceduralId()}));await refresh()});
+async function proceduralFeedback(truth){
+ if(!proceduralExperiment||proceduralExperiment.id!==proceduralId())throw Error('Load the current distinguishing world first.');
+ const measurement_id=$('procedural-measurement').value.trim();if(!measurement_id)throw Error('Enter a unique caller-attested measurement ID.');
+ proceduralResult(await api('procedural-observe',{id:proceduralExperiment.id,feedback:{experiment_id:proceduralExperiment.experiment.id,truth,source:{kind:'caller_attested',measurement_id,complete_world_attested:true}}}));
+ $('procedural-measurement').value='';await refresh()
+}
+$('procedural-true').onclick=()=>run(()=>proceduralFeedback(true));$('procedural-false').onclick=()=>run(()=>proceduralFeedback(false));$('procedural-unknown').onclick=()=>run(()=>proceduralFeedback(null));
+$('procedural-apply-form').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const id=proceduralId(),world=JSON.parse($('procedural-world').value),r=await api('procedural-apply',{id,world});
+ lastProceduralReceipt={id,world,receipt:r};semanticResult('procedural-apply-result',r);enableReplay('procedural-verify',lastProceduralReceipt)
+})};
+$('procedural-verify').onclick=()=>run(async()=>{
+ if(!lastProceduralReceipt)throw Error('Apply a current program first.');
+ const r=await api('procedural-verify',lastProceduralReceipt),card=el('div','question-card');
+ card.append(el('strong',null,'Current finite operational receipt verified'),el('pre','explain-data',JSON.stringify(r,null,2)));$('procedural-apply-result').append(card)
+});
+$('procedural-counterexample-form').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const r=await api('procedural-counterexample',{left:$('procedural-left').value.trim(),right:$('procedural-right').value.trim()});semanticResult('procedural-counterexample-result',r)
+})};
+$('procedural-challenge-form').onsubmit=e=>{e.preventDefault();run(async()=>{proceduralResult(await api('procedural-challenge',{id:proceduralId(),feedback:JSON.parse($('procedural-challenge-json').value)}));await refresh()})};
+
+let groundedSelection=null,groundedLastReceipt=null,groundedExperiment=null,groundedLastApply=null;
+function groundedClearSelection(){
+ groundedSelection=null;
+ const n=$('grounded-operator-selection');n.replaceChildren(el('p','hint','No reading selected.'));
+}
+$('grounded-operator-sentence').oninput=()=>{groundedClearSelection();$('grounded-operator-result').replaceChildren(el('div','empty','The sentence changed. Find candidates again.'))};
+function groundedSelect(c,sentence){
+ groundedSelection={candidate:c,sentence};
+ $('grounded-construction-id').value=c.construction_id||'';
+ const m=c.projection?.span_map||{},n=$('grounded-operator-selection');n.replaceChildren();
+ n.append(el('strong',null,'Selected exact reading'),el('p',null,
+  `Operator: ${m.operator?.surface||'?'} · restrictor: ${m.restrictor_phrase?.surface||'?'} · predicate: ${m.predicate_phrase?.surface||'?'}`),
+  el('p','hint','The syntactic reading is a candidate, not an acquired meaning. The finite world and judgment must be explicitly attested.'));
+}
+$('grounded-operator-form').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const sentence=$('grounded-operator-sentence').value;groundedClearSelection();
+ const r=await api('grounded-operator-propose',{sentence});
+ const n=$('grounded-operator-result');n.replaceChildren();
+ const card=el('div','question-card');card.append(el('div','learn-label',String(r.status).replaceAll('_',' ')),
+  el('p','hint',r.candidate_count?`${r.candidate_count} exact source-backed alternatives. Choose one; no semantic program selected.`:'No supported construction. Unknown is not falsehood.'));
+ for(const c of r.candidates||[]){
+  const m=c.projection?.span_map||{},box=el('div','sense-card');
+  box.append(el('strong',null,`${m.operator?.surface||'?'} · ${m.restrictor_phrase?.surface||'?'} → ${m.predicate_phrase?.surface||'?'}`));
+  const b=el('button','outline','Choose this exact reading');b.type='button';b.onclick=()=>groundedSelect(c,sentence);box.append(b);
+  const d=el('details');d.append(el('summary',null,'Exact lexical and syntax evidence'),el('pre','explain-data',JSON.stringify(c,null,2)));box.append(d);card.append(box);
+ }
+ if(!(r.candidates||[]).length)card.append(el('pre','explain-data',JSON.stringify(r.source_diagnostic||r,null,2)));
+ n.append(card)
+})};
+const groundedIds=id=>$(id).value.split(',').map(s=>s.trim()).filter(Boolean);
+function groundedRequest(){
+ if(!groundedSelection||groundedSelection.sentence!==$('grounded-operator-sentence').value)throw Error('Choose an exact candidate for the current sentence first.');
+ if(!$('grounded-attestation').checked)throw Error('Attest the exact interpretation and complete argument memberships.');
+ const j=$('grounded-judgment').value;
+ if(!['true','false','null'].includes(j))throw Error('Choose a judgment, including unknown if appropriate.');
+ const source_kind=$('grounded-source-kind').value,source_id=$('grounded-source-id').value.trim(),measurement_id=$('grounded-measurement-id').value.trim();
+ if(!source_kind||!source_id||!measurement_id)throw Error('Declare the source type, source ID and a unique measurement ID.');
+ const sup=$('grounded-supersedes').value.trim();
+ return {sentence:groundedSelection.sentence,candidate_id:groundedSelection.candidate.candidate_id,
+  world:{universe:groundedIds('grounded-universe'),restrictor:groundedIds('grounded-restrictor'),scope:groundedIds('grounded-scope'),complete_membership:true},
+  judgment:JSON.parse(j),attestation:{source_id,measurement_id,source_kind,interpretation_attested:true,exact_raw_construction_attested:true,restrictor_scope_membership_attested:true,complete_world_attested:true},
+  persist_attested_evidence:$('grounded-persist').checked,...(sup?{supersedes_measurement_id:sup}:{})};
+}
+function groundedEvidenceResult(r){
+ const n=$('grounded-evidence-result');n.replaceChildren();const c=el('div','question-card');
+ c.append(el('div','learn-label',String(r.status).replaceAll('_',' ')),el('p','hint','The exact projection and caller attestation are checkable; the judgment truth and human meaning are not independently verified. Raw sentence not stored.'));
+ const d=el('details');d.append(el('summary',null,'Evidence receipt and provenance'),el('pre','explain-data',JSON.stringify(r,null,2)));c.append(d);n.append(c)
+}
+$('grounded-operator-evidence-form').onsubmit=e=>{e.preventDefault();const mode=e.submitter?.value||'prepare';run(async()=>{
+ const request=groundedRequest();
+ if(mode!=='prepare'&&!request.persist_attested_evidence)throw Error('Confirm local evidence persistence first.');
+ if(mode==='observe'||mode==='challenge'){
+  const id=groundedSelection.candidate.construction_id;
+  if(mode==='observe'&&(!groundedExperiment||groundedExperiment.id!==id))throw Error('Load the current exact distinguishing world first.');
+  const args={id,request,...(mode==='observe'?{experiment_id:groundedExperiment.experiment.id}:{})};
+  const r=await api(mode==='observe'?'grounded-procedural-observe':'grounded-procedural-challenge',args);
+  groundedExperiment=null;groundedLearningResult(r);await refresh();await groundedLoadStatus();return
+ }
+ const r=await api(mode==='record'?'grounded-operator-record':'grounded-operator-prepare',{request});
+ groundedLastReceipt={request,receipt:r};enableReplay('grounded-replay',groundedLastReceipt);groundedEvidenceResult(r);
+ if(mode==='record'){await refresh();await groundedLoadStatus()}
+})};
+$('grounded-replay').onclick=()=>run(async()=>{
+ if(!groundedLastReceipt)throw Error('Prepare an evidence receipt first.');
+ const r=await api('grounded-operator-verify',groundedLastReceipt);
+ const card=el('div','question-card');card.append(el('strong',null,'Exact source projection and attestation replayed'),el('pre','explain-data',JSON.stringify(r,null,2)));$('grounded-evidence-result').append(card)
+});
+async function groundedLoadStatus(){
+ const id=$('grounded-construction-id').value.trim();if(!id)throw Error('Enter or select a construction ID.');
+ const r=await api('grounded-operator-status',{id}),n=$('grounded-status-result');n.replaceChildren();
+ const c=el('div','question-card');c.append(el('div','learn-label',String(r.status).replaceAll('_',' ')),
+  el('p',null,`${r.active_record_count??0} active judgments · ${r.record_count??0} historical records · ${r.potential_conflicts?.length??0} potential conflicts.`),
+  el('p','hint','No activated language meaning from attestation alone.'));
+ const d=el('details');d.append(el('summary',null,'Stored record and revision history'),el('pre','explain-data',JSON.stringify(r,null,2)));c.append(d);n.append(c)
+}
+$('grounded-status').onclick=()=>run(groundedLoadStatus);
+
+function groundedInquiryId(){const id=$('grounded-construction-id').value.trim();if(!id)throw Error('Select or enter a construction ID first.');return id}
+function groundedLearningResult(r){
+ const n=$('grounded-learning-result');n.replaceChildren();const c=el('div','question-card');
+ c.append(el('div','learn-label',String(r.status||r.binding_status||r.operational_next?.status||'grounded inquiry').replaceAll('_',' ')),
+  el('p','hint','The operational program and caller-attested interpretation are separately checked; human semantics is not independently proven.'));
+ if(r.active_authored_development_judgments!==undefined)c.append(el('p',null,`${r.active_authored_development_judgments} active development labels · ${r.active_declared_non_development_judgments} active declared non-development labels · ${r.distinct_declared_resolved_non_development_sources} declared resolved sources.`));
+ if(r.active_policy?.candidate?.representative_ast)c.append(el('h3',null,'Current executable program'),el('pre','explain-data',JSON.stringify(r.active_policy.candidate.representative_ast,null,2)));
+ const sel=r.operational_next?.selection;
+ if(sel?.experiment){
+  groundedExperiment={id:groundedInquiryId(),experiment:sel.experiment};const w=sel.experiment.world;
+  for(const [field,values] of [['grounded-universe',w.universe],['grounded-restrictor',w.restrictor],['grounded-scope',w.scope]])$(field).value=(values||[]).join(', ');
+  c.append(el('h3',null,'The next distinguishing world'),el('pre','explain-data',JSON.stringify(w,null,2)),el('p','hint','The engine has filled the exact finite sets below. Select the intended English construction and attest the linguistic judgment.'));
+ }
+ const d=el('details');d.append(el('summary',null,'Exact grounding and operational history'),el('pre','explain-data',JSON.stringify(r,null,2)));c.append(d);n.append(c)
+}
+$('grounded-start').onclick=()=>run(async()=>{
+ if(!groundedSelection)throw Error('Choose an exact syntactic reading first.');
+ if(!$('grounded-start-consent').checked)throw Error('Confirm finite grammar and persistent construction inquiry.');
+ const request={sentence:groundedSelection.sentence,candidate_id:groundedSelection.candidate.candidate_id,closed_grammar_domain_attested:true,persist_construction:true};
+ groundedExperiment=null;groundedLearningResult(await api('grounded-procedural-start',{request}));await refresh()
+});
+$('grounded-next').onclick=()=>run(async()=>groundedLearningResult(await api('grounded-procedural-next',{id:groundedInquiryId()})));
+$('grounded-learning-status').onclick=()=>run(async()=>groundedLearningResult(await api('grounded-procedural-status',{id:groundedInquiryId()})));
+$('grounded-activate').onclick=()=>run(async()=>{groundedExperiment=null;groundedLearningResult(await api('grounded-procedural-activate',{id:groundedInquiryId()}));await refresh()});
+$('grounded-apply').onclick=()=>run(async()=>{
+ if(!groundedSelection||groundedSelection.sentence!==$('grounded-operator-sentence').value||!$('grounded-attestation').checked)throw Error('Choose and attest the exact interpretation and complete argument memberships first.');
+ const request={sentence:groundedSelection.sentence,candidate_id:groundedSelection.candidate.candidate_id,
+  world:{universe:groundedIds('grounded-universe'),restrictor:groundedIds('grounded-restrictor'),scope:groundedIds('grounded-scope'),complete_membership:true},
+  interpretation_attested:true,restrictor_scope_membership_attested:true,complete_world_attested:true,mode:$('grounded-apply-mode').value};
+ const r=await api('grounded-procedural-apply',{request});groundedLastApply={request,receipt:r};semanticResult('grounded-apply-result',r);enableReplay('grounded-apply-verify',groundedLastApply)
+});
+$('grounded-apply-verify').onclick=()=>run(async()=>{
+ if(!groundedLastApply)throw Error('Apply the acquired construction first.');
+ const r=await api('grounded-procedural-verify',groundedLastApply),c=el('div','question-card');
+ c.append(el('strong',null,'Grounding and operational receipt replayed'),el('pre','explain-data',JSON.stringify(r,null,2)));$('grounded-apply-result').append(c)
+});
+
+
 $('meaning-form').onsubmit=e=>{e.preventDefault();run(async()=>{
  const premise=$('meaning-sentence').value.trim(),hypothesis=$('meaning-hypothesis').value.trim();
  const r=hypothesis?await api('chart-compare',{premise,hypothesis}):await api('chart-parse',{sentence:premise});

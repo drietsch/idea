@@ -58,6 +58,8 @@ $IDEA idea.grafeo serve
 Write one JSON request per line; each response is one JSON object. The process handles valid and invalid requests without restarting and acknowledges writes after the database closes. Supported operations: inspect, explain, observe, ask, start, invent, next, feedback, activate. Example: `{"op":"inspect"}`. No network listener or public service is exposed in A1.
 
 ## Latest integrated semantics
+[A9j bounded procedural invention and grounded English evidence](A9J-PROCEDURAL-INTEGRATION.md) generates 17,496 distinct finite executable behaviors from typed primitives, learns authored operational targets through active experiments, and links raw syntactic alternatives to caller-attested finite-world observations. This remains bounded and does not establish human language meaning.
+
 [A9h–A9i active quantifier program acquisition and long-document evidence](A9H-A9I-INTEGRATION.md) adds an operational learning loop and read-only bounded evidence windows. Six opaque operators were acquired from 20 controlled measurements; global language understanding remains open.
 
 [A9e conditional mathematical logic](A9E-LOGIC-INTEGRATION.md) adds an actual typed EPR solver, an independent Rust proof/countermodel checker, and a conservative acquired-syntax English compiler. A supplied literal semantic contract remains explicit; no world facts or unrestricted language competence are asserted.

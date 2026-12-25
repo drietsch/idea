@@ -33,6 +33,7 @@
     <button class="tab" data-tab="read" aria-selected="false">Read <span>◫</span></button>
     <button class="tab" data-tab="meaning" aria-selected="false">Meaning <span>◇</span></button>
     <button class="tab" data-tab="logic" aria-selected="false">Logic <span>∴</span></button>
+    <button class="tab" data-tab="learn-operator" aria-selected="false">Discover <span>↻</span></button>
     <button class="tab" data-tab="teach" aria-selected="false">Teach <span>✦</span></button>
     <button class="tab" data-tab="observe" aria-selected="false">Observe <span>＋</span></button>
   </nav>
@@ -94,6 +95,87 @@
     <form class="observe-form" id="quantifier-challenge-form">
       <details class="advanced"><summary>Advanced: challenge or correct a measurement</summary><label>Exact challenge record (JSON)<textarea id="quantifier-challenge-json" rows="4" maxlength="10000" placeholder="World, truth, source and optional supersedes…"></textarea></label><button class="outline" type="submit">Append evidence challenge</button><p class="hint">Historical versions remain; challenged programs cannot be used until evidence supports reactivation.</p></details>
     </form>
+  </section>
+  <section id="learn-operator-panel" class="panel">
+    <div class="panel-head"><div><h2>Invent a mathematical procedure</h2><p>Search a complete finite typed grammar rather than choosing a supplied quantifier name. IDEA constructs executable set/count/Boolean programs, chooses distinguishing experiments, and retains only surviving finite behaviors.</p></div></div>
+    <div class="observe-form feedback-buttons"><button id="procedural-catalog" class="outline" type="button">Inspect the complete typed search space</button></div>
+    <form class="observe-form" id="procedural-form">
+      <label>Persistent inquiry ID<input id="procedural-id" maxlength="80" required placeholder="procedure-01"></label>
+      <label>Opaque operator symbol<input id="procedural-symbol" maxlength="80" required placeholder="opaque-procedure"></label>
+      <label class="check"><input type="checkbox" id="procedural-closed" required>I attest the declared complete finite grammar and universe size of 1–4, not unbounded mathematics.</label>
+      <button class="primary" type="submit" value="start">Start program invention</button>
+      <details class="advanced"><summary>Controlled operational demonstrations</summary>
+       <label>Authored simulator profile<select id="procedural-profile">
+        <option>all_pass</option><option>any_pass</option><option>no_overlap</option><option>has_failed_member</option><option>all_nonempty</option><option>exactly_one_pass</option><option>mixed_required</option><option>two_pass_and_failure</option><option>both_overlap_and_external_scope</option><option>one_or_no_failure</option>
+       </select></label>
+       <button class="outline" type="submit" value="simulate">Run labelled controlled learning</button>
+       <p class="hint">The simulator executes a toy rule independently. Its name is not a learned English meaning or an external observation.</p>
+      </details>
+    </form>
+    <div class="observe-form feedback-buttons">
+      <button id="procedural-status" class="outline" type="button">View inquiry</button>
+      <button id="procedural-next" class="outline" type="button">Next active experiment</button>
+      <button id="procedural-activate" class="outline" type="button">Activate unique finite behavior</button>
+    </div>
+    <div id="procedural-result" class="teach-state" aria-live="polite"><div class="empty">Finite behavioral alternatives and executable descriptions appear here.</div></div>
+    <div class="observe-form"><label>Measurement ID<input id="procedural-measurement" maxlength="80" placeholder="measurement-01"></label>
+      <p class="hint">For the exact displayed world, attest the operational outcome. An unknown outcome eliminates no alternative.</p>
+      <div class="feedback-buttons"><button id="procedural-true" class="outline" type="button" disabled data-locked="true">True</button><button id="procedural-false" class="outline" type="button" disabled data-locked="true">False</button><button id="procedural-unknown" class="outline" type="button" disabled data-locked="true">Unknown</button></div>
+    </div>
+    <form class="observe-form" id="procedural-apply-form">
+      <label>Complete finite set world (JSON)<textarea id="procedural-world" rows="3" maxlength="8000" required placeholder='{"universe":["a","b"],"restrictor":["a"],"scope":["a"],"complete_membership":true}'></textarea></label>
+      <button class="primary" type="submit">Apply activated finite program</button>
+      <div class="feedback-buttons"><button id="procedural-verify" class="outline" disabled data-locked="true" type="button">Replay current operational receipt</button></div>
+    </form>
+    <div id="procedural-apply-result" class="teach-state" aria-live="polite"><div class="empty">Only a uniquely acquired current program can predict within its declared finite domain.</div></div>
+    <form class="observe-form" id="procedural-counterexample-form"><details class="advanced"><summary>Find a distinguishing counterexample</summary>
+      <label>First candidate behavior ID<input id="procedural-left" maxlength="100" placeholder="Behavior ID"></label><label>Second candidate behavior ID<input id="procedural-right" maxlength="100" placeholder="Behavior ID"></label><button class="outline" type="submit">Compare complete finite behaviors</button>
+      <div id="procedural-counterexample-result" class="teach-state"></div></details></form>
+    <form class="observe-form" id="procedural-challenge-form"><details class="advanced"><summary>Challenge or correct the program</summary><label>Exact challenge record (JSON)<textarea id="procedural-challenge-json" rows="3" maxlength="10000" placeholder="World, truth, source and optional supersedes…"></textarea></label><button class="outline" type="submit">Append challenge</button></details></form>
+    <div class="divider"></div>
+    <div class="panel-head"><div><h2>Ground an English operator</h2><p>Choose an exact source-backed reading, then teach IDEA with a declared finite world and your judgment. Syntax is not meaning; no supplied formula is used as the label.</p></div></div>
+    <form class="observe-form" id="grounded-operator-form">
+      <label>English sentence<textarea id="grounded-operator-sentence" rows="2" maxlength="1024" required placeholder="Every dog is an animal."></textarea></label>
+      <button class="primary" type="submit">Find syntactic candidates</button>
+    </form>
+    <div id="grounded-operator-result" class="teach-state" aria-live="polite"><div class="empty">Compatible source-backed alternatives will appear here. Select the intended construction explicitly.</div></div>
+    <div class="observe-form" id="grounded-operator-selection"><p class="hint">No reading selected.</p></div>
+    <div class="observe-form">
+      <label class="check"><input type="checkbox" id="grounded-start-consent">Allow a persistent construction inquiry and assume the complete finite grammar and 1–4 entity worlds. This does not assume the operator's meaning.</label>
+      <div class="feedback-buttons"><button id="grounded-start" class="primary" type="button">Start a construction inquiry</button><button id="grounded-next" class="outline" type="button">Next distinguishing world</button><button id="grounded-activate" class="outline" type="button">Activate current operational program</button></div>
+    </div>
+    <div id="grounded-learning-result" class="teach-state" aria-live="polite"><div class="empty">The program starts without a meaning. IDEA asks for the observations needed to distinguish alternatives.</div></div>
+    <div class="divider"></div>
+    <div class="panel-head"><div><h2>Record a linguistic judgment</h2><p>List the entities in your complete world. Restrictor membership corresponds to the selected subject class; scope membership corresponds to the positive predicate class. These roles must be confirmed by you.</p></div></div>
+    <form class="observe-form" id="grounded-operator-evidence-form">
+      <div class="observe-form">
+        <label>Universe (1–4 local IDs, comma separated)<input id="grounded-universe" maxlength="320" placeholder="a, b, c" required></label>
+        <label>Restrictor member IDs (empty is allowed)<input id="grounded-restrictor" maxlength="320" placeholder="a, b"></label>
+        <label>Positive predicate member IDs (empty is allowed)<input id="grounded-scope" maxlength="320" placeholder="a"></label>
+      </div>
+      <label>Your judgment<select id="grounded-judgment" required><option value="">Choose true, false or unknown</option><option value="true">True</option><option value="false">False</option><option value="null">Unknown / ambiguous</option></select></label>
+      <label>Source type<select id="grounded-source-kind" required><option value="">Choose the source of the judgment</option><option value="caller_attested_human_language_judgment">Caller-attested human interpretation</option><option value="caller_attested_grounded_language_observation">Caller-attested grounded observation</option><option value="authored_development_control">Authored development control only</option></select></label>
+      <label>Opaque source ID<input id="grounded-source-id" maxlength="80" required placeholder="your-source-id"></label>
+      <label>Unique measurement ID<input id="grounded-measurement-id" maxlength="80" required placeholder="measurement-01"></label>
+      <label class="check"><input type="checkbox" id="grounded-attestation" required>I attest the exact chosen interpretation and the complete membership of both argument sets in this finite world.</label>
+      <details class="advanced"><summary>Correct an earlier judgment</summary><label>Earlier measurement ID (optional)<input id="grounded-supersedes" maxlength="80" placeholder="measurement-01"></label><p class="hint">Only the same source, exact raw reading and world can supersede an earlier measurement. History is preserved.</p></details>
+      <label class="check"><input type="checkbox" id="grounded-persist">Allow storing this attested evidence locally. IDEA retains the digest, construction and finite world, but not the raw sentence.</label>
+      <div class="feedback-buttons"><button class="outline" type="submit" value="prepare">Prepare and check</button><button class="outline" type="submit" value="record">Record attested evidence only</button>
+      <button class="primary" type="submit" value="observe">Feed current experiment</button><button class="outline" type="submit" value="challenge">Append grounded challenge</button></div>
+      <p class="hint">The caller's source identity and judgment truth are not independently verified. An authored development control is not human-language evidence.</p>
+    </form>
+    <div id="grounded-evidence-result" class="teach-state" aria-live="polite"><div class="empty">Exact projection receipts and stored evidence will appear here.</div></div>
+    <div class="observe-form feedback-buttons"><button id="grounded-replay" class="outline" type="button" disabled data-locked="true">Replay last evidence receipt</button></div>
+    <div class="observe-form">
+      <label>Construction ID<input id="grounded-construction-id" maxlength="80" placeholder="gop-…"></label>
+      <div class="feedback-buttons"><button id="grounded-status" class="outline" type="button">View stored judgments</button><button id="grounded-learning-status" class="outline" type="button">View procedural grounding status</button></div>
+    </div>
+    <div id="grounded-status-result" class="teach-state" aria-live="polite"><div class="empty">Stored judgments and potential conflicting observations. No activated language meaning from attestation alone.</div></div>
+    <div class="divider"></div>
+    <div class="panel-head"><div><h2>Apply an acquired construction</h2><p>Use the exact selected raw reading and complete finite world above. The result remains conditional on declared interpretation and evidence; a single source or an unlinked, stale, conflicting or mixed history remains withheld.</p></div></div>
+    <div class="observe-form"><label>Application mode<select id="grounded-apply-mode"><option value="caller_attested_scoped">Caller-attested scoped binding</option><option value="controlled_development">Controlled development only</option></select></label>
+    <div class="feedback-buttons"><button id="grounded-apply" class="primary" type="button">Apply acquired construction</button><button id="grounded-apply-verify" class="outline" type="button" data-locked="true" disabled>Replay grounded and operational receipt</button></div></div>
+    <div id="grounded-apply-result" class="teach-state" aria-live="polite"><div class="empty">The app will abstain without an eligible active binding.</div></div>
   </section>
   <section id="meaning-panel" class="panel">
     <div class="panel-head"><div><h2>Executable meaning</h2><p>Inspect a learned grammatical reading and its logical consequences. A parsed assertion is not a verified world fact.</p></div></div>
