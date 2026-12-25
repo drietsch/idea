@@ -2,6 +2,10 @@
 
 **A persistent Rust world-model application, not an LLM.** This is the first integrated product vertical slice, not a claim of general English comprehension. Prior research remains available as regression binaries. The application shares the actual Phase 44 and Phase 45 implementations rather than copying learned answers into new source.
 
+## Fast start with a prebuilt graph
+
+Use the [versioned public Grafeo snapshot](snapshots/README.md) to start with the actual learned priors and reviewed demo graph, without retraining.
+
 ## Run
 
 From the repository root:

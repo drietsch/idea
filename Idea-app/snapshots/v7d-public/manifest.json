@@ -1,0 +1,150 @@
+{
+  "schema": "idea-public-grafeo-snapshot-v1",
+  "name": "v7d-public",
+  "base_source_commit": "27d9c55b8b3a0d4b2b676f8df30d372771bdea8a",
+  "grafeo_version": "0.6.4",
+  "rust_toolchain_tested": "1.101.0",
+  "archive": {
+    "file": "idea-graph-v7d-public.zip",
+    "bytes": 38461859,
+    "sha256": "66911d6f0188f74c881dea936ef1a9d8ad5ada77a6c8072894db695c71f0c516",
+    "parts": [
+      {
+        "file": "idea-graph-v7d-public.zip.part00",
+        "bytes": 8388608,
+        "sha256": "3c4a5741a80d2607c423b69dc48df2d782571ac60a5b85930d6cae251d378e7d"
+      },
+      {
+        "file": "idea-graph-v7d-public.zip.part01",
+        "bytes": 8388608,
+        "sha256": "3e758b47a516255884ed668d70f3c7084811a5f8129d75f2687128abab59e7dd"
+      },
+      {
+        "file": "idea-graph-v7d-public.zip.part02",
+        "bytes": 8388608,
+        "sha256": "24b638a2faed796e4cc86c73a030f08fda302e333db665d0c21423b524c9a741"
+      },
+      {
+        "file": "idea-graph-v7d-public.zip.part03",
+        "bytes": 8388608,
+        "sha256": "6b44bdcca9946e62493282cc67d2a27b5a8c181d3d0eeee3b3c1c9b5db204362"
+      },
+      {
+        "file": "idea-graph-v7d-public.zip.part04",
+        "bytes": 4907427,
+        "sha256": "fba9ea7e885082fb83e91a19b2fad97f3dfbbe7573fdaf588f5106ea21beac43"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "NOTICE.md",
+      "bytes": 4152,
+      "sha256": "59a26122471500708129062d05fa15ea3d4b5a9ccc514335cf6ccaa741e79435"
+    },
+    {
+      "path": "idea.grafeo",
+      "bytes": 6479872,
+      "sha256": "1ab734f39b84db71cffe16edf723190c2ca9d3f07f1c88be9b61127cc6c3d94a"
+    },
+    {
+      "path": "idea.grafeo.ewt-lexicon/EWT-LICENSE.txt",
+      "bytes": 20014,
+      "sha256": "b3d1b0f4c6ae151f7eb78738f46ebd5ee140f8a7f76501ba26af123140d35ae7"
+    },
+    {
+      "path": "idea.grafeo.ewt-lexicon/lexicon.grafeo",
+      "bytes": 25128960,
+      "sha256": "10ca7bb41331fa0f10894df2df9ce961465f042481a79ec19f2639a848806999"
+    },
+    {
+      "path": "idea.grafeo.ewt-syntax/EWT-LICENSE.txt",
+      "bytes": 20014,
+      "sha256": "b3d1b0f4c6ae151f7eb78738f46ebd5ee140f8a7f76501ba26af123140d35ae7"
+    },
+    {
+      "path": "idea.grafeo.ewt-syntax/syntax.grafeo",
+      "bytes": 34738176,
+      "sha256": "2414f1e0182a75bfb031038e717f955b521538fe00ed3ece093967b8622054a1"
+    },
+    {
+      "path": "idea.grafeo.phase33-chart/SLOG-LICENSE.txt",
+      "bytes": 1067,
+      "sha256": "5dfa5d2bea441ee493a697e6bc4463d1c58a9b31945e5d9d6e7b44ce9a318aa5"
+    },
+    {
+      "path": "idea.grafeo.phase33-chart/chart-digest.txt",
+      "bytes": 64,
+      "sha256": "f9a5159feb568df1840736575ed515e1f8e30ddb3124ad0202be47c3609d10e1"
+    },
+    {
+      "path": "idea.grafeo.phase33-chart/cogs-grammar.grafeo",
+      "bytes": 5480448,
+      "sha256": "9006e3b2fcbdf4b35005a5eed7be0301a45bdab52058f371258693ac1b4995f2"
+    },
+    {
+      "path": "idea.grafeo.phase33-chart/constituent-chart.grafeo",
+      "bytes": 131072,
+      "sha256": "a94a92d3980c55efc9b7f5c94f0150ed9c50a701999ca76d0a37c936cc6f451e"
+    },
+    {
+      "path": "idea.grafeo.phase33-chart/digest.txt",
+      "bytes": 64,
+      "sha256": "e58ea79eb97bbc90cb705246b95c19db3c9964dbd73e108c076af5f3a3d1bc05"
+    },
+    {
+      "path": "idea.grafeo.propbank-ewt-roles/PB-LICENSE.txt",
+      "bytes": 20133,
+      "sha256": "9348ddfd44da5a127c59141981954746a860ec8e03e0412cf3af7134af0f97e2"
+    },
+    {
+      "path": "idea.grafeo.propbank-ewt-roles/roles.grafeo",
+      "bytes": 9748480,
+      "sha256": "f57db992f724244931c903ca09b8d96f33e6fb5fc11c953667346d3a3f081eda"
+    },
+    {
+      "path": "idea.wordnet.LICENSE.txt",
+      "bytes": 1625,
+      "sha256": "7731175a77952e259390b496fab905e57118b8d19ad3a8383c67eee724ff443f"
+    },
+    {
+      "path": "idea.wordnet.grafeo",
+      "bytes": 41910272,
+      "sha256": "587625114a9149416e38d16320395643fbeca2e93aafea02b9da86f70376fb67"
+    },
+    {
+      "path": "licenses/CC-BY-SA-4.0.txt",
+      "bytes": 20014,
+      "sha256": "b3d1b0f4c6ae151f7eb78738f46ebd5ee140f8a7f76501ba26af123140d35ae7"
+    },
+    {
+      "path": "licenses/COGS-LICENSE.txt",
+      "bytes": 1067,
+      "sha256": "fad4a0b4259dd9f0fd6ce2b472541493bac2fb6e6f5fafee9fab7ec8f31aee4d"
+    }
+  ],
+  "uncompressed_bytes": 123705494,
+  "logical_main_graph": {
+    "records": 1996,
+    "sha256": "5dbca5d6c099095282eaef99654368344ac8a37987f1bbaea56e5b8b7fa99098"
+  },
+  "inventory": {
+    "wordnet_synsets": 117659,
+    "wordnet_lexemes": 147806,
+    "historical_chart_rules": 33,
+    "ewt_syntax_patterns": 31870,
+    "public_lexical_readings": 24066,
+    "public_distinct_word_forms": 19203,
+    "propbank_complete_frames": 4796,
+    "propbank_partial_role_patterns": 6828,
+    "propbank_complete_frame_lemmas": 1192,
+    "learned_concept_programs": 7
+  },
+  "distribution": {
+    "public_filtered_lexical_readings_removed": 504,
+    "raw_gqa_evidence_records_omitted": 2814,
+    "private_evaluation_worlds_omitted": true,
+    "raw_corpora_and_private_ledgers_included": false
+  },
+  "cold_verified": true
+}

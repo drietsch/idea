@@ -7,6 +7,7 @@ type Res<T>=Result<T,Box<dyn std::error::Error>>;
 const SRC:&str="UniversalDependencies/UD_English-EWT";
 const COMMIT:&str="b7711cce01cdd4f5fcc0a8199b8a50d951b16c0c";
 const TRAIN:&str="d68e06122a702464c613076523d56740f047e5bbe89dd90ec32737e04d952143";
+pub(super) const PUBLIC_SCHEMA:&str="idea-a7-ewt-lexical-public-v1";
 const LIC:&str="b3d1b0f4c6ae151f7eb78738f46ebd5ee140f8a7f76501ba26af123140d35ae7";
 fn sha(x:impl AsRef<[u8]>)->String{format!("{:x}",Sha256::digest(x))}
 fn id(kind:&str,x:&str)->String{sha(format!("{SRC}/{COMMIT}/train/{kind}/{x}"))}
@@ -82,7 +83,7 @@ pub(super) fn cold(path:&Path,expected:Option<&str>)->Res<(Memory,String)>{
     let b=fs::read(path)?;let d=sha(&b);
     if expected.is_some_and(|x|x!=d){return Err("memory fingerprint mismatch".into())}
     let m:Memory=serde_json::from_slice(&b)?;
-    if m.schema!="idea-a7-ewt-lexical-prior-v1"||m.source!=SRC||m.commit!=COMMIT||m.split!="train"||m.source_sha256!=TRAIN||m.license_sha256!=LIC{return Err("source metadata mismatch".into())}
+    if !matches!(m.schema.as_str(),"idea-a7-ewt-lexical-prior-v1"|PUBLIC_SCHEMA)||m.source!=SRC||m.commit!=COMMIT||m.split!="train"||m.source_sha256!=TRAIN||m.license_sha256!=LIC{return Err("source metadata mismatch".into())}
     if b!=serde_json::to_vec(&m)? {return Err("noncanonical memory".into())}
     let check=|r:&[Entry]|r.windows(2).all(|p|(&p[0].form,&p[0].reading)<(&p[1].form,&p[1].reading))&&r.iter().all(|x|valid_evidence(&x.support));
     if !check(&m.entries)||!check(&m.enhanced_only)||!m.wrappers.windows(2).all(|p|(&p[0].form,&p[0].components)<(&p[1].form,&p[1].components))||!m.wrappers.iter().all(|x|x.components.len()>=2&&valid_evidence(&x.support)){return Err("lexical evidence order or support invalid".into())}
@@ -90,6 +91,30 @@ pub(super) fn cold(path:&Path,expected:Option<&str>)->Res<(Memory,String)>{
         m.wrappers.iter().map(|x|x.support.occurrences).sum::<usize>()!=m.counts.multiword_wrappers||
         m.enhanced_only.iter().map(|x|x.support.occurrences).sum::<usize>()!=m.counts.empty_enhanced{return Err("occurrence counts mismatch".into())}
     Ok((m,d))
+}
+/// Conservative publication filter: remove contact-like individual lexical
+/// forms, lemmas, wrapper components and unusually long strings. This is
+/// data minimization, not a general-purpose anonymizer or a claim that the
+/// underlying source is private. All retained morphology/evidence is unchanged.
+pub(super) fn public_safe_surface(s:&str)->bool{
+    let l=s.to_lowercase();
+    let digits=s.chars().filter(|c|c.is_ascii_digit()).count();
+    let domain=[".com",".org",".net",".edu",".gov",".int",".uk",".de",".at",".io",".us",".ca",".au",".info",".biz"].iter().any(|d|l.ends_with(d)&&l.len()>d.len());
+    s.len()<=64&&digits<8&&!(s.len()>1&&s.contains('@'))&&
+        !l.starts_with("www.")&&!l.contains("://")&&!domain&&
+        !(s.chars().any(|c|c.is_alphanumeric())&&(s.contains('/')||s.contains('\\')))
+}
+pub(super) fn public_filtered(m:&Memory)->Memory{
+    let mut m=m.clone();
+    let entry=|e:&Entry|public_safe_surface(&e.form)&&public_safe_surface(&e.reading.lemma);
+    m.entries.retain(entry);m.enhanced_only.retain(entry);
+    m.wrappers.retain(|w|public_safe_surface(&w.form)&&w.components.iter().all(|c|public_safe_surface(&c.form)&&public_safe_surface(&c.reading.lemma)));
+    m.counts.basic_tokens=m.entries.iter().map(|x|x.support.occurrences).sum();
+    m.counts.multiword_wrappers=m.wrappers.iter().map(|x|x.support.occurrences).sum();
+    m.counts.empty_enhanced=m.enhanced_only.iter().map(|x|x.support.occurrences).sum();
+    m.schema=PUBLIC_SCHEMA.into();
+    m.note="Public EWT TRAIN lexical derivative. Contact-like forms, domain/path-like forms, long digit strings and forms over 64 bytes removed from all lexical entries and wrapper components. Remaining readings and evidence unchanged. No source passages or world assertions; annotations/database CC BY-SA 4.0.".into();
+    m
 }
 pub(super) fn summary(m:&Memory,digest:&str)->serde_json::Value{
     let mut forms=BTreeMap::<&str,BTreeSet<&Reading>>::new();
@@ -192,6 +217,14 @@ mod tests{
       "2\trow\trow\tNOUN\tNN\tNumber=Sing\t0\troot\t_\t_\n",
       "3\t.\t.\tPUNCT\t.\t_\t2\tpunct\t_\t_\n"
     );
+    #[test]fn public_filter_removes_contact_forms_without_erasing_language(){
+        for value in ["sample@example.invalid","https://example.invalid/x","www.example.invalid","123-456-7890","12345678","a/b","example.com"]{assert!(!public_safe_surface(value),"{value}")}
+        for value in ["helped","cabin","Néva","won't","-","@","12.5"]{assert!(public_safe_surface(value),"{value}")}
+        let original=learn(RAW).unwrap();let filtered=public_filtered(&original);
+        assert_eq!(filtered.schema,PUBLIC_SCHEMA);
+        assert_eq!(filtered.entries,original.entries);
+        assert_eq!(filtered,public_filtered(&filtered));
+    }
     #[test]fn all_observed_readings_and_wrapper(){
         let m=learn(RAW).unwrap();assert_eq!(m.counts.basic_tokens,8);assert_eq!(m.counts.documents,2);
         let r=Index::new(&m).lookup("Mira won't row.");

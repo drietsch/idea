@@ -8,6 +8,7 @@ mod syntax;
 mod lexicon_model;
 mod ewt_lexicon;
 mod role_prior;
+mod snapshot;
 mod a7b_decoder;
 #[allow(dead_code)]
 mod discourse_reasoner;
