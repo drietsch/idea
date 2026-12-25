@@ -116,6 +116,14 @@ pub(super) fn public_filtered(m:&Memory)->Memory{
     m.note="Public EWT TRAIN lexical derivative. Contact-like forms, domain/path-like forms, long digit strings and forms over 64 bytes removed from all lexical entries and wrapper components. Remaining readings and evidence unchanged. No source passages or world assertions; annotations/database CC BY-SA 4.0.".into();
     m
 }
+/// Read-only exact basic noun-plural evidence for A9q procedural acquisition.
+/// Keep the original canonical entry ordinal and payload; no forms inferred,
+/// no wrappers/enhanced nodes and no source sentences exposed.
+pub(super) fn noun_plural_evidence(m:&Memory)->Res<Vec<serde_json::Value>>{
+    m.entries.iter().enumerate().filter(|(_,e)|e.reading.upos=="NOUN"&&e.reading.xpos=="NNS"&&e.reading.feats.get("Number").map(String::as_str)==Some("Plur"))
+        .map(|(ordinal,e)|{let row=serde_json::to_value(e)?;let record_sha256=sha(serde_json::to_vec(&row)?);
+            Ok(serde_json::json!({"ordinal":ordinal,"record_sha256":record_sha256,"record":row}))}).collect()
+}
 pub(super) fn summary(m:&Memory,digest:&str)->serde_json::Value{
     let mut forms=BTreeMap::<&str,BTreeSet<&Reading>>::new();
     let mut pos=BTreeMap::<String,usize>::new();

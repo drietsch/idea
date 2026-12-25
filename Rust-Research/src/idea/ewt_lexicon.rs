@@ -125,6 +125,12 @@ impl Store{
     pub fn ewt_lexicon_summary(&self)->Res<Value>{
         Ok(match self.ewt_lexicon_memory()?{Some(cache)=>json!({"status":"registered_lexical_prior","metadata":cache.metadata,"world_commitment":false}),None=>json!({"status":"not_registered","world_commitment":false})})
     }
+    /// Exact basic plural noun records from the existing verified immutable
+    /// EWT companion. This accessor adds no lexical reading or world fact.
+    pub(super) fn ewt_noun_plural_evidence(&self)->Res<Option<(Value,Vec<Value>)>>{
+        let Some(cache)=self.ewt_lexicon_memory()?else{return Ok(None)};
+        Ok(Some((cache.metadata.clone(),model::noun_plural_evidence(&cache.memory)?)))
+    }
     pub fn ewt_lexicon_lookup(&self,text:&str)->Res<Value>{
         if text.len()>8192{return Err("lexical input too long".into())}
         let Some(cache)=self.ewt_lexicon_memory()?else{return Ok(json!({"status":"not_registered","world_commitment":false}))};

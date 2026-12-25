@@ -214,6 +214,19 @@
       <div class="feedback-buttons"><button type="button" class="primary" id="nat-question-project">Project exact question count</button><button type="button" class="outline" id="nat-question-replay" disabled data-locked="true">Replay projection</button></div>
       <div id="nat-question-scene-result" class="teach-state" aria-live="polite"><div class="empty">No complete object world projected.</div></div>
     </details>
+    <details class="advanced observe-form"><summary>Inspect acquired word formation and question grammar (A9q)</summary>
+      <p class="hint">A derived noun form is a candidate supported by a learned procedure, not an observed lexical fact or a selected meaning. Question grammar is learned from explicit typed teaching observations.</p>
+      <label>Exact word form<input id="a9q-morphology-surface" type="text" maxlength="128" placeholder="cubes" /></label>
+      <div class="feedback-buttons"><button type="button" class="outline" id="a9q-morphology-catalog">Inspect learned rule catalog</button><button type="button" class="primary" id="a9q-morphology-run">Inspect word-formation evidence</button><button type="button" class="outline" id="a9q-morphology-replay" disabled data-locked="true">Replay exact proposal</button></div>
+      <div id="a9q-morphology-result" class="teach-state" aria-live="polite"><div class="empty">No morphology proposal.</div></div>
+      <label>Question grammar inquiry ID<input id="a9q-grammar-id" type="text" maxlength="192" placeholder="Existing grammar inquiry" /></label>
+      <label>Exact question<textarea id="a9q-grammar-question" rows="2" maxlength="1024" placeholder="How many blue spheres are there?"></textarea></label>
+      <div class="feedback-buttons"><button type="button" class="outline" id="a9q-grammar-status">Inspect acquired grammar</button><button type="button" class="primary" id="a9q-grammar-propose">Propose acquired question construction</button><button type="button" class="outline" id="a9q-grammar-replay" disabled data-locked="true">Replay exact proposal</button></div>
+      <div id="a9q-grammar-result" class="teach-state" aria-live="polite"><div class="empty">No acquired grammar candidate.</div></div>
+      <div class="feedback-buttons"><button type="button" class="outline" id="a9q-local-propose">Inspect observed local syntax evidence</button><button type="button" class="primary" id="a9q-bridge-propose">Compose grammar and lexical evidence</button><button type="button" class="outline" id="a9q-bridge-replay" disabled data-locked="true">Replay exact composition</button></div>
+      <div id="a9q-bridge-result" class="teach-state" aria-live="polite"><div class="empty">No composed question candidate.</div></div>
+      <div id="a9q-local-result" class="teach-state" aria-live="polite"><div class="empty">No partial local syntax evidence inspected.</div></div>
+    </details>
     <div class="observe-form" id="grounded-operator-selection"><p class="hint">No reading selected.</p></div>
     <div class="observe-form">
       <label class="check"><input type="checkbox" id="grounded-start-consent">Allow a persistent construction inquiry and assume the complete finite grammar and 1–4 entity worlds. This does not assume the operator's meaning.</label>

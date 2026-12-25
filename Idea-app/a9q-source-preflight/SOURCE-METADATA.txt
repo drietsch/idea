@@ -1,0 +1,15 @@
+Metadata only, release tags pinned to commit objects; bytes from GitHub object metadata, not corpus access.
+EWT r2.18 b7711cce01cdd4f5fcc0a8199b8a50d951b16c0c en_ewt-ud-train.conllu 90f7d75edc3147331665c38f668401a96b49e7c8 15034493
+ATIS r2.19 dce409dd1b526745ab0980360ed2b9f803e93531 en_atis-ud-train.conllu e9fe577d1728d0b6fe95a1de62f80d5b4bd2df0f 2729836
+ATIS LICENSE blob 9af2e0b2f73cf29fe1f60cb6376b176d9c2ba846 202
+Pronouns r2.19 9c330df067c606f91d80effb249550687c8ad8c3 NO TRAIN
+PUD r2.19 b476442618b0bd52c973bbc0235205397f765f03 NO TRAIN
+LinES r2.19 e101427ae9aa3b055299c7deeeec225e5dda6baa en_lines-ud-train.conllu 1c8da980e11804bdfd36e325b9cf4e1ea2773c20 4047813
+GUM r2.19 e92f501b037ebd38387d7479b99aa2a0c45b779e en_gum-ud-train.conllu a607564c407b52f792386915fa9511755c3ecda7 21037948
+CHILDES r2.19 9735fe4730b41dd7f36f6d6628d476eb0d4e6f9b en_childes-ud-train.conllu 8543e0c1a94bdcb8ba73413aae34a483b8f5a2fa 19558410
+ESLSpok r2.19 f4d0ebe5eae0bc179a988934e15f018dcacfe73b en_eslspok-ud-train.conllu 26d84d2db289a1e506b691812d03290601e0d9d7 661827
+CTeTex r2.19 3208ccc0be5c003d8357ad52ca2b359ae31eb6a4 NO TRAIN
+LittlePrince r2.19 a1936378cd57c9cda6cb57da938b164760a42529 NO TRAIN
+SIGMORPHON2023 e7f1b325b76b41e9ead998e449b17ec1cf536a9c part1/data/eng.trn f6a79a4db5cab16cf787e4fcb85b88ce03aaac68 293753
+MorphyNet unsplit eng/eng.inflectional.v1.tsv e6554a86035c5a68935236e650dabf97c3611054 21455254
+MorphyNet unsplit eng/eng.derivational.v1.tsv fb0955d1a7b02f03e3e289555137d692ad972127 8169109

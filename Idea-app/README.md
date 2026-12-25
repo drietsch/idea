@@ -66,7 +66,7 @@ Write one JSON request per line; each response is one JSON object. The process h
 
 [A9 evidence reader](a9-reader-staging/README.md) now checks typed passage witnesses and returns exact original source spans, with unresolved references kept as conditional alternatives. The older statistical-free retrieval path is explicitly separate.
 
-See [A7h–A8e operational English and active reference learning](A7H-A8E-INTEGRATION.md) and [the preceding A7f–A9c integration](A7F-A9C-INTEGRATION.md). Two independent human roleset source gates remain blocked by transport/novelty, not scored. The [v7h-public fast-start graph](snapshots/v7h-public/README.md) is the latest reviewed, versioned baseline with an exact compatible source checkout.
+See [A7h–A8e operational English and active reference learning](A7H-A8E-INTEGRATION.md) and [the preceding A7f–A9c integration](A7F-A9C-INTEGRATION.md). Two independent human roleset source gates remain blocked by transport/novelty, not scored. The [v7j-public fast-start graph](snapshots/v7j-public/README.md) is the latest reviewed, versioned baseline with an exact compatible source checkout.
 
 ## Architecture / roadmap
 
@@ -97,3 +97,8 @@ Independent English gates are now complete and **failed**: [L1 controlled raw sy
 Once the English foundation is independently evaluated, IDEA will learn executable Rust semantics and code synthesis using the compiler, tests, counterexamples and formal checks as feedback, without a conventional LLM. [Rust learning and coding roadmap](RUST-LEARNING.md), with the [detailed execution plan](RUST-EXECUTION-PLAN.md).
 
 The prototype runs without any classical LLM, learned neural weights or theorem prover at runtime. The finite grammar, equality primitive and program hypothesis language are supplied. Ambiguous meanings, broader grammar, real-world observation acquisition, automatic grounded experiments beyond the current finite domain, and robust production deployment remain open.
+
+## A9q: acquired morphology and partial question syntax
+
+See [A9q results](A9Q-APPLICATION-RESULTS.md). The [reviewed EWT structural aggregate and exact import instructions](a9q-source-evidence/NOTICE.md) can be used to rebuild the new local syntax prior, independently of the public v7j fast-start archive. The v7j snapshot is the latest reviewed full public graph; newer private development snapshots are not automatically published. These are bounded syntactic candidates, not general English understanding.
+
