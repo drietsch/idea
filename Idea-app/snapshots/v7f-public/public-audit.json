@@ -1,0 +1,30 @@
+{
+  "scope": "exact admitted A7f metadata artifact and only 30 freshly generated public records; base v7d previously reviewed",
+  "metadata": {
+    "artifact_sha256": "bb541d530bf1caccc8f996ab21668b7232b9a85b74a8497bb08e560368aec2f7",
+    "role_frame_documents": 7311,
+    "rolesets": 10687,
+    "string_fields": 460456,
+    "structural_string_fields": 342255,
+    "content_string_fields": 118201,
+    "max_content_utf8_bytes": 1435,
+    "forbidden_example_like_keys": 0,
+    "reviewed_false_positives": {
+      "repeated_generic_lexical_definition": 1,
+      "numeric_verbnet_class_list": 22
+    },
+    "unreviewed_risk_matches": {}
+  },
+  "new_records": {
+    "new_records": 30,
+    "string_fields": 1931,
+    "authored_source_text_values": 4,
+    "reviewed_false_positives": {
+      "controlled_scope_sequence_number": 27
+    },
+    "unreviewed_risk_matches": {}
+  },
+  "raw_frame_examples_retained": false,
+  "private_ledgers_included": false,
+  "general_anonymization_guaranteed": false
+}

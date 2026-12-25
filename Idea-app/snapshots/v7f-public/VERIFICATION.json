@@ -1,0 +1,49 @@
+{
+  "source_commit": "42ffa4caaf4cf3a09dbd725bee1b384386f770c7",
+  "source_tree_sha256": "1040b946c680b059d3f502b7c7e66c3ffcea3ad769dc51a32df13a5d4330637d",
+  "source_file_count": 73,
+  "build_verification": {
+    "cargo_locked": true,
+    "source_commit": "42ffa4caaf4cf3a09dbd725bee1b384386f770c7",
+    "wall_seconds": 82.533,
+    "binary_sha256": "b0e8eb95c9a4cfa55a7a968ac4fb3083dab52f19b3447cd23c0946ad1a6a6996",
+    "note": "isolated fresh target, registry cache already populated; restore and CLI checks measured separately"
+  },
+  "archive_sha256": "24ce11d6ee87cb200b7b246b9e245a45663e4b954b487fe65ff7d121254633f4",
+  "archive_bytes": 41506777,
+  "restore_times_seconds": {
+    "zip": 1.542,
+    "parts": 1.69
+  },
+  "cold_zip_logical_main_graph": {
+    "records": 2026,
+    "sha256": "216266383a30bba7c42cfc2bbb00305ae615d02546c6613b5167595781ed25c3"
+  },
+  "cold_part_only_verification": {
+    "status": "passed",
+    "checks": [
+      "exact main graph records and SHA-256",
+      "WordNet cabin lexical senses",
+      "EWT syntax 31,870 patterns",
+      "public filtered EWT lexical prior",
+      "PropBank EWT observed role prior",
+      "PropBank v3.1 roleset metadata exact inventory",
+      "roleset-local unresolved metadata",
+      "learned positive chart",
+      "raw semantic role candidate: arrive.01 ARG1",
+      "authored role document cold graph",
+      "controlled 14-observation scope policy",
+      "typed conditional scope execution",
+      "unknown scope abstention",
+      "cold roleset-specific candidate probe"
+    ],
+    "check_count": 14,
+    "cold_cli_wall_seconds": 56.553,
+    "logical_main_graph": {
+      "records": 2026,
+      "sha256": "216266383a30bba7c42cfc2bbb00305ae615d02546c6613b5167595781ed25c3"
+    },
+    "new_independent_evaluation": false
+  },
+  "public_input_audit_sha256": "404c8769992f73abb6ba9fb3d0c3fc2886468f22df5e5a405b1de5e0b685fc70"
+}

@@ -1,0 +1,221 @@
+{
+  "schema": "idea-public-grafeo-snapshot-v1",
+  "name": "v7f-public",
+  "base_source_commit": "42ffa4caaf4cf3a09dbd725bee1b384386f770c7",
+  "source_tree_sha256": "1040b946c680b059d3f502b7c7e66c3ffcea3ad769dc51a32df13a5d4330637d",
+  "source_file_count": 73,
+  "intended_release_tag": "graph-v7f-public",
+  "parent_public_snapshot": {
+    "name": "v7d-public",
+    "release_commit": "fce1aa7211d3fe0b3d2504b7fe36a676fd404a4a",
+    "archive_sha256": "66911d6f0188f74c881dea936ef1a9d8ad5ada77a6c8072894db695c71f0c516",
+    "logical_main_graph": {
+      "records": 1996,
+      "sha256": "5dbca5d6c099095282eaef99654368344ac8a37987f1bbaea56e5b8b7fa99098"
+    }
+  },
+  "grafeo_version": "0.6.4",
+  "rust_toolchain_tested": "1.101.0",
+  "build_verification": {
+    "cargo_locked": true,
+    "source_commit": "42ffa4caaf4cf3a09dbd725bee1b384386f770c7",
+    "wall_seconds": 82.533,
+    "binary_sha256": "b0e8eb95c9a4cfa55a7a968ac4fb3083dab52f19b3447cd23c0946ad1a6a6996",
+    "note": "isolated fresh target, registry cache already populated; restore and CLI checks measured separately"
+  },
+  "archive": {
+    "file": "idea-graph-v7f-public.zip",
+    "bytes": 41506777,
+    "sha256": "24ce11d6ee87cb200b7b246b9e245a45663e4b954b487fe65ff7d121254633f4",
+    "parts": [
+      {
+        "file": "idea-graph-v7f-public.zip.part00",
+        "bytes": 8388608,
+        "sha256": "9f440094f5ac610190b90bb58a2820702e30b8672c18362ad7c889022555e47f"
+      },
+      {
+        "file": "idea-graph-v7f-public.zip.part01",
+        "bytes": 8388608,
+        "sha256": "dd62625795f333c6f6e825c87bedc46d144d10e1d5ca8d50d9efc5a9f1cf6713"
+      },
+      {
+        "file": "idea-graph-v7f-public.zip.part02",
+        "bytes": 8388608,
+        "sha256": "5087eee82aadabda3bbbaeb0d9b824a1103d9ea3f6d1b36b24fc3c81025c5740"
+      },
+      {
+        "file": "idea-graph-v7f-public.zip.part03",
+        "bytes": 8388608,
+        "sha256": "7186db7f10b878d353f3949b2cefa7c9ac10278f3cc1913da3132a3804b81f88"
+      },
+      {
+        "file": "idea-graph-v7f-public.zip.part04",
+        "bytes": 7952345,
+        "sha256": "2e576fba5d59015bdb5946af6a4928c46162115b098972ad64c6c5652d4736ee"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "NOTICE.md",
+      "bytes": 5832,
+      "sha256": "d993f12c5822ea03061c998fc015f726723ece90109bbe280bf0ff11a506fa17"
+    },
+    {
+      "path": "idea.grafeo",
+      "bytes": 6828032,
+      "sha256": "09335388b71c6439f94f84f5d9b5e34d76b1944194a022423af36f857d0b5c2a"
+    },
+    {
+      "path": "idea.grafeo.ewt-lexicon/EWT-LICENSE.txt",
+      "bytes": 20014,
+      "sha256": "b3d1b0f4c6ae151f7eb78738f46ebd5ee140f8a7f76501ba26af123140d35ae7"
+    },
+    {
+      "path": "idea.grafeo.ewt-lexicon/lexicon.grafeo",
+      "bytes": 25128960,
+      "sha256": "10ca7bb41331fa0f10894df2df9ce961465f042481a79ec19f2639a848806999"
+    },
+    {
+      "path": "idea.grafeo.ewt-syntax/EWT-LICENSE.txt",
+      "bytes": 20014,
+      "sha256": "b3d1b0f4c6ae151f7eb78738f46ebd5ee140f8a7f76501ba26af123140d35ae7"
+    },
+    {
+      "path": "idea.grafeo.ewt-syntax/syntax.grafeo",
+      "bytes": 34738176,
+      "sha256": "2414f1e0182a75bfb031038e717f955b521538fe00ed3ece093967b8622054a1"
+    },
+    {
+      "path": "idea.grafeo.phase33-chart/SLOG-LICENSE.txt",
+      "bytes": 1067,
+      "sha256": "5dfa5d2bea441ee493a697e6bc4463d1c58a9b31945e5d9d6e7b44ce9a318aa5"
+    },
+    {
+      "path": "idea.grafeo.phase33-chart/chart-digest.txt",
+      "bytes": 64,
+      "sha256": "f9a5159feb568df1840736575ed515e1f8e30ddb3124ad0202be47c3609d10e1"
+    },
+    {
+      "path": "idea.grafeo.phase33-chart/cogs-grammar.grafeo",
+      "bytes": 5480448,
+      "sha256": "9006e3b2fcbdf4b35005a5eed7be0301a45bdab52058f371258693ac1b4995f2"
+    },
+    {
+      "path": "idea.grafeo.phase33-chart/constituent-chart.grafeo",
+      "bytes": 131072,
+      "sha256": "a94a92d3980c55efc9b7f5c94f0150ed9c50a701999ca76d0a37c936cc6f451e"
+    },
+    {
+      "path": "idea.grafeo.phase33-chart/digest.txt",
+      "bytes": 64,
+      "sha256": "e58ea79eb97bbc90cb705246b95c19db3c9964dbd73e108c076af5f3a3d1bc05"
+    },
+    {
+      "path": "idea.grafeo.propbank-ewt-roles/PB-LICENSE.txt",
+      "bytes": 20133,
+      "sha256": "9348ddfd44da5a127c59141981954746a860ec8e03e0412cf3af7134af0f97e2"
+    },
+    {
+      "path": "idea.grafeo.propbank-ewt-roles/roles.grafeo",
+      "bytes": 9748480,
+      "sha256": "f57db992f724244931c903ca09b8d96f33e6fb5fc11c953667346d3a3f081eda"
+    },
+    {
+      "path": "idea.grafeo.propbank-frames-v3.1/PB-FRAMES-LICENSE.txt",
+      "bytes": 20133,
+      "sha256": "9348ddfd44da5a127c59141981954746a860ec8e03e0412cf3af7134af0f97e2"
+    },
+    {
+      "path": "idea.grafeo.propbank-frames-v3.1/metadata.grafeo",
+      "bytes": 14495744,
+      "sha256": "c5e2c6cd06a12b9864dc7a2673e72813f6888cdaca24a8c595d490d12a225b2b"
+    },
+    {
+      "path": "idea.wordnet.LICENSE.txt",
+      "bytes": 1625,
+      "sha256": "7731175a77952e259390b496fab905e57118b8d19ad3a8383c67eee724ff443f"
+    },
+    {
+      "path": "idea.wordnet.grafeo",
+      "bytes": 41910272,
+      "sha256": "587625114a9149416e38d16320395643fbeca2e93aafea02b9da86f70376fb67"
+    },
+    {
+      "path": "licenses/CC-BY-SA-4.0.txt",
+      "bytes": 20014,
+      "sha256": "b3d1b0f4c6ae151f7eb78738f46ebd5ee140f8a7f76501ba26af123140d35ae7"
+    },
+    {
+      "path": "licenses/COGS-LICENSE.txt",
+      "bytes": 1067,
+      "sha256": "fad4a0b4259dd9f0fd6ce2b472541493bac2fb6e6f5fafee9fab7ec8f31aee4d"
+    }
+  ],
+  "uncompressed_bytes": 138571211,
+  "logical_main_graph": {
+    "records": 2026,
+    "sha256": "216266383a30bba7c42cfc2bbb00305ae615d02546c6613b5167595781ed25c3"
+  },
+  "inventory": {
+    "wordnet_synsets": 117659,
+    "wordnet_lexemes": 147806,
+    "historical_chart_rules": 33,
+    "ewt_syntax_patterns": 31870,
+    "public_lexical_readings": 24066,
+    "public_distinct_word_forms": 19203,
+    "propbank_complete_frames": 4796,
+    "propbank_partial_role_patterns": 6828,
+    "propbank_complete_frame_lemmas": 1192,
+    "learned_concept_programs": 7,
+    "propbank_frames_metadata_artifact_sha256": "bb541d530bf1caccc8f996ab21668b7232b9a85b74a8497bb08e560368aec2f7",
+    "propbank_frames_documents": 7311,
+    "propbank_frames_rolesets": 10687,
+    "propbank_frames_roles": 27084,
+    "propbank_frames_aliases": 15575,
+    "propbank_frames_explicit_role_links": 13554,
+    "propbank_frames_ambiguous_label_roles": 870,
+    "propbank_frames_incomplete_links": 1,
+    "controlled_scope_programs": 1,
+    "controlled_scope_observations": 14,
+    "authored_role_documents": 1,
+    "authored_role_document_candidate_events": 4,
+    "authored_role_document_mentions": 5
+  },
+  "distribution": {
+    "public_filtered_lexical_readings_removed": 504,
+    "raw_gqa_evidence_records_omitted": 2814,
+    "private_evaluation_worlds_omitted": true,
+    "raw_corpora_and_private_ledgers_included": false,
+    "propbank_frames_metadata_companion": "separately attributed CC-BY-SA-4.0 adaptation, no examples retained",
+    "authored_public_role_demo": true,
+    "fresh_controlled_scope_observations_only": true,
+    "private_v7f_graph_copied": false,
+    "raw_frame_xml_included": false,
+    "private_exposure_ledgers_included": false
+  },
+  "added_record_kinds": {
+    "IdeaRoleDocument": 1,
+    "IdeaRoleDocumentSentence": 3,
+    "IdeaRoleEventCandidate": 4,
+    "IdeaRoleMentionCandidate": 5,
+    "IdeaNegationScopeInquiry": 1,
+    "IdeaNegationScopeObservation": 14,
+    "IdeaNegationScopePolicy": 1,
+    "IdeaRolesetMetadataSourcePrior": 1
+  },
+  "cold_verified": true,
+  "cold_verification": {
+    "zip_restore_wall_seconds": 1.542,
+    "part_only_restore_wall_seconds": 1.69,
+    "both_restores_logical_main_graph": {
+      "records": 2026,
+      "sha256": "216266383a30bba7c42cfc2bbb00305ae615d02546c6613b5167595781ed25c3"
+    },
+    "cold_cli_wall_seconds": 56.553,
+    "checks_passed": 14,
+    "mode": "full independent archive restores; all 14 cold CLI checks on part-only restore, main logical SHA rechecked on ZIP restore",
+    "new_independent_evaluation": false
+  },
+  "public_input_audit_sha256": "404c8769992f73abb6ba9fb3d0c3fc2886468f22df5e5a405b1de5e0b685fc70"
+}
