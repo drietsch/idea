@@ -20,12 +20,16 @@ source-only import. Refer to experiment protocols for data sources,
 licenses, and the required inputs.
 
 ## Current milestone
-Phase 41 uses a supplied recursive mathematical/linguistic grammar to
-compile English into programs that call previously learned spatial
-procedures from Grafeo. On 514 previously unexposed human-written NLVR
-examples, 190 of 204 answered examples were correct (93.14% precision,
-39.69% coverage). The formal grammar itself is still supplied; automatic
-grammar acquisition and broader grounding remain open.
+Phase 42 learns one shared relative-clause binding policy from grounded
+feedback, instead of receiving the policy. Seven active inquiries and
+640 independent training checks select a rule from a supplied finite
+typed grammar hypothesis language. All 2,072 fresh synthetic scene
+examples were correct, including 112 genuinely unknown scenes and 24
+contrast cases. The actual prior mathematical relation programs are
+reused from Grafeo. This demonstrates narrow evidence-driven rule
+acquisition, not unrestricted English learning. Phase 41's human
+NLVR evaluation remains 190/204 answered correct (93.14% precision,
+39.69% coverage) on 514 previously unexposed examples.
 
 ## Build
 The Rust engine package is in Rust-Research. It was tested with Rust
