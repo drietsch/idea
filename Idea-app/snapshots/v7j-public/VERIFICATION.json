@@ -1,0 +1,158 @@
+{
+  "status": "passed",
+  "mode": "previous published public v7h archive only; authored controlled acquisition and reuse; fresh ZIP + independent part-only and generic restores, exact committed raw/typed delta, independent full finite proof replay, measured read-only cold compatibility",
+  "archive": {
+    "file": "idea-graph-v7j-public.zip",
+    "bytes": 41595984,
+    "sha256": "b436ce876a8792247f2aa04eb7268d42dfed5661e5cf23ed7b440fad18dfb29c",
+    "parts": [
+      {
+        "file": "idea-graph-v7j-public.zip.part00",
+        "bytes": 8388608,
+        "sha256": "8f8f2d6bc743fbec388fb2d68aa474a955f605cd44f92a1dff48fd28bee0e077"
+      },
+      {
+        "file": "idea-graph-v7j-public.zip.part01",
+        "bytes": 8388608,
+        "sha256": "cf153c4d688014539cd1b045cf672c5b8f873b00c6936fb5da2afd3bd4a0b865"
+      },
+      {
+        "file": "idea-graph-v7j-public.zip.part02",
+        "bytes": 8388608,
+        "sha256": "020220406b27b9cb5208a609129bfcc71b7db0e11f2829c242ccda77181ab853"
+      },
+      {
+        "file": "idea-graph-v7j-public.zip.part03",
+        "bytes": 8388608,
+        "sha256": "d2b4ec25180d283b2f70e4790634998130bade792b1c380316dd1bf031849ea6"
+      },
+      {
+        "file": "idea-graph-v7j-public.zip.part04",
+        "bytes": 8041552,
+        "sha256": "7362fbc4de1e665f31416f5aa975bf4aaa46be4c3beb342e77ff23485c40b394"
+      }
+    ]
+  },
+  "source_commit": "fa2929b607c3284bd076beb9cb012167861fb60c",
+  "source_tree_sha256": "f0cd814fbb229e1f34d841deb02d2cd894186c3849aba44af62808543097d04e",
+  "source_tree_receipt_sha256": "de3356e3ea2c91227afbef8af593c46fa461479448173986077cc809352aed49",
+  "candidate_generation_binary_sha256": "6235b4e68619bab3d6092abecf0f8336e717f638b8ae85580a008bd537721a26",
+  "restore_zip": {
+    "status": "passed",
+    "mode": "ZIP",
+    "files_verified": 19,
+    "archive_sha256": "b436ce876a8792247f2aa04eb7268d42dfed5661e5cf23ed7b440fad18dfb29c",
+    "logical_main_graph": {
+      "records": 2329,
+      "sha256": "1013bd8ec722546843120e1d95489d1fe96545a25abc220fb34a9df892276135"
+    },
+    "wall_seconds": 2.4
+  },
+  "restore_parts": {
+    "status": "passed",
+    "mode": "parts",
+    "files_verified": 19,
+    "archive_sha256": "b436ce876a8792247f2aa04eb7268d42dfed5661e5cf23ed7b440fad18dfb29c",
+    "logical_main_graph": {
+      "records": 2329,
+      "sha256": "1013bd8ec722546843120e1d95489d1fe96545a25abc220fb34a9df892276135"
+    },
+    "wall_seconds": 2.288
+  },
+  "generic_public_restore_verified": true,
+  "public_input_audit_sha256": "a689cc33b51c9fc463eab019e285210fee50ca0aa2fcb71a1d25a9e575c195f6",
+  "independent_procedural_proof_sha256": "a592eb1f27ccbd2425c54014af5d0eafe2473849bdde81374541328313c1afe8",
+  "independent_library_proof_sha256": "cf203157148bdcc768d09480391956eeb439e3ad30be0a48a23cc558888df110",
+  "cold_checks": {
+    "status": "passed",
+    "checks": [
+      "exact main graph records and SHA-256",
+      "WordNet cabin lexical senses",
+      "EWT syntax 31,870 patterns",
+      "public filtered EWT lexical prior",
+      "PropBank EWT observed role prior",
+      "PropBank v3.1 roleset metadata exact inventory",
+      "roleset-local unresolved metadata",
+      "learned positive chart",
+      "raw semantic role candidate: arrive.01 ARG1",
+      "authored role document cold graph",
+      "controlled 14-observation scope policy",
+      "typed conditional scope execution",
+      "unknown scope abstention",
+      "cold roleset-specific candidate probe",
+      "Report operational binding and cold acquisition replay",
+      "Plan operational binding and cold acquisition replay",
+      "cold local reference evidence: supported_same_reference",
+      "cold local reference evidence: supported_distinct_reference",
+      "historical challenged and active revised boundary",
+      "typed crossed-context predictions and independent applicability receipts",
+      "cold explicit-context English query",
+      "unsupported feature/context question abstention",
+      "controlled source observation and correction history",
+      "a9h-opaque-a: unique active operational program, independent acquisition replay",
+      "a9h-opaque-a: conditional operational world 1, independently replayed exact receipt",
+      "a9h-opaque-a: conditional operational world 2, independently replayed exact receipt",
+      "a9h-opaque-a: conditional operational world 3, independently replayed exact receipt",
+      "a9h-opaque-b: unique active operational program, independent acquisition replay",
+      "a9h-opaque-b: conditional operational world 1, independently replayed exact receipt",
+      "a9h-opaque-b: conditional operational world 2, independently replayed exact receipt",
+      "a9h-opaque-b: conditional operational world 3, independently replayed exact receipt",
+      "a9h-opaque-c: unique active operational program, independent acquisition replay",
+      "a9h-opaque-c: conditional operational world 1, independently replayed exact receipt",
+      "a9h-opaque-c: conditional operational world 2, independently replayed exact receipt",
+      "a9h-opaque-c: conditional operational world 3, independently replayed exact receipt",
+      "a9h-opaque-d: unique active operational program, independent acquisition replay",
+      "a9h-opaque-d: conditional operational world 1, independently replayed exact receipt",
+      "a9h-opaque-d: conditional operational world 2, independently replayed exact receipt",
+      "a9h-opaque-d: conditional operational world 3, independently replayed exact receipt",
+      "long-document exact UTF-8 local spans, separate windows/receipts, one oversized block withheld, no global conclusion",
+      "long-document unresolved name question withheld",
+      "a9j-public-comp-a active conditional finite policy and replay",
+      "a9j-public-comp-a conditional cold prediction and proof",
+      "a9j-public-comp-a conditional cold prediction and proof",
+      "a9j-public-comp-a conditional cold prediction and proof",
+      "a9j-public-comp-a outside finite universe abstention",
+      "a9j-public-comp-b active conditional finite policy and replay",
+      "a9j-public-comp-b conditional cold prediction and proof",
+      "a9j-public-comp-b conditional cold prediction and proof",
+      "a9j-public-comp-b conditional cold prediction and proof",
+      "a9j-public-comp-b outside finite universe abstention",
+      "proc-485d6364886936caf1295d6126c4b981d693cf46976a1e31de6c95be11b0eebc exact procedure type and provenance",
+      "proc-485d6364886936caf1295d6126c4b981d693cf46976a1e31de6c95be11b0eebc exact typed cold result with replay",
+      "proc-485d6364886936caf1295d6126c4b981d693cf46976a1e31de6c95be11b0eebc exact typed cold result with replay",
+      "proc-485d6364886936caf1295d6126c4b981d693cf46976a1e31de6c95be11b0eebc exact typed cold result with replay",
+      "proc-485d6364886936caf1295d6126c4b981d693cf46976a1e31de6c95be11b0eebc outside finite universe abstention",
+      "proc-0187a5039399b4c326c5dd2139190e962ddc4da475c0bd721f5bbc82581b93b8 exact procedure type and provenance",
+      "proc-0187a5039399b4c326c5dd2139190e962ddc4da475c0bd721f5bbc82581b93b8 exact typed cold result with replay",
+      "proc-0187a5039399b4c326c5dd2139190e962ddc4da475c0bd721f5bbc82581b93b8 exact typed cold result with replay",
+      "proc-0187a5039399b4c326c5dd2139190e962ddc4da475c0bd721f5bbc82581b93b8 exact typed cold result with replay",
+      "proc-0187a5039399b4c326c5dd2139190e962ddc4da475c0bd721f5bbc82581b93b8 outside finite universe abstention",
+      "proc-ca17f4aa0a4a6e734ff00be2b94b7bffe901437cf88ee04a40744e7f89430740 exact procedure type and provenance",
+      "proc-ca17f4aa0a4a6e734ff00be2b94b7bffe901437cf88ee04a40744e7f89430740 exact typed cold result with replay",
+      "proc-ca17f4aa0a4a6e734ff00be2b94b7bffe901437cf88ee04a40744e7f89430740 exact typed cold result with replay",
+      "proc-ca17f4aa0a4a6e734ff00be2b94b7bffe901437cf88ee04a40744e7f89430740 exact typed cold result with replay",
+      "proc-ca17f4aa0a4a6e734ff00be2b94b7bffe901437cf88ee04a40744e7f89430740 outside finite universe abstention"
+    ],
+    "check_count": 66,
+    "inherited_checks": 41,
+    "procedural_status": 2,
+    "procedural_predictions": 6,
+    "procedural_outside_domain": 2,
+    "procedure_status": 3,
+    "procedure_predictions": 9,
+    "procedure_outside_domain": 3,
+    "logical_main_graph": {
+      "records": 2329,
+      "sha256": "1013bd8ec722546843120e1d95489d1fe96545a25abc220fb34a9df892276135"
+    },
+    "all_manifest_files_byte_identical_after_read_only_checks": true,
+    "new_independent_evaluation": false,
+    "cold_cli_wall_seconds": 216.492
+  },
+  "prior_payloads_exact": 2293,
+  "unchanged_companion_files": 17,
+  "all_19_manifest_members_byte_identical_after_checks": true,
+  "all_19_parent_members_byte_identical_after_read_only_diff": true,
+  "new_independent_evaluation": false,
+  "public_ci_release_status": "pending root review and CI publication"
+}

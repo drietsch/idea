@@ -1,0 +1,273 @@
+{
+  "schema": "idea-public-grafeo-snapshot-v1",
+  "name": "v7j-public",
+  "base_source_commit": "fa2929b607c3284bd076beb9cb012167861fb60c",
+  "source_tree_sha256": "f0cd814fbb229e1f34d841deb02d2cd894186c3849aba44af62808543097d04e",
+  "source_file_count": 87,
+  "source_git_tree": "0eeefbcf2deeefdb8d33f465b18859f1881635b3",
+  "intended_release_tag": "graph-v7j-public",
+  "parent_public_snapshot": {
+    "name": "v7h-public",
+    "release_commit": "3dc174725baec7e8346fc8e78552b611ad1db410",
+    "archive_sha256": "cb0c988b71fa123edcd087fa60f9620e7e544df9e0df6fe11599964d5c5614d0",
+    "manifest_sha256": "ffbb7ef0bcde0de7f8d5f8f0fd32f7373820828b46c9ec27186fcce2e6ba9bf4",
+    "logical_main_graph": {
+      "records": 2293,
+      "sha256": "1aefcc740211fd7489ae0f8279f6055a538ef0234465ef5efe91fcd9dbba8181"
+    }
+  },
+  "grafeo_version": "0.6.4",
+  "rust_toolchain_tested": "1.101.0",
+  "build_verification": {
+    "cargo_locked": true,
+    "source_commit": "fa2929b607c3284bd076beb9cb012167861fb60c",
+    "binary_sha256": "6235b4e68619bab3d6092abecf0f8336e717f638b8ae85580a008bd537721a26",
+    "note": "Exact A9l final candidate root build and source-tree receipt; binary copied byte-identically for public archive generation. Public diff auditor separately built; CI recompiles exact source."
+  },
+  "candidate_generation_binary_sha256": "6235b4e68619bab3d6092abecf0f8336e717f638b8ae85580a008bd537721a26",
+  "archive": {
+    "file": "idea-graph-v7j-public.zip",
+    "bytes": 41595984,
+    "sha256": "b436ce876a8792247f2aa04eb7268d42dfed5661e5cf23ed7b440fad18dfb29c",
+    "parts": [
+      {
+        "file": "idea-graph-v7j-public.zip.part00",
+        "bytes": 8388608,
+        "sha256": "8f8f2d6bc743fbec388fb2d68aa474a955f605cd44f92a1dff48fd28bee0e077"
+      },
+      {
+        "file": "idea-graph-v7j-public.zip.part01",
+        "bytes": 8388608,
+        "sha256": "cf153c4d688014539cd1b045cf672c5b8f873b00c6936fb5da2afd3bd4a0b865"
+      },
+      {
+        "file": "idea-graph-v7j-public.zip.part02",
+        "bytes": 8388608,
+        "sha256": "020220406b27b9cb5208a609129bfcc71b7db0e11f2829c242ccda77181ab853"
+      },
+      {
+        "file": "idea-graph-v7j-public.zip.part03",
+        "bytes": 8388608,
+        "sha256": "d2b4ec25180d283b2f70e4790634998130bade792b1c380316dd1bf031849ea6"
+      },
+      {
+        "file": "idea-graph-v7j-public.zip.part04",
+        "bytes": 8041552,
+        "sha256": "7362fbc4de1e665f31416f5aa975bf4aaa46be4c3beb342e77ff23485c40b394"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "NOTICE.md",
+      "bytes": 11240,
+      "sha256": "6a59e4fb28bf396c82e8cb2edef4dc0761cfd29bc1e35df5956558115778d6b1"
+    },
+    {
+      "path": "idea.grafeo",
+      "bytes": 7639040,
+      "sha256": "cf36eb1b07958b1739b5e7e80fb37a827573b2767d5db7798cdf0bf36a90bfd1"
+    },
+    {
+      "path": "idea.grafeo.ewt-lexicon/EWT-LICENSE.txt",
+      "bytes": 20014,
+      "sha256": "b3d1b0f4c6ae151f7eb78738f46ebd5ee140f8a7f76501ba26af123140d35ae7"
+    },
+    {
+      "path": "idea.grafeo.ewt-lexicon/lexicon.grafeo",
+      "bytes": 25128960,
+      "sha256": "10ca7bb41331fa0f10894df2df9ce961465f042481a79ec19f2639a848806999"
+    },
+    {
+      "path": "idea.grafeo.ewt-syntax/EWT-LICENSE.txt",
+      "bytes": 20014,
+      "sha256": "b3d1b0f4c6ae151f7eb78738f46ebd5ee140f8a7f76501ba26af123140d35ae7"
+    },
+    {
+      "path": "idea.grafeo.ewt-syntax/syntax.grafeo",
+      "bytes": 34738176,
+      "sha256": "2414f1e0182a75bfb031038e717f955b521538fe00ed3ece093967b8622054a1"
+    },
+    {
+      "path": "idea.grafeo.phase33-chart/SLOG-LICENSE.txt",
+      "bytes": 1067,
+      "sha256": "5dfa5d2bea441ee493a697e6bc4463d1c58a9b31945e5d9d6e7b44ce9a318aa5"
+    },
+    {
+      "path": "idea.grafeo.phase33-chart/chart-digest.txt",
+      "bytes": 64,
+      "sha256": "f9a5159feb568df1840736575ed515e1f8e30ddb3124ad0202be47c3609d10e1"
+    },
+    {
+      "path": "idea.grafeo.phase33-chart/cogs-grammar.grafeo",
+      "bytes": 5480448,
+      "sha256": "9006e3b2fcbdf4b35005a5eed7be0301a45bdab52058f371258693ac1b4995f2"
+    },
+    {
+      "path": "idea.grafeo.phase33-chart/constituent-chart.grafeo",
+      "bytes": 131072,
+      "sha256": "a94a92d3980c55efc9b7f5c94f0150ed9c50a701999ca76d0a37c936cc6f451e"
+    },
+    {
+      "path": "idea.grafeo.phase33-chart/digest.txt",
+      "bytes": 64,
+      "sha256": "e58ea79eb97bbc90cb705246b95c19db3c9964dbd73e108c076af5f3a3d1bc05"
+    },
+    {
+      "path": "idea.grafeo.propbank-ewt-roles/PB-LICENSE.txt",
+      "bytes": 20133,
+      "sha256": "9348ddfd44da5a127c59141981954746a860ec8e03e0412cf3af7134af0f97e2"
+    },
+    {
+      "path": "idea.grafeo.propbank-ewt-roles/roles.grafeo",
+      "bytes": 9748480,
+      "sha256": "f57db992f724244931c903ca09b8d96f33e6fb5fc11c953667346d3a3f081eda"
+    },
+    {
+      "path": "idea.grafeo.propbank-frames-v3.1/PB-FRAMES-LICENSE.txt",
+      "bytes": 20133,
+      "sha256": "9348ddfd44da5a127c59141981954746a860ec8e03e0412cf3af7134af0f97e2"
+    },
+    {
+      "path": "idea.grafeo.propbank-frames-v3.1/metadata.grafeo",
+      "bytes": 14495744,
+      "sha256": "c5e2c6cd06a12b9864dc7a2673e72813f6888cdaca24a8c595d490d12a225b2b"
+    },
+    {
+      "path": "idea.wordnet.LICENSE.txt",
+      "bytes": 1625,
+      "sha256": "7731175a77952e259390b496fab905e57118b8d19ad3a8383c67eee724ff443f"
+    },
+    {
+      "path": "idea.wordnet.grafeo",
+      "bytes": 41910272,
+      "sha256": "587625114a9149416e38d16320395643fbeca2e93aafea02b9da86f70376fb67"
+    },
+    {
+      "path": "licenses/CC-BY-SA-4.0.txt",
+      "bytes": 20014,
+      "sha256": "b3d1b0f4c6ae151f7eb78738f46ebd5ee140f8a7f76501ba26af123140d35ae7"
+    },
+    {
+      "path": "licenses/COGS-LICENSE.txt",
+      "bytes": 1067,
+      "sha256": "fad4a0b4259dd9f0fd6ce2b472541493bac2fb6e6f5fafee9fab7ec8f31aee4d"
+    }
+  ],
+  "uncompressed_bytes": 139387627,
+  "logical_main_graph": {
+    "records": 2329,
+    "sha256": "1013bd8ec722546843120e1d95489d1fe96545a25abc220fb34a9df892276135"
+  },
+  "inventory": {
+    "wordnet_synsets": 117659,
+    "wordnet_lexemes": 147806,
+    "historical_chart_rules": 33,
+    "ewt_syntax_patterns": 31870,
+    "public_lexical_readings": 24066,
+    "public_distinct_word_forms": 19203,
+    "propbank_complete_frames": 4796,
+    "propbank_partial_role_patterns": 6828,
+    "propbank_complete_frame_lemmas": 1192,
+    "learned_concept_programs": 7,
+    "propbank_frames_metadata_artifact_sha256": "bb541d530bf1caccc8f996ab21668b7232b9a85b74a8497bb08e560368aec2f7",
+    "propbank_frames_documents": 7311,
+    "propbank_frames_rolesets": 10687,
+    "propbank_frames_roles": 27084,
+    "propbank_frames_aliases": 15575,
+    "propbank_frames_explicit_role_links": 13554,
+    "propbank_frames_ambiguous_label_roles": 870,
+    "propbank_frames_incomplete_links": 1,
+    "controlled_scope_programs": 1,
+    "controlled_scope_observations": 14,
+    "authored_role_documents": 1,
+    "authored_role_document_candidate_events": 4,
+    "authored_role_document_mentions": 5,
+    "raw_operational_report_plan_bindings": 2,
+    "authored_local_reference_attestations": 4,
+    "controlled_context_reference_programs": 2,
+    "controlled_context_boundary_versions": 2,
+    "controlled_context_active_boundary": "public-v7g-boundary-v1",
+    "controlled_context_ledger_revision": 36,
+    "controlled_context_worlds": 5,
+    "controlled_quantifier_inquiries": 4,
+    "controlled_quantifier_observations": 13,
+    "controlled_quantifier_active_programs": 4,
+    "controlled_quantifier_declared_candidate_families": 6,
+    "controlled_quantifier_experiment_pool_worlds": 84,
+    "controlled_procedural_inquiries": 2,
+    "controlled_procedural_observations": 29,
+    "controlled_procedural_active_policies": 2,
+    "controlled_procedural_finite_behavior_classes": 17496,
+    "controlled_procedural_verified_worlds": 340,
+    "controlled_procedure_library_definitions": 3,
+    "controlled_procedure_library_promoted": 1,
+    "controlled_procedure_library_wrappers": 2
+  },
+  "distribution": {
+    "public_filtered_lexical_readings_removed": 504,
+    "raw_gqa_evidence_records_omitted": 2814,
+    "private_evaluation_worlds_omitted": true,
+    "raw_corpora_and_private_ledgers_included": false,
+    "propbank_frames_metadata_companion": "separately attributed CC-BY-SA-4.0 adaptation, no examples retained",
+    "authored_public_role_demo": true,
+    "fresh_controlled_scope_observations_only": true,
+    "private_v7f_graph_copied": false,
+    "raw_frame_xml_included": false,
+    "private_exposure_ledgers_included": false,
+    "private_v7g_graph_copied": false,
+    "private_source_ledgers_included": false,
+    "new_controlled_artifacts_only": true,
+    "authored_local_reference_attestations_only": true,
+    "new_independent_evaluation": false,
+    "private_v7h_graph_copied": false,
+    "authored_controlled_quantifier_measurements_only": true,
+    "raw_english_quantifier_mapping_acquired": false,
+    "human_quantifier_semantics_acquired": false,
+    "a9i_window_smoke_text_persisted": false,
+    "private_v7i_graph_copied": false,
+    "private_v7j_graph_copied": false,
+    "authored_controlled_procedural_measurements_only": true,
+    "human_procedural_semantics_acquired": false,
+    "raw_english_procedural_mapping_acquired": false,
+    "controlled_typed_procedural_library_only": true,
+    "search_benefit_claimed": false
+  },
+  "added_record_kinds": {
+    "IdeaProceduralAcquisitionInquiry": 2,
+    "IdeaProceduralAcquisitionObservation": 29,
+    "IdeaProceduralAcquisitionPolicy": 2,
+    "IdeaReusableProcedureDefinition": 3
+  },
+  "prior_committed_record_payloads_exactly_unchanged": 2293,
+  "prior_committed_raw_payload_bytes_exactly_unchanged": 2293,
+  "unchanged_companion_files": 17,
+  "cold_verified": true,
+  "public_input_audit_sha256": "a689cc33b51c9fc463eab019e285210fee50ca0aa2fcb71a1d25a9e575c195f6",
+  "cold_verification": {
+    "zip_restore_wall_seconds": 2.4,
+    "part_only_restore_wall_seconds": 2.288,
+    "both_restores_logical_main_graph": {
+      "records": 2329,
+      "sha256": "1013bd8ec722546843120e1d95489d1fe96545a25abc220fb34a9df892276135"
+    },
+    "generic_public_restore_verified": true,
+    "cold_cli_wall_seconds": 216.492,
+    "checks_passed": 66,
+    "inherited_v7h_checks": 41,
+    "procedural_status_checks": 2,
+    "procedural_predictions_with_receipt": 6,
+    "procedural_outside_domain": 2,
+    "procedure_status_checks": 3,
+    "procedure_predictions_with_receipt": 9,
+    "procedure_outside_domain": 3,
+    "independent_active_selection_and_label_replays": 29,
+    "independent_finite_substitution_worlds": 1020,
+    "all_manifest_files_byte_identical_after_read_only_checks": true,
+    "all_prior_serialized_payload_bytes_equal": 2293,
+    "new_independent_evaluation": false
+  },
+  "verification_receipt_sha256": "cdaf78d581ae1cab0250e04c04cab20c968b47eed5e36e8878ca45059639693f",
+  "independent_procedural_proof_sha256": "a592eb1f27ccbd2425c54014af5d0eafe2473849bdde81374541328313c1afe8",
+  "independent_library_proof_sha256": "cf203157148bdcc768d09480391956eeb439e3ad30be0a48a23cc558888df110"
+}

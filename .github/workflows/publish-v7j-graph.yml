@@ -1,0 +1,119 @@
+name: Verify and publish v7j IDEA fast-start graph
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Idea-app/snapshots/v7j-public/manifest.json'
+      - '.github/workflows/publish-v7j-graph.yml'
+permissions:
+  contents: write
+jobs:
+  cold-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - id: manifest
+        name: Require pinned v7j source and exact release identity
+        run: |
+          python3 - <<'PY'
+          import json,os
+          m=json.load(open('Idea-app/snapshots/v7j-public/manifest.json'))
+          assert m['name']=='v7j-public' and m['cold_verified'] is True
+          assert m['base_source_commit']=='fa2929b607c3284bd076beb9cb012167861fb60c'
+          assert m['source_tree_sha256']=='f0cd814fbb229e1f34d841deb02d2cd894186c3849aba44af62808543097d04e'
+          assert m['intended_release_tag']=='graph-v7j-public'
+          assert m['logical_main_graph']=={'records':2329,'sha256':'1013bd8ec722546843120e1d95489d1fe96545a25abc220fb34a9df892276135'}
+          assert m['archive']['sha256']=='b436ce876a8792247f2aa04eb7268d42dfed5661e5cf23ed7b440fad18dfb29c'
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('source_commit='+m['base_source_commit']+'\n')
+          PY
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ steps.manifest.outputs.source_commit }}
+          path: exact-source
+          sparse-checkout: Rust-Research
+          fetch-depth: 1
+      - name: Verify entire pinned Rust source tree
+        run: |
+          test "$(git -C exact-source rev-parse HEAD)" = 'fa2929b607c3284bd076beb9cb012167861fb60c'
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          p=pathlib.Path('Idea-app/snapshots/v7j-public');m=json.load(open(p/'manifest.json'))
+          root=pathlib.Path('exact-source');tree=[]
+          for f in sorted(x for x in (root/'Rust-Research').rglob('*') if x.is_file()):
+              tree.append({'path':f.relative_to(root).as_posix(),'bytes':f.stat().st_size,'sha256':hashlib.sha256(f.read_bytes()).hexdigest()})
+          digest=hashlib.sha256(json.dumps(tree,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+          receipt=json.load(open(p/'source-tree-receipt.json'))
+          assert tree==receipt['files'] and len(tree)==87 and digest==m['source_tree_sha256']
+          PY
+      - name: Build exact app with Cargo lockfile (separate timing)
+        run: |
+          rustup toolchain install 1.101.0 --profile minimal
+          python3 - <<'PY'
+          import subprocess,time
+          t=time.monotonic()
+          subprocess.run(['rustup','run','1.101.0','cargo','build','--locked','--manifest-path','exact-source/Rust-Research/Cargo.toml','--bin','idea'],check=True)
+          print(f'locked source build wall seconds: {time.monotonic()-t:.3f}')
+          PY
+      - name: Restore exact snapshot parts and exact already-published parent
+        run: |
+          mkdir -p /tmp/idea-v7h-download
+          curl -fsSL --retry 3 https://github.com/drietsch/idea/releases/download/graph-v7h-public/idea-graph-v7h-public.zip -o /tmp/idea-v7h-download/idea-graph-v7h-public.zip
+          curl -fsSL --retry 3 https://github.com/drietsch/idea/releases/download/graph-v7h-public/manifest.json -o /tmp/idea-v7h-download/manifest.json
+          echo 'cb0c988b71fa123edcd087fa60f9620e7e544df9e0df6fe11599964d5c5614d0  /tmp/idea-v7h-download/idea-graph-v7h-public.zip' | sha256sum -c
+          echo 'ffbb7ef0bcde0de7f8d5f8f0fd32f7373820828b46c9ec27186fcce2e6ba9bf4  /tmp/idea-v7h-download/manifest.json' | sha256sum -c
+          python3 Idea-app/snapshots/restore.py /tmp/idea-v7h-download/manifest.json /tmp/idea-v7h-base
+          python3 - <<'PY'
+          import subprocess,time
+          t=time.monotonic()
+          subprocess.run(['python3','Idea-app/snapshots/restore.py','Idea-app/snapshots/v7j-public/manifest.json','/tmp/idea-v7j-restored'],check=True)
+          print(f'graph restore wall seconds: {time.monotonic()-t:.3f}')
+          PY
+      - name: Compile independent graph auditor after exact app build
+        run: |
+          cp Idea-app/snapshots/v7j-public/public_snapshot_diff.rs exact-source/Rust-Research/examples/public_snapshot_diff.rs
+          rustup run 1.101.0 cargo build --locked --manifest-path exact-source/Rust-Research/Cargo.toml --example public_snapshot_diff
+      - name: Replay exact prior committed-record equality and new controlled evidence audit
+        run: |
+          exact-source/Rust-Research/target/debug/examples/public_snapshot_diff /tmp/idea-v7h-base/idea.grafeo /tmp/idea-v7j-restored/idea.grafeo /tmp/idea-v7j-diff-private.json
+          python3 Idea-app/snapshots/v7j-public/audit_public_inputs.py /tmp/idea-v7j-diff-private.json /tmp/idea-v7j-audit.json
+          python3 - <<'PY'
+          import json
+          assert json.load(open('/tmp/idea-v7j-audit.json'))==json.load(open('Idea-app/snapshots/v7j-public/public-audit.json'))
+          PY
+      - name: Verify inherited priors, operational procedures and library runtime (read-only)
+        run: |
+          python3 Idea-app/snapshots/v7j-public/verify_public_v7j.py Idea-app/snapshots/v7j-public/manifest.json /tmp/idea-v7j-restored exact-source/Rust-Research/target/debug/idea --v7g-verifier Idea-app/snapshots/v7g-public/verify_public_v7g.py --v7f-verifier Idea-app/snapshots/v7f-public/verify_public_v7f.py
+      - name: Independently replay complete finite catalog and typed library source/dependency provenance
+        run: |
+          python3 Idea-app/snapshots/v7j-public/procedural_provenance_audit.py --binary exact-source/Rust-Research/target/debug/idea --db /tmp/idea-v7j-restored/idea.grafeo --out /tmp/idea-v7j-procedural-proof
+          python3 Idea-app/snapshots/v7j-public/procedure_library_provenance_audit.py --binary exact-source/Rust-Research/target/debug/idea --db /tmp/idea-v7j-restored/idea.grafeo --out /tmp/idea-v7j-library-proof
+          python3 - <<'PY'
+          import json
+          p=json.load(open('/tmp/idea-v7j-procedural-proof/provenance-summary.json'))
+          q=json.load(open('/tmp/idea-v7j-library-proof/provenance-summary.json'))
+          assert p['status']=='passed' and p['finite_behavior_classes']==17496 and sum(x['events'] for x in p['replayed'].values())==29
+          assert q['status']=='passed' and q['current_valid_procedures']==3 and q['counts']['independent_finite_substitution_worlds']==1020
+          PY
+      - name: Assemble verified release and publish once
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          p=pathlib.Path('Idea-app/snapshots/v7j-public');m=json.load(open(p/'manifest.json'));a=m['archive'];out=p/a['file']
+          assert a['sha256']=='b436ce876a8792247f2aa04eb7268d42dfed5661e5cf23ed7b440fad18dfb29c'
+          with out.open('xb') as f:
+              for part in a['parts']:
+                  b=(p/part['file']).read_bytes();assert len(b)==part['bytes'] and hashlib.sha256(b).hexdigest()==part['sha256'];f.write(b)
+          assert out.stat().st_size==a['bytes'] and hashlib.sha256(out.read_bytes()).hexdigest()==a['sha256']
+          PY
+          tag=graph-v7j-public
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite immutable assets."
+            exit 0
+          fi
+          gh release create "$tag" Idea-app/snapshots/v7j-public/idea-graph-v7j-public.zip Idea-app/snapshots/v7j-public/manifest.json \
+            --target "$GITHUB_SHA" --title "IDEA public graph snapshot v7j" \
+            --notes "Cold-verified native Grafeo seed with 2 newly acquired controlled procedural policies, 29 simulator observations, and 3 typed reusable procedures. All 2,293 published v7h committed records preserved. Exact compatible Rust source commit: fa2929b607c3284bd076beb9cb012167861fb60c (separate from transport tag). ZIP SHA-256: b436ce876a8792247f2aa04eb7268d42dfed5661e5cf23ed7b440fad18dfb29c. See included NOTICE.md and repository snapshot README."

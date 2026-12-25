@@ -1,0 +1,29 @@
+{
+  "status": "passed",
+  "base_prior_records_unchanged": 2293,
+  "base_prior_raw_payload_bytes_equal": true,
+  "new_record_count": 36,
+  "new_kinds": {
+    "IdeaProceduralAcquisitionInquiry": 2,
+    "IdeaProceduralAcquisitionObservation": 29,
+    "IdeaProceduralAcquisitionPolicy": 2,
+    "IdeaReusableProcedureDefinition": 3
+  },
+  "new_unique_value_strings": 309,
+  "new_value_string_occurrences": 1340,
+  "new_unreviewed_risk_matches": 0,
+  "exact_new_records_source_simulator_labels_replayed": 29,
+  "exact_committed_physical_and_provenance_checks": true,
+  "base_provenance_edges": 3655,
+  "final_provenance_edges": 3719,
+  "public_logical_main_graph": {
+    "logical_sha256": "1013bd8ec722546843120e1d95489d1fe96545a25abc220fb34a9df892276135",
+    "physical_record_count": 2329,
+    "provenance_edges": 3719,
+    "records": 2329
+  },
+  "raw_corpora_or_private_graph_input": false,
+  "new_independent_evaluation": false,
+  "diff_receipt_sha256": "2b59d08aa8c637eee4721ee2d90d71d512af1d4046439e659e8f78b6d7cbe089",
+  "private_diff_receipt_included": false
+}
