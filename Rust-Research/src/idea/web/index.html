@@ -21,7 +21,7 @@
   <div class="divider"></div>
   <div class="section-label">LEARNING</div>
   <div id="lesson-list" class="list lesson-list"></div>
-  <div class="metrics"><div><strong id="records">—</strong><small>Graph records</small></div><div><strong id="programs">—</strong><small>Concept programs</small></div><div><strong id="evidence">—</strong><small>Concept feedback</small></div></div>
+  <div class="metrics"><div><strong id="records">—</strong><small>Graph records</small></div><div><strong id="programs">—</strong><small>Program records</small></div><div><strong id="evidence">—</strong><small>Learning records</small></div></div>
   <div id="prior" class="prior-note"></div>
 </aside>
 <main class="workspace">
@@ -132,6 +132,33 @@
       <label>First candidate behavior ID<input id="procedural-left" maxlength="100" placeholder="Behavior ID"></label><label>Second candidate behavior ID<input id="procedural-right" maxlength="100" placeholder="Behavior ID"></label><button class="outline" type="submit">Compare complete finite behaviors</button>
       <div id="procedural-counterexample-result" class="teach-state"></div></details></form>
     <form class="observe-form" id="procedural-challenge-form"><details class="advanced"><summary>Challenge or correct the program</summary><label>Exact challenge record (JSON)<textarea id="procedural-challenge-json" rows="3" maxlength="10000" placeholder="World, truth, source and optional supersedes…"></textarea></label><button class="outline" type="submit">Append challenge</button></details></form>
+    <div class="divider"></div>
+    <div class="panel-head"><div><h2>Make a reusable mathematical definition</h2><p>Find an exact typed subexpression that reappears in distinct acquired programs. Promote it into a domain-scoped, versioned definition, then compose new expressions from those references. It is not a neural weight or an unrestricted theorem.</p></div></div>
+    <div class="observe-form feedback-buttons"><button id="library-inquiries-refresh" class="outline" type="button">Find available acquired inquiries</button></div>
+    <div id="library-inquiry-inventory" class="teach-state" aria-live="polite"><div class="empty">Choose distinct current acquired procedures as evidence for reuse.</div></div>
+    <form class="observe-form" id="library-discover-form">
+      <label>Acquired procedural inquiry IDs (comma separated)<input id="library-inquiries" maxlength="1600" required placeholder="a9j-canonical-comp-a, a9j-canonical-comp-b"></label>
+      <button class="primary" type="submit">Find repeated verified subexpressions</button>
+    </form>
+    <div id="library-discover-result" class="teach-state" aria-live="polite"><div class="empty">Repeated typed subexpressions and their independent source-program provenance appear here.</div></div>
+    <div class="observe-form feedback-buttons"><button id="library-list-refresh" class="outline" type="button">View remembered reusable definitions</button></div>
+    <div id="library-list-result" class="teach-state" aria-live="polite"><div class="empty">Stored definitions, current validity, and typed expressions.</div></div>
+    <div class="observe-form">
+      <label>Reusable procedure ID<input id="library-id" maxlength="80" placeholder="proc-…"></label>
+      <div class="feedback-buttons"><button id="library-status" class="outline" type="button">View definition and dependencies</button><button id="library-template" class="outline" type="button">Use as a wrapper reference</button></div>
+    </div>
+    <div id="library-status-result" class="teach-state" aria-live="polite"><div class="empty">Current validity, exact domain, compact and expanded representation, proof and transitive dependencies.</div></div>
+    <form class="observe-form" id="library-compose-form">
+      <label>Typed wrapper expression (JSON)<textarea id="library-expression" rows="4" maxlength="12000" required placeholder='{"op":"cardinality","set":{"op":"ref","id":"proc-…"}}'></textarea></label>
+      <p class="hint">A wrapper must reference an existing valid definition. The checker expands every dependency, verifies the typed expression and refuses stale or outside-domain equivalence.</p>
+      <button class="primary" type="submit">Compose and verify reusable wrapper</button>
+    </form>
+    <form class="observe-form" id="library-apply-form">
+      <label>Complete finite set world (JSON)<textarea id="library-world" rows="3" maxlength="8000" required placeholder='{"universe":["a","b"],"restrictor":["a"],"scope":["a"],"complete_membership":true}'></textarea></label>
+      <button class="primary" type="submit">Apply current reusable definition</button>
+      <div class="feedback-buttons"><button id="library-verify" class="outline" type="button" disabled data-locked="true">Replay exact typed substitution receipt</button></div>
+    </form>
+    <div id="library-apply-result" class="teach-state" aria-live="polite"><div class="empty">A typed set, number or truth result appears only when all dependencies and domain assumptions hold.</div></div>
     <div class="divider"></div>
     <div class="panel-head"><div><h2>Ground an English operator</h2><p>Choose an exact source-backed reading, then teach IDEA with a declared finite world and your judgment. Syntax is not meaning; no supplied formula is used as the label.</p></div></div>
     <form class="observe-form" id="grounded-operator-form">

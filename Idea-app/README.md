@@ -80,6 +80,10 @@ See [A7h–A8e operational English and active reference learning](A7H-A8E-INTEGR
 - **A7b–A9: acquired raw event candidates, context-scoped learning, and typed deduction**. Actual integrated lexical and syntax prior, conservative reference/negation proposals, append-only evidence and controlled simulator, conditional concept applicability and graph joins. [Integration report](A7B-A9-INTEGRATION.md). These are engineering slices; the broad language gates remain open. [A7d broad role prior and subsequent controlled stages](A7D-A9-NEXT-SLICES.md).
 - Formal verification and operations remain cross-cutting: Keal extraction for Rust invariants, independent Rust proof checking, migration, recovery and resource budgets. Franken Lean remains excluded absent suitable permission.
 
+### A9l: reusable executable mathematical definitions
+
+[Procedure-library integration](A9L-PROCEDURE-LIBRARY-INTEGRATION.md) discovers and persists repeated typed subtrees, composes references and replays bounded proofs. [Prospective reuse-benefit evaluation](A9L-REUSE-EVALUATION-PLAN.md). Grounded human-language training options: [source preflight](A9J-HUMAN-GROUNDED-SOURCE-PREFLIGHT.md) and [previously exposed training-only fallback](A9J-EXPOSED-TRAIN-FALLBACK-PROTOCOL.md).
+
 ### Rust as the second language
 
 Once the English foundation is independently evaluated, IDEA will learn executable Rust semantics and code synthesis using the compiler, tests, counterexamples and formal checks as feedback, without a conventional LLM. [Rust learning and coding roadmap](RUST-LEARNING.md), with the [detailed execution plan](RUST-EXECUTION-PLAN.md).

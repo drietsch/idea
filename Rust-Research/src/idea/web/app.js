@@ -53,8 +53,8 @@ function definitionView(def){
 async function refresh(){
  model=await api('overview');
  $('records').textContent=model.memory.records.toLocaleString();
- $('programs').textContent=(model.memory.types.IdeaConceptProgram||0).toLocaleString();
- $('evidence').textContent=(model.memory.types.IdeaConceptFeedback||0).toLocaleString();
+ $('programs').textContent=['IdeaConceptProgram','IdeaQuantifierProgramPolicy','IdeaProceduralAcquisitionPolicy','IdeaReusableProcedureDefinition'].map(k=>model.memory.types[k]||0).reduce((a,b)=>a+b,0).toLocaleString();
+ $('evidence').textContent=['IdeaConceptFeedback','IdeaQuantifierProgramObservation','IdeaProceduralAcquisitionObservation','IdeaGroundedOperatorEvidence'].map(k=>model.memory.types[k]||0).reduce((a,b)=>a+b,0).toLocaleString();
  $('prior').textContent=model.lexical_corpus?('Pre-taught WordNet · '+model.lexical_corpus.lexemes.toLocaleString()+' lexemes and '+model.lexical_corpus.synsets.toLocaleString()+' dictionary senses. Grounding remains evidence-based.'):model.lexical_prior?'Separate WordNet lexical prior · '+model.lexical_prior.synsets.toLocaleString()+' senses. Not asserted as grounded knowledge.':'No separate lexical prior registered.';
  if(!model.worlds.some(w=>w.id===selectedWorld))selectedWorld=model.worlds.find(w=>w.id==='a3-unavailable')?.id||model.worlds[0]?.id||'';
  const wList=$('world-list');wList.replaceChildren();
@@ -215,6 +215,22 @@ function semanticResult(id,result){
 }
 
 
+function mathExpression(x,depth=0){
+ if(depth>32||x==null)return '?';
+ if(typeof x==='string')return ({universe:'U',restrictor:'R',scope:'S'})[x]||x;
+ const sub=y=>mathExpression(y,depth+1);
+ if(x.op==='variable')return sub(x.var);
+ if(x.op==='constant')return String(x.value);
+ if(x.op==='cardinality')return '|'+sub(x.set)+'|';
+ if(x.op==='literal')return sub(x.literal);
+ if(x.op==='atom')return sub(x.atom);
+ if(x.op==='not')return '¬('+sub(x.arg??x.atom)+')';
+ if(x.op==='ref')return '@'+String(x.id||'?').slice(0,12)+'…';
+ const op={intersection:'∩',union:'∪',difference:'∖',equal:'=',greater_than:'>',and:'∧',or:'∨'}[x.op];
+ if(op)return '('+sub(x.left)+' '+op+' '+sub(x.right)+')';
+ return '?';
+}
+function mathCard(ast){return el('code','math-expression',mathExpression(ast))}
 let proceduralExperiment=null,lastProceduralReceipt=null;
 function proceduralId(){const id=$('procedural-id').value.trim();if(!id)throw Error('Enter a persistent inquiry ID first.');return id}
 function proceduralSpec(){
@@ -228,7 +244,7 @@ function proceduralResult(result){
  if(r.survivor_count!==undefined)card.append(el('p',null,`${Number(r.survivor_count).toLocaleString()} finite behavior alternatives · ${r.event_count??'—'} observations.`));
  if(r.complete_initial_finite_behaviors!==undefined)card.append(el('p','hint',`Complete initial finite behavior catalog: ${Number(r.complete_initial_finite_behaviors).toLocaleString()}.`));
  const p=r.active_policy?.candidate||r.unique_candidate;
- if(p){card.append(el('h3',null,'Executable procedure'),el('pre','explain-data',JSON.stringify(p.representative_ast??p,null,2)),el('p','hint','Bounded finite equivalence only; this is not a theorem about unbounded inputs or human language.'))}
+ if(p){card.append(el('h3',null,'Executable procedure'),mathCard(p.representative_ast??p),el('p','hint','Bounded finite equivalence only; this is not a theorem about unbounded inputs or human language. Exact AST is in the receipt below.'))}
  const sel=r.selection;
  if(sel?.experiment){
   proceduralExperiment={id:proceduralId(),experiment:sel.experiment};proceduralButtons(true);
@@ -268,13 +284,131 @@ $('procedural-counterexample-form').onsubmit=e=>{e.preventDefault();run(async()=
 })};
 $('procedural-challenge-form').onsubmit=e=>{e.preventDefault();run(async()=>{proceduralResult(await api('procedural-challenge',{id:proceduralId(),feedback:JSON.parse($('procedural-challenge-json').value)}));await refresh()})};
 
+
+let libraryDiscovery=null,libraryLastStatus=null,libraryLastReceipt=null;
+function libraryId(){const id=$('library-id').value.trim();if(!id)throw Error('Enter or promote a reusable procedure ID first.');return id}
+function libraryInquiryIds(){
+ const ids=$('library-inquiries').value.split(',').map(s=>s.trim()).filter(Boolean);
+ if(ids.length<2||new Set(ids).size!==ids.length)throw Error('Enter at least two distinct acquired inquiry IDs.');
+ return ids
+}
+function astType(ast,signature){
+ const sig=JSON.stringify(signature??'').toLowerCase();
+ if(ast&&['variable','intersection','union','difference'].includes(ast.op))return 'set';
+ if(ast&&['cardinality','constant'].includes(ast.op))return 'nat';
+ if(ast&&['equal','greater_than','and','or','not','literal','atom'].includes(ast.op))return 'bool';
+ const result=signature?.result_type??signature?.return_type??signature?.output_type??signature?.result??signature;
+ if(typeof result==='string'){const t=result.toLowerCase();if(t==='set'||t==='nat'||t==='bool')return t}
+ if(sig.includes('"result":"set"')||sig.includes('"output":"set"'))return 'set';
+ if(sig.includes('"result":"nat"')||sig.includes('"output":"nat"'))return 'nat';
+ if(sig.includes('"result":"bool"')||sig.includes('"output":"bool"'))return 'bool';
+ return null
+}
+function libraryStatus(r){
+ libraryLastStatus=r;libraryLastReceipt=null;enableReplay('library-verify',null);
+ if(r.procedure_id)$('library-id').value=r.procedure_id;
+ const n=$('library-status-result');n.replaceChildren();const c=el('div','question-card');
+ c.append(el('div','learn-label',String(r.status??'procedure status').replaceAll('_',' ')));
+ const expr=r.compact_ast??r.typed_expression;
+ if(expr)c.append(el('h3',null,'Reusable definition'),mathCard(expr));
+ if(r.expanded_ast)c.append(el('p','hint','Expanded expression'),mathCard(r.expanded_ast));
+ if(r.compact_nodes!==undefined&&r.expanded_nodes!==undefined)c.append(el('p',null,String(r.compact_nodes)+' compact nodes · '+String(r.expanded_nodes)+' expanded nodes. This is structural compression, not a measured search benefit.'));
+ c.append(el('p','hint',r.current_valid===true?'Current typed definition and transitive dependencies verified for complete finite worlds of size 1–4.':'This definition is not currently valid for execution. Inspect source and dependency reasons.'));
+ if(r.direct_dependencies||r.transitive_dependencies)c.append(el('p','hint',`${r.direct_dependencies?.length??0} direct · ${r.transitive_dependencies?.length??0} transitive dependencies.`));
+ if(r.stale_reasons?.length)for(const reason of r.stale_reasons.slice(0,8))c.append(el('p',null,typeof reason==='string'?reason:JSON.stringify(reason)));
+ const d=el('details');d.append(el('summary',null,'Exact typed signature, expansion, proof and source versions'),el('pre','explain-data',JSON.stringify(r,null,2)));c.append(d);n.append(c)
+}
+function libraryDiscoverResult(r,ids){
+ libraryDiscovery={ids,candidates:r.candidates??[]};const n=$('library-discover-result');n.replaceChildren();
+ const card=el('div','question-card');card.append(el('div','learn-label',String(r.status??'discovery').replaceAll('_',' ')),
+ el('p','hint',`${libraryDiscovery.candidates.length} repeated proper subexpression candidates from distinct current programs. Select one to persist.`));
+ for(const c of libraryDiscovery.candidates){
+  const box=el('div','sense-card');box.append(mathCard(c.typed_expression??c.exact_source_subtree),el('p','hint',`${c.distinct_inquiries??'—'} distinct inquiries · ${c.distinct_behaviors??'—'} distinct behaviors · ${c.occurrence_count??'—'} occurrences.`));
+  const b=el('button','outline','Promote this verified subexpression');b.type='button';
+  b.onclick=()=>run(async()=>{
+   if(!libraryDiscovery||JSON.stringify(libraryInquiryIds())!==JSON.stringify(ids))throw Error('The inquiry list changed. Discover again.');
+   const v=await api('procedure-promote',{request:{inquiry_ids:ids,candidate_id:c.candidate_id}});
+   libraryStatus(v);await refresh()
+  });box.append(b);
+  const d=el('details');d.append(el('summary',null,'Exact source paths and typed candidate'),el('pre','explain-data',JSON.stringify(c,null,2)));box.append(d);card.append(box)
+ }
+ if(!libraryDiscovery.candidates.length)card.append(el('p','hint','No proper repeated verified subexpression is currently eligible.'));
+ const d=el('details');d.append(el('summary',null,'Discovery domain and provenance'),el('pre','explain-data',JSON.stringify(r,null,2)));card.append(d);n.append(card)
+}
+
+$('library-inquiries-refresh').onclick=()=>run(async()=>{
+ const r=await api('procedure-inquiries'),n=$('library-inquiry-inventory');n.replaceChildren();
+ const card=el('div','question-card');card.append(el('h3',null,'Current procedural inquiries'),el('p','hint',String(r.total_inquiries??0)+' inquiries · '+(r.truncated?'bounded list shown; enter another ID if needed':'complete visible list')+'. Source policies are independently replayed.'));
+ for(const item of r.inquiries||[]){
+  const box=el('div','sense-card');box.append(el('strong',null,item.inquiry_id),el('p','hint',item.current_active?'Current active finite behavior':'Not currently active'));
+  if(item.current_active){
+   const b=el('button','outline','Select inquiry');b.type='button';b.onclick=()=>{
+    const ids=$('library-inquiries').value.split(',').map(s=>s.trim()).filter(Boolean);
+    if(!ids.includes(item.inquiry_id))ids.push(item.inquiry_id);$('library-inquiries').value=ids.join(', ');
+    libraryDiscovery=null;$('library-discover-result').replaceChildren(el('div','empty','Inquiry list selected. Discover repeated subexpressions.'));
+    b.textContent='Selected'
+   };box.append(b);
+  }card.append(box)
+ }n.append(card)
+});
+$('library-list-refresh').onclick=()=>run(async()=>{
+ const r=await api('procedure-list'),n=$('library-list-result');n.replaceChildren();
+ const card=el('div','question-card');card.append(el('h3',null,'Remembered reusable definitions'),el('p','hint',String(r.total_procedures??0)+' stored definitions · '+(r.truncated?'bounded list shown':'complete visible list')+'.'));
+ for(const item of r.procedures||[]){
+  const box=el('div','sense-card');box.append(el('strong',null,String(item.kind||'definition')+' · '+(item.current_valid?'current':'stale')),mathCard(item.compact_ast));
+  const b=el('button','outline','Inspect definition');b.type='button';b.onclick=()=>run(async()=>libraryStatus(await api('procedure-status',{id:item.procedure_id})));box.append(b);card.append(box)
+ }if(!(r.procedures||[]).length)card.append(el('p','hint','No reusable definitions promoted yet.'));n.append(card)
+});
+$('library-discover-form').onsubmit=e=>{e.preventDefault();run(async()=>{const ids=libraryInquiryIds();libraryDiscoverResult(await api('procedure-discover',{inquiry_ids:ids}),ids)})};
+$('library-inquiries').oninput=()=>{libraryDiscovery=null;$('library-discover-result').replaceChildren(el('div','empty','Inquiry list changed. Discover candidates again.'))};
+$('library-id').oninput=()=>{libraryLastStatus=null;libraryLastReceipt=null;enableReplay('library-verify',null);$('library-status-result').replaceChildren(el('div','empty','Load the current status for this definition.'))};
+$('library-status').onclick=()=>run(async()=>libraryStatus(await api('procedure-status',{id:libraryId()})));
+$('library-template').onclick=()=>run(async()=>{
+ const id=libraryId();let r=libraryLastStatus;
+ if(!r||r.procedure_id!==id){r=await api('procedure-status',{id});libraryStatus(r)}
+ if(r.current_valid!==true)throw Error('The definition is not currently valid for reuse.');
+ const ref={op:'ref',id},t=astType(r.expanded_ast??r.compact_ast,r.signature);
+ const expr=t==='set'?{op:'cardinality',set:ref}:t==='nat'?{op:'greater_than',left:ref,right:{op:'constant',value:0}}:t==='bool'?{op:'not',arg:ref}:ref;
+ $('library-expression').value=JSON.stringify(expr,null,2);$('library-expression').focus();
+});
+$('library-compose-form').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const expression=JSON.parse($('library-expression').value);
+ const r=await api('procedure-compose',{request:{expression}});libraryStatus(r);await refresh()
+})};
+function libraryResult(r){
+ const n=$('library-apply-result');n.replaceChildren();const c=el('div','question-card');c.append(el('div','learn-label',String(r.status??'procedure result').replaceAll('_',' ')));
+ const v=r.result??r.typed_result;
+ if(v?.type==='set')c.append(el('h3',null,'{'+(v.members||[]).join(', ')+'}'));
+ else if(v?.type==='nat')c.append(el('h3',null,String(v.value)));
+ else if(v?.type==='bool')c.append(el('h3',null,v.value?'True':'False'));
+ else if(typeof r.answer==='boolean')c.append(el('h3',null,r.answer?'True':'False'));
+ else c.append(el('h3',null,'No current typed result established'));
+ c.append(el('p','hint','Conditional on the exact current definition, complete finite membership and transitive domain proof. Not unrestricted equivalence or human-language truth.'));
+ const d=el('details');d.append(el('summary',null,'Exact typed execution and substitution receipt'),el('pre','explain-data',JSON.stringify(r,null,2)));c.append(d);n.append(c)
+}
+$('library-apply-form').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const id=libraryId(),world=JSON.parse($('library-world').value),r=await api('procedure-apply',{id,world});
+ libraryLastReceipt={id,world,receipt:r};libraryResult(r);enableReplay('library-verify',libraryLastReceipt)
+})};
+$('library-verify').onclick=()=>run(async()=>{
+ if(!libraryLastReceipt)throw Error('Apply an exact reusable definition first.');
+ const r=await api('procedure-verify',libraryLastReceipt),c=el('div','question-card');c.append(el('strong',null,'Current typed substitution receipt replayed'),el('pre','explain-data',JSON.stringify(r,null,2)));$('library-apply-result').append(c)
+});
+
 let groundedSelection=null,groundedLastReceipt=null,groundedExperiment=null,groundedLastApply=null;
 function groundedClearSelection(){
- groundedSelection=null;
- const n=$('grounded-operator-selection');n.replaceChildren(el('p','hint','No reading selected.'));
+ groundedSelection=null;groundedExperiment=null;groundedLastReceipt=null;groundedLastApply=null;
+ $('grounded-operator-selection').replaceChildren(el('p','hint','No reading selected.'));
+ $('grounded-learning-result').replaceChildren(el('div','empty','Select a construction and load its current inquiry.'));
+ $('grounded-evidence-result').replaceChildren(el('div','empty','Prepare evidence for the selected reading.'));
+ $('grounded-status-result').replaceChildren(el('div','empty','Load the stored judgments for the new selection.'));
+ $('grounded-apply-result').replaceChildren(el('div','empty','Apply only an eligible current binding.'));
+ $('grounded-construction-id').value='';
+ enableReplay('grounded-replay',null);enableReplay('grounded-apply-verify',null);
 }
 $('grounded-operator-sentence').oninput=()=>{groundedClearSelection();$('grounded-operator-result').replaceChildren(el('div','empty','The sentence changed. Find candidates again.'))};
 function groundedSelect(c,sentence){
+ if(groundedSelection?.candidate?.candidate_id!==c.candidate_id)groundedClearSelection();
  groundedSelection={candidate:c,sentence};
  $('grounded-construction-id').value=c.construction_id||'';
  const m=c.projection?.span_map||{},n=$('grounded-operator-selection');n.replaceChildren();
@@ -351,7 +485,7 @@ function groundedLearningResult(r){
  c.append(el('div','learn-label',String(r.status||r.binding_status||r.operational_next?.status||'grounded inquiry').replaceAll('_',' ')),
   el('p','hint','The operational program and caller-attested interpretation are separately checked; human semantics is not independently proven.'));
  if(r.active_authored_development_judgments!==undefined)c.append(el('p',null,`${r.active_authored_development_judgments} active development labels · ${r.active_declared_non_development_judgments} active declared non-development labels · ${r.distinct_declared_resolved_non_development_sources} declared resolved sources.`));
- if(r.active_policy?.candidate?.representative_ast)c.append(el('h3',null,'Current executable program'),el('pre','explain-data',JSON.stringify(r.active_policy.candidate.representative_ast,null,2)));
+ if(r.active_policy?.candidate?.representative_ast)c.append(el('h3',null,'Current executable program'),mathCard(r.active_policy.candidate.representative_ast));
  const sel=r.operational_next?.selection;
  if(sel?.experiment){
   groundedExperiment={id:groundedInquiryId(),experiment:sel.experiment};const w=sel.experiment.world;

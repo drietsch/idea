@@ -1,0 +1,22 @@
+# A9l: persistent, reusable typed mathematical procedures
+
+IDEA can now discover a repeated proper typed subtree in two distinct active, replay-verified controlled inquiries, promote it to a persistent content-addressed procedure, and compose new typed procedures referencing earlier ones. This is acquisition of reusable executable structure, not general English understanding or proof of faster search.
+
+## Implementation
+
+`a9l_procedure_library.rs` provides discovery, explicit promotion, typed composition, application, receipt verification, inventory and status. Available through the Rust CLI, serve protocol and Discover browser workspace. Each promoted definition pins exact source AST/path, inquiry, distinct behavior IDs and policy version/evidence; a wrapper pins its direct and transitive dependencies. Stale source evidence invalidates dependent definitions transitively. Correcting a source to the same behavior never silently reactivates old definitions; explicit rediscovery produces a new version-pinned identity.
+
+The runtime verifies independently expanded vs compact reference execution across all 340 complete labeled worlds of size 1–4 (69 membership signatures). Results are Set, Nat or Bool. It explicitly refuses incomplete, stale or out-of-domain worlds, not merely returns false. Finite-equivalent programs with different exact expressions are not merged. The separate authored domain guardrail illustrates why: two expressions agree on all 340 worlds of size 1–4 but differ on 320/1,024 size-5 worlds. Any extension requires a fresh proof from original exact expressions.
+
+## Actual development verification
+
+- Separate actual disposable-graph smoke: two shared proper Set/Nat subtrees, two typed wrappers, 1,360 independently executed finite-world comparisons; source revision and same-behavior reactivation leave all four old definitions stale. Independent provenance audit reconstructed all five stored definition records, six historical source occurrence pins, two direct and three transitive dependency pins, and 1,700 additional finite-world comparisons. Exact logical and physical read-only audits passed.
+- Canonical controlled graph smoke: two repeated candidate subtrees; promoted one Nat definition, then a Bool wrapper and a transitive negation wrapper. Nine cold typed applications and three size-5 refusal receipts replayed; three negative controls. Graph increased by exactly three records. A separate disposable challenge/correction control verified all three definitions became stale, all three old receipts were rejected, stale composition was refused and explicit re-promotion created a new identity.
+- Final actual Chromium browser flow at 430px mobile and 1280px desktop verified symbolic mathematical display, active inquiry selection, repeated subtree discovery, explicit promotion, typed wrapper template, transitive reference, exact conditional result, current/refusal receipt replays, library inventory and clearing stale grounding selection. An initial desktop overflow check failed because a long graph-sidebar button expanded the layout; corrected wrapping and reran the actual flow successfully. No page errors or horizontal overflow in final flow.
+- Full native Rust suite: 221 tests passed (one historical import test separately executed). Independent historical regressions: 1,137/1,137 reproduced. Source module SHA-256 `fedb7afac88c6de1a9cc90e72c910d4c154264a64b8f24f69f34924216f3e19f`. Final Rust binary SHA-256 `6235b4e68619bab3d6092abecf0f8336e717f638b8ae85580a008bd537721a26` (Rust 1.101.0, locked dependencies).
+
+[Reproduction/API guide](a9l-staging/README.md) · [Independent typed/provenance development checks](a9l-staging/RESULTS.md). The published scripts contain authored controlled fixtures, not independent human data. Canonical and disposable development graphs, prediction traces and exposure hashes are private; the separately reviewed public graph release is built only from the public seed and explicitly reviewed authored records.
+
+## What remains
+
+Structural compression is a useful mechanism, not a measured compute saving. The next controlled comparison uses the [preregistered reuse-evaluation plan](A9L-REUSE-EVALUATION-PLAN.md): equal correctness, coverage, semantic scope and resource budgets, neutral caches in both arms, disjoint target lineages, and measured interpreter work. We also keep broad human-written English acquisition and evidence-based reading separate from these finite mathematics results. No neural or language-model weights are introduced.

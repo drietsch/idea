@@ -11,6 +11,8 @@ The unified Rust/Grafeo application now includes [bounded procedural invention a
 
 For immediate recovery without retraining, [download the reviewed v7h-public graph ZIP](https://github.com/drietsch/idea/releases/download/graph-v7h-public/idea-graph-v7h-public.zip) (2,293 committed root records and attributed companion language priors). [Verified restore, exact compatible Rust source, and license details](Idea-app/snapshots/v7h-public/README.md). The newer A9j app source commit `880a0d766079f4161d3d9d588784ed614a1c042c` also passed a [separate compatibility smoke on the actual restored public seed](Idea-app/A9J-PROCEDURAL-INTEGRATION.md#5-verified-compatibility-with-the-actual-public-v7h-download). [Application quickstart and roadmap](Idea-app/README.md) · [Independent procedural-invention result: 40/40 new supported targets and 13/13 controls passed](Idea-app/A9J-INDEPENDENT-PROCEDURAL-RESULT.md) ([frozen protocol](Idea-app/a9j-eval-staging/PROTOCOL.md)). This is bounded mathematical program acquisition, not an independent English understanding result.
 
+The latest [A9l procedure library](Idea-app/A9L-PROCEDURE-LIBRARY-INTEGRATION.md) persists typed reusable definitions, proves finite-domain substitution and invalidates transitive dependencies on changed evidence. 221 Rust tests and 1,137 historical cases pass; this is structural reuse, not measured search acceleration or broad English understanding.
+
 ## Research boundary
 This is a research prototype, not a general English-understanding system.
 Counts may help choose informative experiments but do not determine the
