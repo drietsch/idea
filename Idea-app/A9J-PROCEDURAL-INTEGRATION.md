@@ -73,3 +73,9 @@ The public release manifest intentionally pins its original compatible A9h/i sou
 All 2,293 released records and exact file hashes were preserved at initial open. The existing operational quantifier remained active; the full new 17,496-behavior catalog reconstructed; the raw English demonstration produced one source-backed syntactic candidate requiring explicit attestation. One fresh composite operational program was then acquired from 14 authored measurements (16 records on the disposable copy only) and its cold current application receipt verified. All released input files stayed byte-identical. This verifies a fast-start path for the newer application without retransferring or retraining the public language priors. It does not publish the separate private v7i graph or alter the frozen independent candidate.
 
 Reproduction: [public-only compatibility smoke](a9j-grounding-staging/public_v7h_compatibility.py).
+
+## 6. Independent bounded procedure-invention gate (now completed)
+
+The subsequent separately frozen and independently generated operational gate passed: **40/40** new supported target behaviors acquired, including 28 requiring compositions; **13,600/13,600** independent exact finite-world AST comparisons, **160/160** supported actual application/verification pairs, **181/181** emitted receipts and **13/13** safety controls. Median 15 active observations per supported task. No wrong activation on supported targets, no protocol/runtime integrity errors, exact frozen source graph preserved.
+
+See the [independent result and its explicit closed-domain limitation](A9J-INDEPENDENT-PROCEDURAL-RESULT.md). This is genuine independent operational program invention within the declared finite grammar, not independent human English understanding. The older frozen English reading and raw compilation gates continue separately.
