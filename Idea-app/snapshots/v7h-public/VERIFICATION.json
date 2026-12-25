@@ -1,0 +1,121 @@
+{
+  "classification": "local verified public-only snapshot; publication requires separate CI gate",
+  "source_commit": "c4356b0f944c73846f1f2ecc20f47b937a708fc2",
+  "source_tree_sha256": "4878aff6cf66fc2548fcb7e0220cb2224e6997a82b738de82fdfc9ba67966a3c",
+  "source_file_count": 83,
+  "fresh_locked_build": {
+    "cargo_locked": true,
+    "source_commit": "c4356b0f944c73846f1f2ecc20f47b937a708fc2",
+    "wall_seconds": 309.111,
+    "binary_sha256": "2f5238853dcf2c0445132963b049c2c00aaa53110e7b5673e557215f3b9a541e",
+    "note": "isolated fresh target, exact 83-file GitHub tree verified, cached registry offline, one low-priority build job; restore and CLI checks measured separately"
+  },
+  "source_only_rebuild": {
+    "same_logical_main_graph": true,
+    "same_independent_public_input_audit": true,
+    "fresh_generation_main_physical_sha256": "7c1fdada9cee17e88ed772386c44b3407f813d482774291888213861a46e0d4b",
+    "first_generation_main_physical_sha256": "916235583bf0b16a093fcf3cf1a83f1f73db5a44b1c6749e58c1a1ca597caddd",
+    "note": "fresh Grafeo physical allocation may differ; actual public restore pins exact reviewed physical file hashes"
+  },
+  "archive": {
+    "bytes": 41618610,
+    "sha256": "cb0c988b71fa123edcd087fa60f9620e7e544df9e0df6fe11599964d5c5614d0",
+    "parts": 5,
+    "files": 19,
+    "uncompressed_bytes": 139582800
+  },
+  "zip_restore": {
+    "restore_wall_seconds": 2.144,
+    "logical_main_graph": {
+      "records": 2293,
+      "sha256": "1aefcc740211fd7489ae0f8279f6055a538ef0234465ef5efe91fcd9dbba8181"
+    },
+    "files": 19
+  },
+  "part_only_restore": {
+    "restore_wall_seconds": 1.539,
+    "logical_main_graph": {
+      "records": 2293,
+      "sha256": "1aefcc740211fd7489ae0f8279f6055a538ef0234465ef5efe91fcd9dbba8181"
+    },
+    "files": 19
+  },
+  "prior_part_only_restore": {
+    "restore_wall_seconds": 2.222,
+    "logical_main_graph": {
+      "records": 2293,
+      "sha256": "1aefcc740211fd7489ae0f8279f6055a538ef0234465ef5efe91fcd9dbba8181"
+    },
+    "files": 19
+  },
+  "raw_committed_payload_equality": {
+    "prior_exact_raw_payloads_unchanged": 2272,
+    "new_records": 21,
+    "all_physical_record_nodes_committed": true,
+    "all_provenance_edges_exact": true,
+    "prior_provenance_edges": 3625,
+    "final_provenance_edges": 3655,
+    "all_17_unchanged_companion_files_byte_identical_to_parent": true,
+    "public_input_audit_sha256": "60e361be76b78afa982f6115773c36102959edfcbd40bc8c310c476e3c1cbcaf",
+    "actual_cargo_locked_auditor_example_build_passed": true
+  },
+  "cold_verification": {
+    "status": "passed",
+    "checks": [
+      "exact main graph records and SHA-256",
+      "WordNet cabin lexical senses",
+      "EWT syntax 31,870 patterns",
+      "public filtered EWT lexical prior",
+      "PropBank EWT observed role prior",
+      "PropBank v3.1 roleset metadata exact inventory",
+      "roleset-local unresolved metadata",
+      "learned positive chart",
+      "raw semantic role candidate: arrive.01 ARG1",
+      "authored role document cold graph",
+      "controlled 14-observation scope policy",
+      "typed conditional scope execution",
+      "unknown scope abstention",
+      "cold roleset-specific candidate probe",
+      "Report operational binding and cold acquisition replay",
+      "Plan operational binding and cold acquisition replay",
+      "cold local reference evidence: supported_same_reference",
+      "cold local reference evidence: supported_distinct_reference",
+      "historical challenged and active revised boundary",
+      "typed crossed-context predictions and independent applicability receipts",
+      "cold explicit-context English query",
+      "unsupported feature/context question abstention",
+      "controlled source observation and correction history",
+      "a9h-opaque-a: unique active operational program, independent acquisition replay",
+      "a9h-opaque-a: conditional operational world 1, independently replayed exact receipt",
+      "a9h-opaque-a: conditional operational world 2, independently replayed exact receipt",
+      "a9h-opaque-a: conditional operational world 3, independently replayed exact receipt",
+      "a9h-opaque-b: unique active operational program, independent acquisition replay",
+      "a9h-opaque-b: conditional operational world 1, independently replayed exact receipt",
+      "a9h-opaque-b: conditional operational world 2, independently replayed exact receipt",
+      "a9h-opaque-b: conditional operational world 3, independently replayed exact receipt",
+      "a9h-opaque-c: unique active operational program, independent acquisition replay",
+      "a9h-opaque-c: conditional operational world 1, independently replayed exact receipt",
+      "a9h-opaque-c: conditional operational world 2, independently replayed exact receipt",
+      "a9h-opaque-c: conditional operational world 3, independently replayed exact receipt",
+      "a9h-opaque-d: unique active operational program, independent acquisition replay",
+      "a9h-opaque-d: conditional operational world 1, independently replayed exact receipt",
+      "a9h-opaque-d: conditional operational world 2, independently replayed exact receipt",
+      "a9h-opaque-d: conditional operational world 3, independently replayed exact receipt",
+      "long-document exact UTF-8 local spans, separate windows/receipts, one oversized block withheld, no global conclusion",
+      "long-document unresolved name question withheld"
+    ],
+    "check_count": 41,
+    "inherited_checks": 23,
+    "operational_status_checks": 4,
+    "conditional_predictions_with_exact_receipt_verification": 12,
+    "window_reader_checks": 2,
+    "cold_cli_wall_seconds": 209.643,
+    "logical_main_graph": {
+      "records": 2293,
+      "sha256": "1aefcc740211fd7489ae0f8279f6055a538ef0234465ef5efe91fcd9dbba8181"
+    },
+    "all_manifest_files_byte_identical_after_read_only_checks": true,
+    "new_independent_evaluation": false
+  },
+  "new_independent_evaluation": false
+}

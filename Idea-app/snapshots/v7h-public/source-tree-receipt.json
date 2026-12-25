@@ -1,0 +1,422 @@
+{
+  "source_commit": "c4356b0f944c73846f1f2ecc20f47b937a708fc2",
+  "source_file_count": 83,
+  "source_tree_sha256": "4878aff6cf66fc2548fcb7e0220cb2224e6997a82b738de82fdfc9ba67966a3c",
+  "files": [
+    {
+      "path": "Rust-Research/Cargo.lock",
+      "bytes": 20196,
+      "sha256": "880ddd65b73d8bf453e2148519ba966ca2a62046780d41ffc59eb698546bf832"
+    },
+    {
+      "path": "Rust-Research/Cargo.toml",
+      "bytes": 440,
+      "sha256": "bb3e9a73d95bdbba55f99416d7b11548fdb5499027d9f6ba42de8ebca80ce8e0"
+    },
+    {
+      "path": "Rust-Research/crates/verified-core/Cargo.lock",
+      "bytes": 166,
+      "sha256": "bff151004dc25aec7d1decca17145e79dee312c832246dd838bf751934f98efb"
+    },
+    {
+      "path": "Rust-Research/crates/verified-core/Cargo.toml",
+      "bytes": 103,
+      "sha256": "0695f3e42c03c1ef5d5e87ffcd1dfeed3b254ff33c81403f21945f319e734809"
+    },
+    {
+      "path": "Rust-Research/crates/verified-core/src/lib.rs",
+      "bytes": 1366,
+      "sha256": "84414738029dc8406c2e815692dbce8729bab6dc72745e9787507737c2e0eaf2"
+    },
+    {
+      "path": "Rust-Research/examples/idea_concept_demo.rs",
+      "bytes": 9647,
+      "sha256": "fef56a990f16139696d8cb2c43a2cce763bf76a5f841306b39f572bb9ba6ace1"
+    },
+    {
+      "path": "Rust-Research/examples/idea_grounding_lab.rs",
+      "bytes": 17020,
+      "sha256": "00c4c54b6a820c3540be9a2ab9cac480003f2303e1f51b4e059bfb8969dfe103"
+    },
+    {
+      "path": "Rust-Research/examples/snapshot_scan.rs",
+      "bytes": 1982,
+      "sha256": "56205d6154bed62603162c2a96607708731a486d5a96c2426348f222e1928920"
+    },
+    {
+      "path": "Rust-Research/src/bin/idea.rs",
+      "bytes": 33721,
+      "sha256": "b19dc44ae929164ea7255815bac5404c0dc915e7f2d764ccc9ad2de29e135e53"
+    },
+    {
+      "path": "Rust-Research/src/bin/phase27_entailment.rs",
+      "bytes": 14886,
+      "sha256": "7a0044aef5fedec54543c61ea3a3f467a0b18154c0836ad97c85553c266a0f27"
+    },
+    {
+      "path": "Rust-Research/src/bin/phase27b_entailment.rs",
+      "bytes": 14891,
+      "sha256": "96404a9b8cd65538588588222676c79a471f84f01340a7ffacfa63c98c65ac95"
+    },
+    {
+      "path": "Rust-Research/src/bin/phase28_natural_logic.rs",
+      "bytes": 26832,
+      "sha256": "e9aade057aec919400b8392cae22e42af0b5776fac777c837477778b5c9f8995"
+    },
+    {
+      "path": "Rust-Research/src/bin/phase29_clause_logic.rs",
+      "bytes": 15745,
+      "sha256": "89b5535ff61a5ca9f6fdf62d46340004cbc918e926e939ce2904d78718e63a64"
+    },
+    {
+      "path": "Rust-Research/src/bin/phase30_multi_premise.rs",
+      "bytes": 13403,
+      "sha256": "67da21acbd99c6117918c53f88a58f84ca39a1751efd2e784d773ba04e2ff20d"
+    },
+    {
+      "path": "Rust-Research/src/bin/phase31/logic.rs",
+      "bytes": 15136,
+      "sha256": "3412038c2b4e05f2bad677a182c502d73d2a6667589301ac5fc30ddec3ede796"
+    },
+    {
+      "path": "Rust-Research/src/bin/phase31/raw.rs",
+      "bytes": 15771,
+      "sha256": "0c12b9d6b00c9b54cda305b0b3ba375620ec197ab517e657a1c19ece8e571824"
+    },
+    {
+      "path": "Rust-Research/src/bin/phase31/resolution.rs",
+      "bytes": 5614,
+      "sha256": "e81f73451189aa68934b8aae8c1f2baba85c424c9c5f6b5aaad08764650041c6"
+    },
+    {
+      "path": "Rust-Research/src/bin/phase31_unified.rs",
+      "bytes": 21294,
+      "sha256": "f5cbf172e1180ea1dac9c806dc75624e9dafddc50b847c0c9b1072a1d85d33e5"
+    },
+    {
+      "path": "Rust-Research/src/bin/phase32_cogs.rs",
+      "bytes": 20323,
+      "sha256": "4e0ebb32ee2157cbbb82f0bffb81b29cdc30ee7182d5f7474d92a4071213c839"
+    },
+    {
+      "path": "Rust-Research/src/bin/phase33_chart.rs",
+      "bytes": 53461,
+      "sha256": "c4a513e97bf4e1ccbd2db3a963f3d29240c104c2d3b0a9aaf71a74de745bf2d5"
+    },
+    {
+      "path": "Rust-Research/src/bin/phase34_senses.rs",
+      "bytes": 18338,
+      "sha256": "e5d46403333e3c6e73aec0dc536ea12d617a0bc0066bbe2961c3670ce7789a4e"
+    },
+    {
+      "path": "Rust-Research/src/bin/phase35_evidence.rs",
+      "bytes": 32952,
+      "sha256": "7abe67807bfa69285e0f604dd7edbaacc329e858e276fc8ef7f4510e70aa8b86"
+    },
+    {
+      "path": "Rust-Research/src/bin/phase36_grounded.rs",
+      "bytes": 19092,
+      "sha256": "58ca6262342fc9588e5985b4f50e0ada19a65893184032c8753c6a76cfae235a"
+    },
+    {
+      "path": "Rust-Research/src/bin/phase37_history.rs",
+      "bytes": 25269,
+      "sha256": "0f653d6251aff5bb0002ab9175ca95d7ea530056f33c64042000ab77d9796d19"
+    },
+    {
+      "path": "Rust-Research/src/bin/phase38_revision.rs",
+      "bytes": 25267,
+      "sha256": "499793152904c6be99c658cd29e2624d668b754ccaf336eef6db4cb978d40ca6"
+    },
+    {
+      "path": "Rust-Research/src/bin/phase39_spatial.rs",
+      "bytes": 17409,
+      "sha256": "97fe042e2e4baa44c222ecc2705b21a246d861d60cd085d547edd9ef4c5a9d2a"
+    },
+    {
+      "path": "Rust-Research/src/bin/phase40_nlvr.rs",
+      "bytes": 16367,
+      "sha256": "64ae81c9b2aa601a8bd27a8158fb89a5a1e6e8e92666856700ded719416bf782"
+    },
+    {
+      "path": "Rust-Research/src/bin/phase40b_nlvr.rs",
+      "bytes": 20848,
+      "sha256": "9ef8bcd570e4c5bbb03ae21b4c50ba8725b20df85dc682c7605a9255f2d8567f"
+    },
+    {
+      "path": "Rust-Research/src/bin/phase40c_nlvr.rs",
+      "bytes": 23109,
+      "sha256": "77f4af5cbe21c584b250f9a4c62697499fe16cb9cf966af3c86f5db3178d3ad3"
+    },
+    {
+      "path": "Rust-Research/src/bin/phase41_grammar.rs",
+      "bytes": 15811,
+      "sha256": "4dee8c5e37437d50d334db9579240bdc44c68d7f8d82c1a687b546243442f95a"
+    },
+    {
+      "path": "Rust-Research/src/bin/phase42_attachment.rs",
+      "bytes": 19165,
+      "sha256": "e5f04ab1d096132d54a021f297d5f8e0d6ea4905736e391a778067fd2e2e41ac"
+    },
+    {
+      "path": "Rust-Research/src/bin/phase43_human.rs",
+      "bytes": 29995,
+      "sha256": "7dd160478080e88c1fa84672e278a1f00366589369a3aa86e7828e816a3a69db"
+    },
+    {
+      "path": "Rust-Research/src/bin/phase44_gqa.rs",
+      "bytes": 36879,
+      "sha256": "d2a5b9c3a980bb6f2c3cf622356bb6b09a19588b74dfbbcd1cf0c6b4ccabc4d5"
+    },
+    {
+      "path": "Rust-Research/src/bin/phase45_coordination.rs",
+      "bytes": 8423,
+      "sha256": "d3c1f4db4218c9ff52762bdbc6a9424bdf35de1632a03a49ad623c2686fb236c"
+    },
+    {
+      "path": "Rust-Research/src/idea/a7b_decoder.rs",
+      "bytes": 26219,
+      "sha256": "9ebf006d5d34d6c1825ff5bba3cd3187f1ec976a42dd3cda8bfa943240cec886"
+    },
+    {
+      "path": "Rust-Research/src/idea/a7c_negation.rs",
+      "bytes": 33604,
+      "sha256": "b6d70c3fa4b9fe811c0bc87f4361799319d95f8a61f35d6d9f40a38ac1d798d3"
+    },
+    {
+      "path": "Rust-Research/src/idea/a7f_role_decoder.rs",
+      "bytes": 28432,
+      "sha256": "38be6cd591f1fc7746997b7cc499b2a6fc0b0174f5776a64849f6440d4235a05"
+    },
+    {
+      "path": "Rust-Research/src/idea/a7h_raw_scope.rs",
+      "bytes": 64400,
+      "sha256": "d18b6dac9dd7c3e68ad2e024b0117cbd63b064a69a79e04881cf4e9a1c2ebd0f"
+    },
+    {
+      "path": "Rust-Research/src/idea/a9_evidence_reader.rs",
+      "bytes": 20359,
+      "sha256": "743b0b44c1f914ce6bcc32e0552bbdd1eb79fa7ad709d1d8d3eee33435c15f56"
+    },
+    {
+      "path": "Rust-Research/src/idea/a9_logic_english.rs",
+      "bytes": 40181,
+      "sha256": "47fbefaf539f20637209c47e6d47b1d47bbabb63d474037ac9034d2a8cda6fa3"
+    },
+    {
+      "path": "Rust-Research/src/idea/a9_logic_interface.rs",
+      "bytes": 7378,
+      "sha256": "6c98c5f6aef964eb9fff088fe3d8d02e942d90f5b45a2296d349674ec54995b3"
+    },
+    {
+      "path": "Rust-Research/src/idea/a9_logic_solver.rs",
+      "bytes": 26312,
+      "sha256": "a269d31f62b1d535d6b2ddb16a03f1766006d2edbf9817a266b23c5ea904a906"
+    },
+    {
+      "path": "Rust-Research/src/idea/a9_logic_verify.rs",
+      "bytes": 42296,
+      "sha256": "d3bd0fb89b9dfd21d392d663b03bdee0793e161d11700727b4337c8f599e25fe"
+    },
+    {
+      "path": "Rust-Research/src/idea/a9_quantifier_acquire.rs",
+      "bytes": 44826,
+      "sha256": "44d0686a3df4ed9b6f2c13bf84644d5ee169c9708964a5bdde5c517109c879df"
+    },
+    {
+      "path": "Rust-Research/src/idea/a9_reader_windows.rs",
+      "bytes": 28759,
+      "sha256": "999e77af64be696f7a04813fd802c9c6f22767c565c10c1741ab9e9834dde11b"
+    },
+    {
+      "path": "Rust-Research/src/idea/chart.rs",
+      "bytes": 18187,
+      "sha256": "f7d4235efa744bc833caddd2b40a50d5b45db26a2946ae8c62e7bef23ea73712"
+    },
+    {
+      "path": "Rust-Research/src/idea/concept.rs",
+      "bytes": 23260,
+      "sha256": "9e43e05fee880f340eb91e83e6353fc59de2aca7d297ce6ba5d5867da5c20efd"
+    },
+    {
+      "path": "Rust-Research/src/idea/concept_context.rs",
+      "bytes": 18858,
+      "sha256": "a99ad699756eb081514b3024f93621443071186d75425449d8c28ea9dd3db0c5"
+    },
+    {
+      "path": "Rust-Research/src/idea/context_boundary.rs",
+      "bytes": 42935,
+      "sha256": "e95ebab7249a2f146bbc180ff308c7805a01697707e8fb1b959580d6f562d27b"
+    },
+    {
+      "path": "Rust-Research/src/idea/context_english.rs",
+      "bytes": 28521,
+      "sha256": "ed40401c8194256ec13c31c35738b036d1d1d21732505417ae2ee08816774263"
+    },
+    {
+      "path": "Rust-Research/src/idea/discourse.rs",
+      "bytes": 28870,
+      "sha256": "a8828408fda78177e531ea8b339022d6f3fe48628ff1ba70aefeb2df1a348576"
+    },
+    {
+      "path": "Rust-Research/src/idea/discourse_adapter.rs",
+      "bytes": 23547,
+      "sha256": "c67e9f44de03f2716da5bca05823e36dbf63ecd3d5a460cc4cb380c8ba6ce77e"
+    },
+    {
+      "path": "Rust-Research/src/idea/discourse_inference.rs",
+      "bytes": 19145,
+      "sha256": "757399eebff1ba09b5dab70bd8ea9015f6cffd7289dd214147409769e40a2195"
+    },
+    {
+      "path": "Rust-Research/src/idea/discourse_reasoner.rs",
+      "bytes": 38302,
+      "sha256": "072efd3bab92ddf2e543727285cffeab60c8f5fd366298bc49c8c63df5d7717f"
+    },
+    {
+      "path": "Rust-Research/src/idea/discourse_store.rs",
+      "bytes": 11058,
+      "sha256": "952b3ceb0df47be5111e33314358d7d25137ca15aaf58c60ad8e6887d1e89f6d"
+    },
+    {
+      "path": "Rust-Research/src/idea/event.rs",
+      "bytes": 26983,
+      "sha256": "0a37290f95a564d13cc495e0cd92eeb1457400a3acccfe245694b1d44086b44f"
+    },
+    {
+      "path": "Rust-Research/src/idea/evidence.rs",
+      "bytes": 12505,
+      "sha256": "de2d4ff0bc43c515f5e35c9132af134ef084506693d97f3ca975906e3ea2c903"
+    },
+    {
+      "path": "Rust-Research/src/idea/evidence_store.rs",
+      "bytes": 18917,
+      "sha256": "338d5dfcf45a03474e732f5d9a18beecc3005cb5180890bbb86da09b2289d4a9"
+    },
+    {
+      "path": "Rust-Research/src/idea/ewt_lexicon.rs",
+      "bytes": 9436,
+      "sha256": "79e91cfa6556f32dd04aaa781f22d5442ed6a5bac81e1ee9a13ee64e7176193b"
+    },
+    {
+      "path": "Rust-Research/src/idea/lexical.rs",
+      "bytes": 1152,
+      "sha256": "bccd456770f9e0d5de1290a88934c7fbe3ac76eed5253ca945f6fd059aacca43"
+    },
+    {
+      "path": "Rust-Research/src/idea/lexicon_model.rs",
+      "bytes": 18167,
+      "sha256": "be89763d9afd2a75563d1df5cf30de47cc75eac2bb2c9dcd902f143e2759ff82"
+    },
+    {
+      "path": "Rust-Research/src/idea/mod.rs",
+      "bytes": 30386,
+      "sha256": "b151a80599de1a477fdca2f297988ab39493b30a6a40465f194377d6aec72530"
+    },
+    {
+      "path": "Rust-Research/src/idea/negation_model.rs",
+      "bytes": 15113,
+      "sha256": "752ef03e75d9e6ba2ed56ff767de617f4439a0c1ac3b9b5c479f8882657a4a06"
+    },
+    {
+      "path": "Rust-Research/src/idea/negation_scope_store.rs",
+      "bytes": 12107,
+      "sha256": "6b1c9bbedb8d6d9ebb7451fd50a1e854d09ce94d9667564baa8c909ac71e095a"
+    },
+    {
+      "path": "Rust-Research/src/idea/preteach.rs",
+      "bytes": 19089,
+      "sha256": "7e19372a34ca5521a912ca8ed808b50f2c658852e50617a938cfbe6dc7fc0221"
+    },
+    {
+      "path": "Rust-Research/src/idea/question_compiler.rs",
+      "bytes": 35536,
+      "sha256": "b21788029f052afa2a44ff0de823d6accc31f238c331f0ecf166dbdb153525b9"
+    },
+    {
+      "path": "Rust-Research/src/idea/reading.rs",
+      "bytes": 39239,
+      "sha256": "e0bd5b86cd26832813aa8f78859ff4388aaa11a1d17e20cb29312c3dc080d3aa"
+    },
+    {
+      "path": "Rust-Research/src/idea/role_prior.rs",
+      "bytes": 12601,
+      "sha256": "c6e8686812c35457cc619dff99c55a03126bc6fdbe45b8fecd7e306444208884"
+    },
+    {
+      "path": "Rust-Research/src/idea/role_reference.rs",
+      "bytes": 21562,
+      "sha256": "c0671845eeba8e00c4e1ab1f25433ba01e9aec1a35b18fd95f157b9833df387a"
+    },
+    {
+      "path": "Rust-Research/src/idea/role_semantics.rs",
+      "bytes": 6590,
+      "sha256": "a759aa4018484ea08d867fae9628c4343caab156138c57fe190ba600476def7f"
+    },
+    {
+      "path": "Rust-Research/src/idea/roleset_discourse.rs",
+      "bytes": 14308,
+      "sha256": "7583ab491766761cb937bdb09781de4635e7423a253fa25c9d1f0a1badcc5591"
+    },
+    {
+      "path": "Rust-Research/src/idea/roleset_metadata.rs",
+      "bytes": 22878,
+      "sha256": "3add0218ad9b3284ed3374ee16e09895ee09ad4e05dc5b7b3f8d809f42f2071f"
+    },
+    {
+      "path": "Rust-Research/src/idea/scope.rs",
+      "bytes": 20903,
+      "sha256": "3622be9f5cdc76ee9bc9fc2c6490825f095d32e747226a1165f6f67fd95759f5"
+    },
+    {
+      "path": "Rust-Research/src/idea/snapshot.rs",
+      "bytes": 6467,
+      "sha256": "65327ee23e04ae349c621688c4a570843a971cc44f9732f4d7e9bbab1af510e9"
+    },
+    {
+      "path": "Rust-Research/src/idea/syntax.rs",
+      "bytes": 11786,
+      "sha256": "46e4ed3a9864ef276e433ab7aa386768562f2c18644391c899cdbb67c9ae7e79"
+    },
+    {
+      "path": "Rust-Research/src/idea/web/app.css",
+      "bytes": 14877,
+      "sha256": "fd624efa5927e56400f8b2233e5d368014be617600902b9b6fb4f2a176b57b7c"
+    },
+    {
+      "path": "Rust-Research/src/idea/web/app.js",
+      "bytes": 49349,
+      "sha256": "b976d2af58d18d42aef5d803a01608354a10330add4e250d899cacab7574fdc7"
+    },
+    {
+      "path": "Rust-Research/src/idea/web/index.html",
+      "bytes": 27101,
+      "sha256": "996e3b1862ac6c5159fc62e33cb097d728db15276d0dc5d5fbce917d4ab37533"
+    },
+    {
+      "path": "Rust-Research/src/idea/web.rs",
+      "bytes": 8701,
+      "sha256": "2367d36a72e40a78021cc5f8ee150b28fb70f5b08fc371cbb4bc8fac8d65a7fe"
+    },
+    {
+      "path": "Rust-Research/src/lib.rs",
+      "bytes": 63,
+      "sha256": "859659ce6f6e490507816c9eb161b9a0eca7a4fa1b34414bd13fcbc1df70a69a"
+    },
+    {
+      "path": "Rust-Research/tests/idea_application.rs",
+      "bytes": 16488,
+      "sha256": "256977c6b7f626f29fcf55902fc12311fad12377ecb0b71b425a3af09b33c084"
+    },
+    {
+      "path": "Rust-Research/tests/idea_concepts.rs",
+      "bytes": 4424,
+      "sha256": "ceeb034a2d77fa67ac5054406fe674136dc1a1be3bbc0e019b985cdde126baf5"
+    },
+    {
+      "path": "Rust-Research/tests/idea_web.rs",
+      "bytes": 4432,
+      "sha256": "e48fb00522f118f0bd8367a2c608d2f6b2d33b4c4da1fc6455521eea3762c373"
+    }
+  ]
+}

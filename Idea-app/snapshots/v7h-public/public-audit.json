@@ -1,0 +1,28 @@
+{
+  "classification": "fresh public-only authored controlled A9h records; no human meaning/world truth or independent evaluation",
+  "base_prior_records_unchanged": 2272,
+  "base_prior_raw_payload_bytes_equal": true,
+  "new_record_count": 21,
+  "new_kinds": {
+    "IdeaQuantifierProgramInquiry": 4,
+    "IdeaQuantifierProgramObservation": 13,
+    "IdeaQuantifierProgramPolicy": 4
+  },
+  "exact_committed_physical_and_provenance_checks": true,
+  "prior_provenance_edges": 3625,
+  "final_provenance_edges": 3655,
+  "independent_pool_worlds": 84,
+  "independently_replayed_active_observations": 13,
+  "independently_replayed_unique_policies": 4,
+  "reviewed_distinct_strings": 190,
+  "exactly_allowlisted_generated_ids_or_hashes": 73,
+  "new_unreviewed_risk_matches": 0,
+  "raw_corpora_or_private_graph_input": false,
+  "public_logical_main_graph": {
+    "logical_sha256": "1aefcc740211fd7489ae0f8279f6055a538ef0234465ef5efe91fcd9dbba8181",
+    "physical_record_count": 2293,
+    "provenance_edges": 3655,
+    "records": 2293
+  },
+  "record_diff_source_sha256": "3367ac5aca86c745f08a748bb4b9b66ec5657fb0f8fdf792d321df8af147d255"
+}
