@@ -182,7 +182,7 @@ fn witness(d:&Discourse,id:&str,c:&ClaimRecord)->Res<Value>{
         "roles":roles,"commitment":"passage_claim_only","polarity":"positive",
         "scope_depth":0,"world_commitment":false}))
 }
-fn deduction(d:&Discourse,id:&str,q:Value,source_rejections:usize)->Res<Value>{
+pub(super) fn deduction(d:&Discourse,id:&str,q:Value,source_rejections:usize)->Res<Value>{
     let plan=compile(d,id,q)?;
     let claims:Vec<_>=d.claims().collect();
     let relations:Vec<_>=plan.clauses.iter().map(|p|relation(d,id,p,&claims)).collect();

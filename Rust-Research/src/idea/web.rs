@@ -69,6 +69,7 @@ fn allowed(op: &str) -> bool {
             | "concept-relation"
             | "define"
             | "read"
+            | "a9-read-evidence"
             | "discourse-observe"
             | "discourse-view"
             | "discourse-query"

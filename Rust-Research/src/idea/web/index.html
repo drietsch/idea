@@ -45,9 +45,9 @@
     <div class="hint">A learned model is conditional knowledge, not a guarantee about the real world.</div>
   </section>
   <section id="read-panel" class="panel">
-    <div class="panel-head"><div><h2>Read a passage</h2><p>Experimental evidence retrieval. IDEA proposes a span or abstains; it does not certify external facts.</p></div></div>
-    <form id="read-form" class="observe-form"><label>Passage<textarea id="read-context" rows="8" maxlength="16000" required placeholder="Paste an English passage…"></textarea></label><label>Question<input id="read-question" maxlength="1000" required placeholder="What does the passage establish?"></label><button class="primary" type="submit">Find textual evidence</button></form>
-    <div id="read-result" class="teach-state" aria-live="polite"><div class="empty">The learned program and its exact evidence span appear here.</div></div>
+    <div class="panel-head"><div><h2>Read a passage</h2><p>Use executable event questions and independently checked passage witnesses. The reader is bounded; unsupported text stays unknown.</p></div></div>
+    <form id="read-form" class="observe-form"><label>Passage<textarea id="read-context" rows="8" maxlength="16000" required placeholder="Paste an English passage…"></textarea></label><label>Question<input id="read-question" maxlength="1000" required placeholder="What does the passage establish?"></label><button class="primary" type="submit" value="a9">Check passage evidence</button><button class="outline" type="submit" value="candidate">Propose a retrieval span (experimental)</button></form>
+    <div id="read-result" class="teach-state" aria-live="polite"><div class="empty">Exact source spans and typed evidence appear here. Unconfirmed references are not answers.</div></div>
   </section>
   <section id="meaning-panel" class="panel">
     <div class="panel-head"><div><h2>Executable meaning</h2><p>Inspect a learned grammatical reading and its logical consequences. A parsed assertion is not a verified world fact.</p></div></div>

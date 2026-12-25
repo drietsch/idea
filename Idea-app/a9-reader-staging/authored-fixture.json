@@ -1,0 +1,15 @@
+{
+  "source": "authored development only; no human held-out corpus accessed",
+  "cases":[
+    {"id":"reader-positive-class","passage":"  Néva helped a dog.   Télin helped a cat.\n\nMivaro did not help a dog.\n\nOril helped a dog. ","question":"Who helped a dog?"},
+    {"id":"reader-conditional-name","passage":"  Néva helped Oril. ","question":"Who helped Oril?"},
+    {"id":"reader-nonlocal-name","passage":"Télin helped Mivaro.","question":"Who helped Oril?"},
+    {"id":"reader-abbreviation","passage":"Dr. Néva helped a dog.","question":"Who helped a dog?"},
+    {"id":"reader-line-wrap","passage":"She said that\nNéva helped a dog.","question":"Who helped a dog?"},
+    {"id":"reader-segmentation","passage":"  Néva helped Oril.  Télin helped a dog.\n\n  Dr. Mivaro helped a cat.\n\nShe said that\nOril helped Néva.  "},
+    {"id":"reader-lowercase-continuation","passage":"Néva helped Oril. and Télin helped a dog."},
+    {"id":"reader-colon","passage":"She said: Néva helped Oril."},
+    {"id":"reader-remap","passage":"  Éla arrived.  \n\n Oril left. ","joined":"Éla arrived.\nOril left."}
+  ],
+  "additionally_exposed_draft_phrases":["Prof.","Vélin helped Mára.","A boy helped a dog.","Néva did not help a dog.","She said that\nNéva helped Oril.","Dr.","Éla","Oril","stale"]
+}

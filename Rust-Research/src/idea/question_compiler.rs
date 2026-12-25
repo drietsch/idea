@@ -69,7 +69,7 @@ fn class_options(snapshot:&Value,id:&str,class:&str)->R<Vec<Value>>{
     }
     Ok(out)
 }
-fn compile(question:&str,id:&str,chart:&Value,snapshot:&Value,confirmed:Option<&str>)->R<Value>{
+pub(super) fn compile(question:&str,id:&str,chart:&Value,snapshot:&Value,confirmed:Option<&str>)->R<Value>{
     if question.is_empty()||question.len()>2048{return Err("question size".into())}
     if chart["input"].as_str()!=Some(question)||chart["provenance"]["registered"]!=true||
         chart["provenance"]["source"]!="source:phase33-chart"||chart["provenance"]["asserted_world_fact"]!=false{
@@ -256,7 +256,7 @@ fn compile(question:&str,id:&str,chart:&Value,snapshot:&Value,confirmed:Option<&
 // Independent receipt verifier adapted verbatim except visibility from
 // Idea-app/a9-staging/proof-checker/src/main.rs. It checks full proofs against
 // the cold document snapshot, not against compiler guesses.
-mod proof_validation {
+pub(super) mod proof_validation {
 use super::Res;
 use serde_json::{Value,json};
 use sha2::{Sha256,Digest};
@@ -300,7 +300,7 @@ fn validate_query(query:&Value)->Res<(&Vec<Value>,BTreeSet<String>,Vec<String>,b
     let distinct=if q.contains_key("distinct_claims"){query["distinct_claims"].as_bool().ok_or("distinct_claims bool")?}else{false};
     Ok((cs,vars,select,distinct))
 }
-pub(super) fn check(snapshot:&Value,id:&str,query:&Value,result:&Value)->Res<Value>{
+pub(in crate::idea) fn check(snapshot:&Value,id:&str,query:&Value,result:&Value)->Res<Value>{
     let (clauses,vars,select,distinct)=validate_query(query)?;
     if snapshot["source"]["id"]!=id||snapshot["world_commitment"]!=false||result["world_commitment"]!=false||result["query_kind"]!="typed_positive_conjunctive_deduction_not_raw_english"{return Err("scope or result schema mismatch".into())}
     let text=str_field(&snapshot["source"],"text")?;
@@ -353,7 +353,7 @@ pub(super) fn check(snapshot:&Value,id:&str,query:&Value,result:&Value)->Res<Val
     }
     Ok(json!({"verified_positive_witnesses":answers.len(),"source_snapshot_sha256":digest(snapshot)?,"query_sha256":digest(query)?,"result_sha256":digest(result)?,"verification":"positive proof soundness against exact cold document graph only","completeness_verified":false,"world_truth_verified":false,"abstention_verified_as_correct":false}))
 }
-pub(super) fn check_class(snapshot:&Value,id:&str,role:&str,class:&str,candidate:&Value,query:&Value)->Res<Value>{
+pub(in crate::idea) fn check_class(snapshot:&Value,id:&str,role:&str,class:&str,candidate:&Value,query:&Value)->Res<Value>{
     if snapshot["source"]["id"]!=id||snapshot["world_commitment"]!=false||
         !matches!(role,"agent"|"theme"|"recipient")||class.is_empty()||
         candidate["class"]!=class||candidate["world_commitment"]!=false||

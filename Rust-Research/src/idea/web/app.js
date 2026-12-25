@@ -87,7 +87,24 @@ function showMessage(q,a){
  list.append(item);list.scrollTop=list.scrollHeight;
 }
 $('ask-form').onsubmit=e=>{e.preventDefault();const q=$('question').value.trim();const world=$('ask-world').value;if(!world&&!/^(what does |what is |define )/i.test(q)){status('Observe a world first.',true);return}if(!q)return;run(async()=>{const a=await api('ask',{world,question:q});showMessage(q,a);$('question').value=''})};
-$('read-form').onsubmit=e=>{e.preventDefault();run(async()=>{
+$('read-form').onsubmit=e=>{e.preventDefault();const mode=e.submitter?.value||'a9';run(async()=>{
+ if(mode!=='candidate'){
+   const r=await api('a9-read-evidence',{passage:$('read-context').value,question:$('read-question').value});
+   const n=$('read-result');n.replaceChildren();const card=el('div','question-card');
+   card.append(el('div','learn-label',String(r.status).replaceAll('_',' ')));
+   for(const a of r.verified_answers||[]){
+     for(const span of a.answer_spans||[])card.append(el('h3',null,span.text),el('p','hint',`Exact answer bytes ${span.start_byte}–${span.end_byte}`));
+     for(const w of (a.witnesses||[]).slice(0,8))if(w.whole)card.append(el('p',null,'Passage witness: '+w.whole.text));
+   }
+   for(const h of r.conditional_alternatives||[]){
+     const g=(h.original_reference_grounds||[]).map(x=>x.text).join(' / ');
+     card.append(el('h4',null,'Unconfirmed identity: '+g),el('p','hint','Conditional hypothesis only; not a verified answer.'));
+     for(const x of h.executions||[])for(const a of x.original_coordinate_answers||[])for(const s of a.answer_spans||[])card.append(el('p',null,'If confirmed: '+s.text));
+   }
+   if(!r.verified_answers?.length&&!r.conditional_alternatives?.length)card.append(el('h3',null,'No supported answer established'));
+   card.append(el('p','hint',`${r.admitted_fragments?.length||0} admitted fragments; ${r.rejected_blocks?.length||0} rejected blocks. A verified passage witness does not establish a world fact or prove answer completeness.`));
+   const d=el('details');d.append(el('summary',null,'Exact typed question, source offsets and proof receipts'),el('pre','explain-data',JSON.stringify(r,null,2)));card.append(d);n.append(card);return;
+ }
  const r=await api('read',{context:$('read-context').value,question:$('read-question').value});
  const n=$('read-result');n.replaceChildren();const card=el('div','question-card');
  card.append(el('div','learn-label',r.status.replaceAll('_',' ')),el('h3',null,r.answer??'No evidence proposed'));

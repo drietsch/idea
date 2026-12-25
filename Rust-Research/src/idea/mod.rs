@@ -19,6 +19,7 @@ mod role_semantics;
 mod discourse_reasoner;
 mod discourse_inference;
 mod question_compiler;
+mod a9_evidence_reader;
 mod a7c_negation;
 mod a7h_raw_scope;
 #[allow(dead_code)]

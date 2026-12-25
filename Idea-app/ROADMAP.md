@@ -20,3 +20,5 @@ Parallel work is coordinated through discrete file and test scopes: grammar/lexi
 ## Current application milestone
 
 [A7h–A8e integration](A7H-A8E-INTEGRATION.md) brings raw clause scope, learned operational operator families, active document-local identity with correction and verified witnesses, and measured-world English context queries into one persistent app. A7g MASC eligibility failed independently of model accuracy; retain the frozen gate and all exposure. Next A9 evidence/logic diagnostics: prospectively screen RepLiQA and FOLIO, not as interchangeable role benchmarks. Only after an honest A10 competence gate advance to R1 implementation.
+
+A9d now includes the [ephemeral typed passage reader](a9-reader-staging/README.md) with no raw passage persistence, exact source remapping and no automatic identity confirmation. Its actual implementation passed controlled CLI/browser tests; human evidence and logic gates remain open. The next preregistered human evidence evaluation compares the old extractive retrieval path and this new typed reader separately.
