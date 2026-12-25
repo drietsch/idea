@@ -11,7 +11,7 @@ use std::{
 fn read<T: serde::de::DeserializeOwned>(p: &str) -> Res<T> {
     Ok(serde_json::from_slice(&fs::read(p)?)?)
 }
-const USAGE: &str = "idea DB init|import COORD_MEMORY GRAPH_MEMORY|observe ID WORLD_JSON|ask ID QUESTION|inspect|explain KEY|start ID CONNECTOR POOL_JSON|invent ID CONNECTOR ATTR1 ATTR2|next ID|feedback ID EXPERIMENT true/false|activate ID|scope-invent ID CONNECTOR|scope-next ID|scope-feedback ID EXPERIMENT true/false|scope-activate ID|concept-start ID LABEL WORLD|concept-next ID|concept-passive ID|concept-feedback ID WORLD ENTITY true/false|concept-activate ID|concept-member WORLD ENTITY LABEL|concept-relation CHILD PARENT|wordnet-register DIR|wordnet-preteach DIR|define WORD|wordnet-candidates DIR LEFT RIGHT|read CONTEXT QUESTION|reading-train JSONL SOURCE|reading-batch JSONL|chart-register DIR|chart-parse SENTENCE|chart-compare PREMISE HYPOTHESIS|document-observe ID SENTENCES_JSON|document-query ID QUESTION|discourse-observe ID SENTENCES_JSON|discourse-view ID|discourse-query ID QUERY_JSON|syntax-register ARTIFACT LICENSE|syntax-summary|syntax-probe SENTENCE|ewt-lexicon-register ARTIFACT LICENSE|ewt-lexicon-summary|ewt-lexicon-lookup SENTENCE|evidence-init ID|evidence-apply ID JSON|evidence-view ID|evidence-assess ID EVENT_JSON|evidence-hypotheses-register ID SET SPEC_JSON|evidence-next ID SET EXPERIMENTS_JSON|a7b-decode SENTENCE|discourse-observe-a7b ID SENTENCES_JSON|discourse-role-projection ID|discourse-resolve-proposals ID PROPOSAL_JSON|role-prior-register ARTIFACT LICENSE|role-prior-summary|role-prior-probe LEMMA|roleset-metadata-register ARTIFACT LICENSE|roleset-metadata-summary|roleset-metadata-lookup LEMMA|roleset-metadata-by-id ROLESET|a7c-negation SENTENCE|discourse-deduce ID QUERY_JSON|discourse-question ID QUESTION [CONFIRMED_ENTITY_KEY]|discourse-verify-witnesses ID QUERY_JSON RESULT_JSON|negation-scope-start ID|negation-scope-next ID|negation-scope-feedback ID EXPERIMENT true/false|negation-scope-challenge ID EXPERIMENT true/false|negation-scope-activate ID|negation-scope-status ID|negation-scope-simulate ID|negation-scope-apply ID FRAME_JSON WORLD_JSON|context-register ID DESCRIPTOR_JSON|context-bind WORLD CONTEXT LEDGER SOURCE_INDEX ATTESTATION|context-start ID LABEL WORLD CONTEXT TARGET_JSON|context-next ID|context-passive ID|context-feedback ID WORLD ENTITY LEDGER OBSERVATION|context-activate ID|context-member CONTEXT WORLD ENTITY LABEL TARGET_JSON|a7f-decode SENTENCE|a7f-semantics SENTENCE|role-document-observe ID SENTENCES_JSON|role-document-view ID|role-document-probe ID QUERY_JSON|boundary-start ID SPEC_JSON|boundary-world ID WORLD LEDGER SOURCE_INDEX|boundary-experiment ID SPEC_JSON|boundary-measure ID SPEC_JSON|boundary-status ID|boundary-next ID|boundary-activate ID|boundary-infer ID WORLD|boundary-bind ID WORLD|boundary-member ID WORLD ENTITY|a7b-gate INPUT_JSONL|a7f-eval INPUT_JSONL|snapshot-audit|ewt-lexicon-export-public OUT_JSON|snapshot-export-public-seed DEST_DB REVIEWED_SHA|a6-eval INPUT_JSONL|web [PORT]|serve";
+const USAGE: &str = "idea DB init|import COORD_MEMORY GRAPH_MEMORY|observe ID WORLD_JSON|ask ID QUESTION|inspect|explain KEY|start ID CONNECTOR POOL_JSON|invent ID CONNECTOR ATTR1 ATTR2|next ID|feedback ID EXPERIMENT true/false|activate ID|scope-invent ID CONNECTOR|scope-next ID|scope-feedback ID EXPERIMENT true/false|scope-activate ID|concept-start ID LABEL WORLD|concept-next ID|concept-passive ID|concept-feedback ID WORLD ENTITY true/false|concept-activate ID|concept-member WORLD ENTITY LABEL|concept-relation CHILD PARENT|wordnet-register DIR|wordnet-preteach DIR|define WORD|wordnet-candidates DIR LEFT RIGHT|read CONTEXT QUESTION|reading-train JSONL SOURCE|reading-batch JSONL|chart-register DIR|chart-parse SENTENCE|chart-compare PREMISE HYPOTHESIS|document-observe ID SENTENCES_JSON|document-query ID QUESTION|discourse-observe ID SENTENCES_JSON|discourse-view ID|discourse-query ID QUERY_JSON|syntax-register ARTIFACT LICENSE|syntax-summary|syntax-probe SENTENCE|ewt-lexicon-register ARTIFACT LICENSE|ewt-lexicon-summary|ewt-lexicon-lookup SENTENCE|evidence-init ID|evidence-apply ID JSON|evidence-view ID|evidence-assess ID EVENT_JSON|evidence-hypotheses-register ID SET SPEC_JSON|evidence-next ID SET EXPERIMENTS_JSON|a7b-decode SENTENCE|discourse-observe-a7b ID SENTENCES_JSON|discourse-role-projection ID|discourse-resolve-proposals ID PROPOSAL_JSON|role-prior-register ARTIFACT LICENSE|role-prior-summary|role-prior-probe LEMMA|roleset-metadata-register ARTIFACT LICENSE|roleset-metadata-summary|roleset-metadata-lookup LEMMA|roleset-metadata-by-id ROLESET|a7c-negation SENTENCE|a7h-scope-propose SENTENCE|a7h-scope-acquire BINDING POLICY SPEC_JSON|a7h-scope-status BINDING|a7h-scope-apply BINDING POLICY SENTENCE WORLD_JSON|discourse-deduce ID QUERY_JSON|discourse-question ID QUESTION [CONFIRMED_ENTITY_KEY]|discourse-verify-witnesses ID QUERY_JSON RESULT_JSON|negation-scope-start ID|negation-scope-next ID|negation-scope-feedback ID EXPERIMENT true/false|negation-scope-challenge ID EXPERIMENT true/false|negation-scope-activate ID|negation-scope-status ID|negation-scope-simulate ID|negation-scope-apply ID FRAME_JSON WORLD_JSON|context-register ID DESCRIPTOR_JSON|context-bind WORLD CONTEXT LEDGER SOURCE_INDEX ATTESTATION|context-start ID LABEL WORLD CONTEXT TARGET_JSON|context-next ID|context-passive ID|context-feedback ID WORLD ENTITY LEDGER OBSERVATION|context-activate ID|context-member CONTEXT WORLD ENTITY LABEL TARGET_JSON|a7f-decode SENTENCE|a7f-semantics SENTENCE|role-document-observe ID SENTENCES_JSON|role-document-view ID|role-document-probe ID QUERY_JSON|role-reference-status DOC TARGET|role-reference-next DOC TARGET|role-reference-pair DOC TARGET CANDIDATE|role-reference-feedback DOC FEEDBACK_JSON|role-reference-verify DOC WITNESS_JSON|boundary-start ID SPEC_JSON|boundary-world ID WORLD LEDGER SOURCE_INDEX|boundary-experiment ID SPEC_JSON|boundary-measure ID SPEC_JSON|boundary-status ID|boundary-next ID|boundary-activate ID|boundary-infer ID WORLD|boundary-bind ID WORLD|boundary-member ID WORLD ENTITY|boundary-ask-english ID QUESTION|a7b-gate INPUT_JSONL|a7f-eval INPUT_JSONL|snapshot-audit|ewt-lexicon-export-public OUT_JSON|snapshot-export-public-seed DEST_DB REVIEWED_SHA|a6-eval INPUT_JSONL|web [PORT]|serve";
 fn dispatch(store: &mut Store, request: &Value) -> Res<Value> {
     let get = |key: &str| -> Res<&str> {
         request[key]
@@ -87,6 +87,10 @@ fn dispatch(store: &mut Store, request: &Value) -> Res<Value> {
         "evidence-hypotheses-register" => store.evidence_hypotheses_register(get("id")?,get("set")?,request["spec"].clone())?,
         "evidence-next" => store.evidence_next(get("id")?,get("set")?,request["experiments"].clone())?,
         "a7c-negation" => store.a7c_negation(get("sentence")?)?,
+        "a7h-scope-propose" => store.a7h_scope_propose(get("sentence")?)?,
+        "a7h-scope-acquire" => store.a7h_scope_acquire(get("id")?,get("policy")?,request["spec"].clone())?,
+        "a7h-scope-status" => store.a7h_scope_status(get("id")?)?,
+        "a7h-scope-apply" => store.a7h_scope_apply(get("id")?,get("policy")?,get("sentence")?,request["world"].clone())?,
         "role-prior-summary" => store.role_prior_summary()?,
         "role-prior-probe" => store.role_prior_probe(get("lemma")?)?,
         "roleset-metadata-summary" => store.roleset_metadata_summary()?,
@@ -116,6 +120,11 @@ fn dispatch(store: &mut Store, request: &Value) -> Res<Value> {
         "role-document-observe" => store.role_document_observe(get("id")?,serde_json::from_value(request["sentences"].clone())?)?,
         "role-document-view" => store.role_document_view(get("id")?)?,
         "role-document-probe" => store.role_document_probe(get("id")?,request["query"].clone())?,
+        "role-reference-status" => store.role_reference_status(get("id")?,get("target")?)?,
+        "role-reference-next" => store.role_reference_next(get("id")?,get("target")?)?,
+        "role-reference-pair" => store.role_reference_pair(get("id")?,get("target")?,get("candidate")?)?,
+        "role-reference-feedback" => store.role_reference_feedback(get("id")?,request["feedback"].clone())?,
+        "role-reference-verify" => store.role_reference_verify(get("id")?,request["witness"].clone())?,
         "boundary-start" => store.boundary_start(get("id")?,request["spec"].clone())?,
         "boundary-world" => store.boundary_world(get("id")?,get("world")?,get("ledger")?,request["source_index"].as_u64().ok_or("source_index numeric")?.try_into()?)?,
         "boundary-experiment" => store.boundary_experiment(get("id")?,request["spec"].clone())?,
@@ -126,6 +135,7 @@ fn dispatch(store: &mut Store, request: &Value) -> Res<Value> {
         "boundary-infer" => store.boundary_infer(get("id")?,get("world")?)?,
         "boundary-bind" => store.boundary_bind(get("id")?,get("world")?)?,
         "boundary-member" => store.boundary_member(get("id")?,get("world")?,get("entity")?)?,
+        "boundary-ask-english" => store.boundary_ask_english(get("id")?,get("question")?)?,
         "chart-parse" => store.chart_parse(get("sentence")?)?,
         "chart-compare" => store.chart_compare(get("premise")?,get("hypothesis")?)?,
         "document-observe" => store.document_observe(get("id")?,serde_json::from_value(request["sentences"].clone())?)?,
@@ -318,6 +328,10 @@ fn main() -> Res<()> {
         "evidence-hypotheses-register" => store.evidence_hypotheses_register(get(2)?,get(3)?,read(get(4)?)?)?,
         "evidence-next" => store.evidence_next(get(2)?,get(3)?,read(get(4)?)?)?,
         "a7c-negation" => store.a7c_negation(get(2)?)?,
+        "a7h-scope-propose" => store.a7h_scope_propose(get(2)?)?,
+        "a7h-scope-acquire" => store.a7h_scope_acquire(get(2)?,get(3)?,read(get(4)?)?)?,
+        "a7h-scope-status" => store.a7h_scope_status(get(2)?)?,
+        "a7h-scope-apply" => store.a7h_scope_apply(get(2)?,get(3)?,get(4)?,read(get(5)?)?)?,
         "role-prior-register" => store.role_prior_register(Path::new(get(2)?),Path::new(get(3)?))?,
         "role-prior-summary" => store.role_prior_summary()?,
         "role-prior-probe" => store.role_prior_probe(get(2)?)?,
@@ -349,6 +363,11 @@ fn main() -> Res<()> {
         "role-document-observe" => store.role_document_observe(get(2)?,read(get(3)?)?)?,
         "role-document-view" => store.role_document_view(get(2)?)?,
         "role-document-probe" => store.role_document_probe(get(2)?,read(get(3)?)?)?,
+        "role-reference-status" => store.role_reference_status(get(2)?,get(3)?)?,
+        "role-reference-next" => store.role_reference_next(get(2)?,get(3)?)?,
+        "role-reference-pair" => store.role_reference_pair(get(2)?,get(3)?,get(4)?)?,
+        "role-reference-feedback" => store.role_reference_feedback(get(2)?,read(get(3)?)?)?,
+        "role-reference-verify" => store.role_reference_verify(get(2)?,read(get(3)?)?)?,
         "boundary-start" => store.boundary_start(get(2)?,read(get(3)?)?)?,
         "boundary-world" => store.boundary_world(get(2)?,get(3)?,get(4)?,get(5)?.parse()?)?,
         "boundary-experiment" => store.boundary_experiment(get(2)?,read(get(3)?)?)?,
@@ -359,6 +378,7 @@ fn main() -> Res<()> {
         "boundary-infer" => store.boundary_infer(get(2)?,get(3)?)?,
         "boundary-bind" => store.boundary_bind(get(2)?,get(3)?)?,
         "boundary-member" => store.boundary_member(get(2)?,get(3)?,get(4)?)?,
+        "boundary-ask-english" => store.boundary_ask_english(get(2)?,get(3)?)?,
         "chart-register" => store.chart_register(Path::new(get(2)?))?,
         "chart-parse" => store.chart_parse(get(2)?)?,
         "chart-compare" => store.chart_compare(get(2)?,get(3)?)?,

@@ -16,3 +16,7 @@ Completed engineering vertical slices A1–A5 are documented in this directory; 
 Detailed A6–A10 prospective test criteria: [A6-EVALUATION.md](A6-EVALUATION.md). Shared cross-phase development contract: [A7-A9-INTEGRATION-FIXTURE.md](A7-A9-INTEGRATION-FIXTURE.md). A10 competence card must report limits honestly; preserve exact cumulative exposure and freeze each candidate before independent evaluation.
 
 Parallel work is coordinated through discrete file and test scopes: grammar/lexical bridge, event semantics, independent evaluation and future Rust architecture. The integrating root owns the final source, verified app interface, canonical persistent snapshot, global regression and releases. No separate prototype is promoted as the actual app, no claim of external fact from dictionary/text alone, and no autonomous consequential code changes outside explicit authorization.
+
+## Current application milestone
+
+[A7h–A8e integration](A7H-A8E-INTEGRATION.md) brings raw clause scope, learned operational operator families, active document-local identity with correction and verified witnesses, and measured-world English context queries into one persistent app. A7g MASC eligibility failed independently of model accuracy; retain the frozen gate and all exposure. Next A9 evidence/logic diagnostics: prospectively screen RepLiQA and FOLIO, not as interchangeable role benchmarks. Only after an honest A10 competence gate advance to R1 implementation.

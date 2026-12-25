@@ -1,0 +1,43 @@
+{
+  "closed_family_domain": [
+    "Report",
+    "Plan"
+  ],
+  "domain_attestation": "caller_attested_closed_operational_domain",
+  "observations": [
+    {
+      "id": "plan-matrix",
+      "sentence": "She did not plan to arrive.",
+      "world": {
+        "actual": false,
+        "report_positive": true,
+        "report_negative": false,
+        "plan_positive": false,
+        "plan_negative": false,
+        "population": [
+          false,
+          true
+        ]
+      },
+      "truth": true,
+      "source": "caller_attested_controlled_measurement"
+    },
+    {
+      "id": "plan-embedded",
+      "sentence": "He planned not to help a dog.",
+      "world": {
+        "actual": true,
+        "report_positive": false,
+        "report_negative": false,
+        "plan_positive": true,
+        "plan_negative": true,
+        "population": [
+          true,
+          false
+        ]
+      },
+      "truth": true,
+      "source": "caller_attested_controlled_measurement"
+    }
+  ]
+}

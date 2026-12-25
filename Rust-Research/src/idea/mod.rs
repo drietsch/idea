@@ -13,17 +13,20 @@ mod snapshot;
 mod a7b_decoder;
 mod a7f_role_decoder;
 mod roleset_discourse;
+mod role_reference;
 mod role_semantics;
 #[allow(dead_code)]
 mod discourse_reasoner;
 mod discourse_inference;
 mod question_compiler;
 mod a7c_negation;
+mod a7h_raw_scope;
 #[allow(dead_code)]
 mod negation_model;
 mod negation_scope_store;
 mod concept_context;
 mod context_boundary;
+mod context_english;
 #[allow(dead_code)]
 mod discourse;
 mod discourse_adapter;
@@ -104,6 +107,7 @@ pub struct Store {
     roleset_metadata_cache: std::cell::OnceCell<roleset_metadata::RolesetMetadataCache>,
     ewt_syntax_cache: std::cell::OnceCell<syntax::SyntaxCache>,
     a7b_syntax_cache: std::cell::OnceCell<a7b_decoder::A7bSyntaxIndex>,
+    a7h_scope_cache: std::cell::OnceCell<a7h_raw_scope::GrammarIndex>,
 }
 impl Store {
     pub fn open(path: &Path) -> Res<Self> {
@@ -192,6 +196,7 @@ impl Store {
             roleset_metadata_cache: std::cell::OnceCell::new(),
             ewt_syntax_cache: std::cell::OnceCell::new(),
             a7b_syntax_cache: std::cell::OnceCell::new(),
+            a7h_scope_cache: std::cell::OnceCell::new(),
         })
     }
     fn append(&mut self, mut b: Book) -> Res<usize> {

@@ -105,6 +105,16 @@
       <button class="outline" type="button" id="role-document-restore">View persisted role candidates</button>
     </form>
     <div id="role-document-result" class="teach-state" aria-live="polite"><div class="empty">Alternative event and mention nodes, not asserted identities.</div></div>
+    <div class="panel-head"><div><h2>Resolve a reference</h2><p>Choose an exact mention from this document. IDEA asks which previous mention it could refer to, then preserves your local attestation and any correction.</p></div></div>
+    <form class="observe-form" id="reference-form">
+      <label>Mention to understand<select id="reference-target" disabled><option>Observe or restore a roleset document first</option></select></label>
+      <button class="primary" type="submit">Find a distinguishing question</button>
+      <label>Candidate mention<select id="reference-candidate" disabled><option>Choose a mention first</option></select></label>
+      <label>Revise earlier attestation (optional)<select id="reference-correction" disabled><option value="">New attestation</option></select></label>
+      <label>Why do these mentions refer to the same or different entities?<textarea id="reference-attestation" rows="2" maxlength="2048" placeholder="Explicit document-local evidence, not a global assertion"></textarea></label>
+      <div class="feedback-buttons"><button type="button" class="outline" id="reference-same" disabled data-locked="true">Same entity in passage</button><button type="button" class="outline" id="reference-distinct" disabled data-locked="true">Different entities in passage</button></div>
+    </form>
+    <div id="reference-result" class="teach-state" aria-live="polite"><div class="empty">A matching name or pronoun alone never proves identity.</div></div>
     <form class="observe-form" id="negation-form">
       <label>Sentence with a negative cue<input id="negation-sentence" required maxlength="512"></label>
       <button class="primary" type="submit">Inspect negation and possible scope</button>
@@ -116,6 +126,20 @@
       <button class="outline" type="button" id="negation-scope-inspect">Inspect persistent scope procedure</button>
     </form>
     <div id="negation-scope-result" class="teach-state" aria-live="polite"><div class="empty">Simulated operational observations only. Raw English boundary acquisition remains separate.</div></div>
+    <div class="panel-head"><div><h2>Raw English scope</h2><p>Inspect acquired clause boundaries and apply a previously acquired operator to an explicitly supplied finite world. Unresolved scope never becomes a fact.</p></div></div>
+    <form class="observe-form" id="a7h-form">
+      <label>Raw sentence<input id="a7h-sentence" required maxlength="512" placeholder="He said that she did not help a dog."></label>
+      <button class="primary" type="submit">Propose scope</button>
+    </form>
+    <div id="a7h-result" class="teach-state" aria-live="polite"><div class="empty">Candidate syntax, roleset and scope evidence.</div></div>
+    <form class="observe-form" id="a7h-apply-form">
+      <label>Acquired operator binding ID<input id="a7h-binding" required maxlength="160"></label>
+      <label>Active scope policy ID<input id="a7h-policy" required maxlength="160"></label>
+      <label>Explicit complete world (JSON)<textarea id="a7h-world" rows="4" maxlength="16000" required></textarea></label>
+      <button class="primary" type="submit">Apply conditional meaning</button>
+      <button class="outline" type="button" id="a7h-status">Inspect acquired operator</button>
+    </form>
+    <div id="a7h-apply-result" class="teach-state" aria-live="polite"><div class="empty">This is conditional execution, not actual-world truth.</div></div>
     <div class="divider"></div>
     <div class="panel-head"><div><h2>Discourse graph</h2><p>Persistent candidate claims, document-relative entities, evidence spans, and explicit unresolved references.</p></div></div>
     <form class="observe-form" id="discourse-form">
@@ -163,6 +187,11 @@
       <button class="primary" type="submit">Inspect acquired boundary</button>
     </form>
     <div id="boundary-result" class="teach-state" aria-live="polite"><div class="empty">Observed feature boundaries, alternative hypotheses, applicability and revisions.</div></div>
+    <form class="observe-form" id="boundary-english-form">
+      <label>English question about selected boundary<input id="boundary-english-question" maxlength="2048" required placeholder="In world crossed-light, with load 2, which context applies?"></label>
+      <button class="primary" type="submit">Check measured context and procedure</button>
+    </form>
+    <div id="boundary-english-result" class="teach-state" aria-live="polite"><div class="empty">Explicit bounded English grammar. No hypothetical world is created; conditions must match measured evidence.</div></div>
   </section>
   <section id="teach-panel" class="panel">
     <div class="panel-head"><div><h2>Teach a concept</h2><p>Evidence, not memorized answers, guides the next question.</p></div></div>

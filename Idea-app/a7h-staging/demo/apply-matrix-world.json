@@ -1,0 +1,12 @@
+{
+  "actual": true,
+  "report_positive": true,
+  "report_negative": true,
+  "plan_positive": false,
+  "plan_negative": true,
+  "population": [
+    true,
+    true,
+    false
+  ]
+}

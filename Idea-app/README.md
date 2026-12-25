@@ -58,7 +58,7 @@ $IDEA idea.grafeo serve
 Write one JSON request per line; each response is one JSON object. The process handles valid and invalid requests without restarting and acknowledges writes after the database closes. Supported operations: inspect, explain, observe, ask, start, invent, next, feedback, activate. Example: `{"op":"inspect"}`. No network listener or public service is exposed in A1.
 
 ## Latest integrated semantics
-See [A7f–A9c roleset event decoding, persistent scope/context and question execution](A7F-A9C-INTEGRATION.md). The first human DEV source gate was blocked by exact prior exposure for all available documents, so it was not scored. The v7d-public fast-start snapshot remains a stable compatible baseline.
+See [A7h–A8e operational English and active reference learning](A7H-A8E-INTEGRATION.md) and [the preceding A7f–A9c integration](A7F-A9C-INTEGRATION.md). Two independent human roleset source gates remain blocked by transport/novelty, not scored. The [v7f-public fast-start graph](https://github.com/drietsch/idea/releases/tag/graph-v7f-public) is a reviewed, versioned baseline with an exact compatible source checkout.
 
 ## Architecture / roadmap
 
