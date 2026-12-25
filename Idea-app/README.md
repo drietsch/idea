@@ -84,6 +84,8 @@ See [A7h–A8e operational English and active reference learning](A7H-A8E-INTEGR
 
 [Procedure-library integration](A9L-PROCEDURE-LIBRARY-INTEGRATION.md) discovers and persists repeated typed subtrees, composes references and replays bounded proofs. [Prospective reuse-benefit evaluation](A9L-REUSE-EVALUATION-PLAN.md). Grounded human-language training options: [source preflight](A9J-HUMAN-GROUNDED-SOURCE-PREFLIGHT.md) and [previously exposed training-only fallback](A9J-EXPOSED-TRAIN-FALLBACK-PROTOCOL.md).
 
+Independent English gates are now complete and **failed**: [L1 controlled raw syntax and proof admission](A9E-L1-CONTROLLED-ENGLISH-RESULT.md) achieved 24/237 supported inputs (10.13%); all 24 admitted cases were exact. [A9g human-context reading](A9G-REPLIQA-SPLIT2-TYPED-RESULT.md) produced no positive witnesses on 1,200 questions; 0/939 answerable questions answered, 261/261 unanswerable safely abstained. This is a material coverage failure, not English understanding. The earlier finite mathematics success does not satisfy the English or autonomous Rust coding prerequisite.
+
 ### Rust as the second language
 
 Once the English foundation is independently evaluated, IDEA will learn executable Rust semantics and code synthesis using the compiler, tests, counterexamples and formal checks as feedback, without a conventional LLM. [Rust learning and coding roadmap](RUST-LEARNING.md), with the [detailed execution plan](RUST-EXECUTION-PLAN.md).
