@@ -9,7 +9,7 @@ use std::{
 fn read<T: serde::de::DeserializeOwned>(p: &str) -> Res<T> {
     Ok(serde_json::from_slice(&fs::read(p)?)?)
 }
-const USAGE: &str = "idea DB init|import COORD_MEMORY GRAPH_MEMORY|observe ID WORLD_JSON|ask ID QUESTION|inspect|explain KEY|start ID CONNECTOR POOL_JSON|invent ID CONNECTOR ATTR1 ATTR2|next ID|feedback ID EXPERIMENT true/false|activate ID|scope-invent ID CONNECTOR|scope-next ID|scope-feedback ID EXPERIMENT true/false|scope-activate ID|serve";
+const USAGE: &str = "idea DB init|import COORD_MEMORY GRAPH_MEMORY|observe ID WORLD_JSON|ask ID QUESTION|inspect|explain KEY|start ID CONNECTOR POOL_JSON|invent ID CONNECTOR ATTR1 ATTR2|next ID|feedback ID EXPERIMENT true/false|activate ID|scope-invent ID CONNECTOR|scope-next ID|scope-feedback ID EXPERIMENT true/false|scope-activate ID|concept-start ID LABEL WORLD|concept-next ID|concept-passive ID|concept-feedback ID WORLD ENTITY true/false|concept-activate ID|concept-member WORLD ENTITY LABEL|concept-relation CHILD PARENT|wordnet-register DIR|wordnet-candidates DIR LEFT RIGHT|serve";
 fn dispatch(store: &mut Store, request: &Value) -> Res<Value> {
     let get = |key: &str| -> Res<&str> {
         request[key]
@@ -47,6 +47,25 @@ fn dispatch(store: &mut Store, request: &Value) -> Res<Value> {
                 .ok_or("answer must be boolean")?,
         )?,
         "scope-activate" => store.scope_activate(get("id")?)?,
+        "concept-start" => store.concept_start(get("id")?, get("label")?, get("world")?)?,
+        "concept-next" => store.concept_next(get("id")?, true)?,
+        "concept-passive" => store.concept_next(get("id")?, false)?,
+        "concept-feedback" => store.concept_feedback(
+            get("id")?,
+            get("world")?,
+            get("entity")?,
+            request["answer"]
+                .as_bool()
+                .ok_or("answer must be boolean")?,
+            request["active"].as_bool().unwrap_or(true),
+        )?,
+        "concept-activate" => store.concept_activate(get("id")?)?,
+        "concept-member" => store.concept_member(get("world")?, get("entity")?, get("label")?)?,
+        "concept-relation" => store.concept_relation(get("child")?, get("parent")?)?,
+        "wordnet-register" => store.wordnet_register(Path::new(get("dir")?))?,
+        "wordnet-candidates" => {
+            store.wordnet_candidates(Path::new(get("dir")?), get("left")?, get("right")?)?
+        }
         _ => return Err("unknown request operation".into()),
     })
 }
@@ -109,6 +128,17 @@ fn main() -> Res<()> {
         "scope-next" => store.scope_next(get(2)?)?,
         "scope-feedback" => store.scope_feedback(get(2)?, get(3)?, get(4)?.parse()?)?,
         "scope-activate" => store.scope_activate(get(2)?)?,
+        "concept-start" => store.concept_start(get(2)?, get(3)?, get(4)?)?,
+        "concept-next" => store.concept_next(get(2)?, true)?,
+        "concept-passive" => store.concept_next(get(2)?, false)?,
+        "concept-feedback" => {
+            store.concept_feedback(get(2)?, get(3)?, get(4)?, get(5)?.parse()?, true)?
+        }
+        "concept-activate" => store.concept_activate(get(2)?)?,
+        "concept-member" => store.concept_member(get(2)?, get(3)?, get(4)?)?,
+        "concept-relation" => store.concept_relation(get(2)?, get(3)?)?,
+        "wordnet-register" => store.wordnet_register(Path::new(get(2)?))?,
+        "wordnet-candidates" => store.wordnet_candidates(Path::new(get(2)?), get(3)?, get(4)?)?,
         _ => return Err(USAGE.into()),
     };
     store.close()?;

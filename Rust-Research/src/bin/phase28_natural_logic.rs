@@ -253,3 +253,18 @@ fn main()->Res<()>{
  #[test]fn cardinal_logic(){let a=tokenize("at least three");let b=tokenize("at least two");assert_eq!(q_relation(&a,&b).unwrap().direction,Dir::Forward);assert!(q_relation(&tokenize("some"),&tokenize("all")).is_none());}
  #[test]fn edited_span(){let a=tokenize("No green cubes move");let b=tokenize("No cubes move.");assert_eq!(edit(&a,&b),(1,2,1));}
 }
+
+// Application adapter: reuse the existing canonical cold graph verifier
+// and actual sense retrieval. Lexical evidence is never a proof of
+// an empirically acquired IDEA concept.
+#[allow(dead_code)]
+pub(crate) fn app_wordnet(dir:&Path,query:Option<(&str,&str)>)->Res<Value>{
+ let d=load(dir)?;
+ let meta=json!({"prior_sha":sha(&serde_json::to_vec(&d)?),"synsets":d.syn.len(),"edges":d.syn.values().map(|s|s.parents.len()).sum::<usize>(),"exceptions":d.exc.len(),"source":"Princeton WordNet 3.0","status":"candidate_prior_not_grounded_entailment"});
+ let Some((a,b))=query else{return Ok(meta)};
+ let l=Lex::new(d);
+ let aa=tokenize(a);let bb=tokenize(b);
+ let senses=|words:&[String]|['n','v','a','r'].into_iter().flat_map(|p|l.senses(words,p)).map(|sid|json!({"synset":sid,"lemmas":l.d.syn[&sid].lemmas})).collect::<Vec<_>>();
+ let r=l.relation(&aa,&bb,None).map(|r|json!({"direction":format!("{:?}",r.direction),"all_senses_covered":r.strong,"witness":r.witness,"kind":r.kind}));
+ Ok(json!({"prior":meta,"left":a,"right":b,"left_senses":senses(&aa),"right_senses":senses(&bb),"candidate_relation":r,"answer":null,"status":"lexical_prior_only"}))
+}

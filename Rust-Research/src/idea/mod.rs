@@ -1,11 +1,13 @@
 //! IDEA: persistent, inspectable executable knowledge. No LLM inference.
 //! The existing research engines are shared, not reimplemented.
+mod concept;
 #[allow(dead_code)]
 #[path = "../bin/phase45_coordination.rs"]
 mod coordination;
 #[allow(dead_code)]
 #[path = "../bin/phase44_gqa.rs"]
 mod grounded;
+mod lexical;
 mod scope;
 use grafeo::{GrafeoDB, NodeId, Value as V};
 use serde::{Deserialize, Serialize};
@@ -620,6 +622,9 @@ impl Store {
     }
     pub fn ask(&self, id: &str, q: &str) -> Res<Value> {
         let w = self.world(id)?;
+        if let Some(answer) = self.concept_ask(id, q)? {
+            return Ok(answer);
+        }
         if q.trim().to_ascii_lowercase().starts_with("is every ") {
             if let Some(answer) = self.scope_ask(q, &w.objects, w.complete_objects)? {
                 return Ok(answer);
