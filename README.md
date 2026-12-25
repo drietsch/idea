@@ -20,16 +20,22 @@ source-only import. Refer to experiment protocols for data sources,
 licenses, and the required inputs.
 
 ## Current milestone
-Phase 42 learns one shared relative-clause binding policy from grounded
-feedback, instead of receiving the policy. Seven active inquiries and
-640 independent training checks select a rule from a supplied finite
-typed grammar hypothesis language. All 2,072 fresh synthetic scene
-examples were correct, including 112 genuinely unknown scenes and 24
-contrast cases. The actual prior mathematical relation programs are
-reused from Grafeo. This demonstrates narrow evidence-driven rule
-acquisition, not unrestricted English learning. Phase 41's human
-NLVR evaluation remains 190/204 answered correct (93.14% precision,
-39.69% coverage) on 514 previously unexposed examples.
+Phase 43 transfers the learned clause-binding policy and executable
+spatial procedures into human-written questions over supplied CLEVR
+scene graphs. Fourteen discrete lexical meanings were acquired from
+grounded human answer feedback, three using earlier learned meanings.
+On 4,610 strict novel human validation questions, 1,325/1,398
+answered were correct (94.78% precision, 30.33% coverage). The
+coverage gate missed, but learning the aliases yielded 573 additional
+correct answers over the same no-learning comparator. All 108
+relevant/irrelevant diagnostic scene interventions and 24 ambiguity
+abstentions passed. This is bounded mathematical grounding, not
+unrestricted English understanding.
+
+Phase 42 verified a learned relative-clause binding policy on 2,072
+fresh synthetic observations. Phase 41 uses a supplied recursive
+grammar and remains 190/204 answered correct (93.14% precision,
+39.69% coverage) on 514 previously unexposed human NLVR examples.
 
 ## Build
 The Rust engine package is in Rust-Research. It was tested with Rust
