@@ -20,6 +20,10 @@ mod discourse_reasoner;
 mod discourse_inference;
 mod question_compiler;
 mod a9_evidence_reader;
+mod a9_logic_solver;
+mod a9_logic_verify;
+mod a9_logic_english;
+mod a9_logic_interface;
 mod a7c_negation;
 mod a7h_raw_scope;
 #[allow(dead_code)]

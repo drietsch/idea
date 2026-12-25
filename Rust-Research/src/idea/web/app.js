@@ -112,6 +112,55 @@ $('read-form').onsubmit=e=>{e.preventDefault();const mode=e.submitter?.value||'a
  card.append(el('p','hint','A proposed phrase from the supplied passage, not a verified fact.'));
  const d=el('details');d.append(el('summary',null,'Executable procedure and byte offsets'),el('pre','explain-data',JSON.stringify(r,null,2)));card.append(d);n.append(card)
 })};
+let lastEnglishLogic=null,lastTypedLogic=null;
+const logicTitles={
+ proposed_only:'Candidate literal interpretation only',
+ conditional_entailed:'The conclusion follows under the literal assumptions.',
+ conditional_refuted:'The negation follows under the literal assumptions.',
+ conditional_underdetermined:'Two checked models disagree; the premises do not settle it.',
+ conditional_inconsistent_premises:'Premises are inconsistent; no conclusion asserted.',
+ entailed:'The conclusion follows from the typed premises.',
+ refuted:'The typed premises refute the conclusion.',
+ underdetermined:'Two checked models disagree; the premises do not settle it.',
+ inconsistent_premises:'The typed premises are inconsistent.',
+ unknown_resource_limit:'Resource limit; no necessary proof established.',
+ unsupported_fragment:'Unsupported logical fragment.',
+ abstain:'No complete supported reading established.'
+};
+function showLogicResult(id,result){
+ const n=$(id);n.replaceChildren();const card=el('div','question-card');
+ const state=result.status||result.formal_status||'unknown';const formal=result.formal_result||(!result.compilation?result:null);
+ card.append(el('div','learn-label',String(state).replaceAll('_',' ')),el('h3',null,logicTitles[state]||'No verified conclusion established.'));
+ if(result.compilation){
+  const c=result.compilation;
+  card.append(el('p','hint','Language status: '+String(c.language_status||c.status||'unknown').replaceAll('_',' ')));
+  if(c.typed_request){const a=el('details');a.append(el('summary',null,'Controlled typed candidate'),el('pre','explain-data',JSON.stringify(c.typed_request,null,2)));card.append(a);}
+ }
+ if(formal?.branches){
+  const box=el('div','facts');for(const b of formal.branches){const x=el('div');x.append(el('strong',null,String(b.branch||b.name||'branch')),el('span',null,String(b.status||'unknown').replaceAll('_',' ')));box.append(x)}card.append(box);
+  if(formal.proof_verification)card.append(el('p','hint','The separate formal checker validated emitted certificates and computed status. Raw meaning and external facts are not certified.'));
+ }
+ const d=el('details');d.append(el('summary',null,'Full source provenance, formulas, certificates and receipts'),el('pre','explain-data',JSON.stringify(result,null,2)));card.append(d);
+ card.append(el('p','hint','No world fact asserted. The graph and original source text remain unchanged by this read-only check.'));n.append(card)
+}
+function enableReplay(id,obj){
+ const b=$(id);b.dataset.locked=String(!obj);if(!busy)b.disabled=!obj;
+}
+$('logic-form').onsubmit=e=>{e.preventDefault();const mode=e.submitter?.value||'propose_only';run(async()=>{
+ const request={premises:$('logic-premises').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),conclusion:$('logic-conclusion').value,mode};
+ const r=await api('a9e-logic-infer',{request});lastEnglishLogic={request,receipt:r};showLogicResult('logic-result',r);enableReplay('logic-replay',lastEnglishLogic)
+})};
+$('logic-replay').onclick=()=>run(async()=>{
+ if(!lastEnglishLogic)return;const r=await api('a9e-logic-verify-english',lastEnglishLogic);
+ const x=el('div','question-card');x.append(el('h3',null,'Exact candidate replay verified'),el('p','hint','The admitted interpretation was reconstructed; a present proof was independently replayed. This does not certify external truth.'),el('pre','explain-data',JSON.stringify(r,null,2)));$('logic-result').append(x)
+});
+$('logic-typed-form').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const request=JSON.parse($('logic-typed-json').value);const r=await api('a9e-logic-check-typed',{request});lastTypedLogic={request,receipt:r};showLogicResult('logic-typed-result',r);enableReplay('logic-typed-replay',lastTypedLogic)
+})};
+$('logic-typed-replay').onclick=()=>run(async()=>{
+ if(!lastTypedLogic)return;const r=await api('a9e-logic-verify',lastTypedLogic);
+ const x=el('div','question-card');x.append(el('h3',null,'Formal receipt independently verified'),el('pre','explain-data',JSON.stringify(r,null,2)));$('logic-typed-result').append(x)
+});
 function semanticResult(id,result){
  const n=$(id);n.replaceChildren();const card=el('div','question-card');
  const state=result.status||result.formal_candidate_entailment||(Number.isInteger(result.accepted)?'document recorded':'candidate');

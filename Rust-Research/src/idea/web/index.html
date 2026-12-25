@@ -32,6 +32,7 @@
     <button class="tab selected" data-tab="ask" aria-selected="true">Ask <span>↗</span></button>
     <button class="tab" data-tab="read" aria-selected="false">Read <span>◫</span></button>
     <button class="tab" data-tab="meaning" aria-selected="false">Meaning <span>◇</span></button>
+    <button class="tab" data-tab="logic" aria-selected="false">Logic <span>∴</span></button>
     <button class="tab" data-tab="teach" aria-selected="false">Teach <span>✦</span></button>
     <button class="tab" data-tab="observe" aria-selected="false">Observe <span>＋</span></button>
   </nav>
@@ -48,6 +49,26 @@
     <div class="panel-head"><div><h2>Read a passage</h2><p>Use executable event questions and independently checked passage witnesses. The reader is bounded; unsupported text stays unknown.</p></div></div>
     <form id="read-form" class="observe-form"><label>Passage<textarea id="read-context" rows="8" maxlength="16000" required placeholder="Paste an English passage…"></textarea></label><label>Question<input id="read-question" maxlength="1000" required placeholder="What does the passage establish?"></label><button class="primary" type="submit" value="a9">Check passage evidence</button><button class="outline" type="submit" value="candidate">Propose a retrieval span (experimental)</button></form>
     <div id="read-result" class="teach-state" aria-live="polite"><div class="empty">Exact source spans and typed evidence appear here. Unconfirmed references are not answers.</div></div>
+  </section>
+  <section id="logic-panel" class="panel">
+    <div class="panel-head"><div><h2>Check a logical consequence</h2><p>Propose a bounded literal English interpretation, or explicitly assume it for a conditional proof. This never establishes a world fact.</p></div></div>
+    <form id="logic-form" class="observe-form">
+      <label>Hypothetical premises (one sentence per line)<textarea id="logic-premises" rows="5" maxlength="8192" placeholder="Enter bounded class or property statements…"></textarea></label>
+      <label>Conclusion<textarea id="logic-conclusion" rows="2" maxlength="2048" required placeholder="Enter the statement to check…"></textarea></label>
+      <button class="outline" type="submit" value="propose_only">Propose meaning only</button>
+      <button class="primary" type="submit" value="controlled_literal_v1">Check under literal assumptions</button>
+      <p class="hint">The second option treats premises as hypothetical mathematical assumptions and co-reads repeated admitted symbols locally. Missing evidence is not falsehood.</p>
+    </form>
+    <div id="logic-result" class="teach-state" aria-live="polite"><div class="empty">The candidate formulas, verified proof or countermodels, and explicit unknowns appear here.</div></div>
+    <div class="observe-form feedback-buttons"><button id="logic-replay" class="outline" type="button" data-locked="true" disabled>Replay last English proof receipt</button></div>
+    <div class="divider"></div>
+    <div class="panel-head"><div><h2>Typed logic</h2><p>For explicit formal assumptions without the English compiler.</p></div></div>
+    <form id="logic-typed-form" class="observe-form">
+      <label>Canonical typed request (JSON)<textarea id="logic-typed-json" rows="6" maxlength="131072" required placeholder="Paste an idea-a9e-typed-v1 request…"></textarea></label>
+      <button class="primary" type="submit">Check typed consequence</button>
+    </form>
+    <div id="logic-typed-result" class="teach-state" aria-live="polite"><div class="empty">Typed models and proof certificates are verified independently of the solver.</div></div>
+    <div class="observe-form feedback-buttons"><button id="logic-typed-replay" class="outline" type="button" data-locked="true" disabled>Replay last typed receipt</button></div>
   </section>
   <section id="meaning-panel" class="panel">
     <div class="panel-head"><div><h2>Executable meaning</h2><p>Inspect a learned grammatical reading and its logical consequences. A parsed assertion is not a verified world fact.</p></div></div>

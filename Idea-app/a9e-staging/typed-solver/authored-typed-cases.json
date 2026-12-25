@@ -1,0 +1,1434 @@
+{
+  "cases": [
+    {
+      "expected_status": "entailed",
+      "id": "chain",
+      "request": {
+        "conclusion": {
+          "args": [
+            {
+              "kind": "const",
+              "symbol": "a"
+            }
+          ],
+          "op": "atom",
+          "predicate": "R"
+        },
+        "premises": [
+          {
+            "binder": 0,
+            "body": {
+              "left": {
+                "args": [
+                  {
+                    "binder": 0,
+                    "kind": "var"
+                  }
+                ],
+                "op": "atom",
+                "predicate": "P"
+              },
+              "op": "implies",
+              "right": {
+                "args": [
+                  {
+                    "binder": 0,
+                    "kind": "var"
+                  }
+                ],
+                "op": "atom",
+                "predicate": "Q"
+              }
+            },
+            "op": "all"
+          },
+          {
+            "binder": 0,
+            "body": {
+              "left": {
+                "args": [
+                  {
+                    "binder": 0,
+                    "kind": "var"
+                  }
+                ],
+                "op": "atom",
+                "predicate": "Q"
+              },
+              "op": "implies",
+              "right": {
+                "args": [
+                  {
+                    "binder": 0,
+                    "kind": "var"
+                  }
+                ],
+                "op": "atom",
+                "predicate": "R"
+              }
+            },
+            "op": "all"
+          },
+          {
+            "args": [
+              {
+                "kind": "const",
+                "symbol": "a"
+              }
+            ],
+            "op": "atom",
+            "predicate": "P"
+          }
+        ],
+        "schema": "idea-a9e-typed-v1",
+        "signature": {
+          "constants": [
+            "z",
+            "a"
+          ],
+          "predicates": {
+            "P": 1,
+            "Q": 1,
+            "R": 1,
+            "Rel": 2
+          }
+        }
+      }
+    },
+    {
+      "expected_status": "refuted",
+      "id": "chain-negated",
+      "request": {
+        "conclusion": {
+          "body": {
+            "args": [
+              {
+                "kind": "const",
+                "symbol": "a"
+              }
+            ],
+            "op": "atom",
+            "predicate": "R"
+          },
+          "op": "not"
+        },
+        "premises": [
+          {
+            "binder": 0,
+            "body": {
+              "left": {
+                "args": [
+                  {
+                    "binder": 0,
+                    "kind": "var"
+                  }
+                ],
+                "op": "atom",
+                "predicate": "P"
+              },
+              "op": "implies",
+              "right": {
+                "args": [
+                  {
+                    "binder": 0,
+                    "kind": "var"
+                  }
+                ],
+                "op": "atom",
+                "predicate": "Q"
+              }
+            },
+            "op": "all"
+          },
+          {
+            "binder": 0,
+            "body": {
+              "left": {
+                "args": [
+                  {
+                    "binder": 0,
+                    "kind": "var"
+                  }
+                ],
+                "op": "atom",
+                "predicate": "Q"
+              },
+              "op": "implies",
+              "right": {
+                "args": [
+                  {
+                    "binder": 0,
+                    "kind": "var"
+                  }
+                ],
+                "op": "atom",
+                "predicate": "R"
+              }
+            },
+            "op": "all"
+          },
+          {
+            "args": [
+              {
+                "kind": "const",
+                "symbol": "a"
+              }
+            ],
+            "op": "atom",
+            "predicate": "P"
+          }
+        ],
+        "schema": "idea-a9e-typed-v1",
+        "signature": {
+          "constants": [
+            "z",
+            "a"
+          ],
+          "predicates": {
+            "P": 1,
+            "Q": 1,
+            "R": 1,
+            "Rel": 2
+          }
+        }
+      }
+    },
+    {
+      "expected_status": "underdetermined",
+      "id": "universal-no-existence",
+      "request": {
+        "conclusion": {
+          "binder": 1,
+          "body": {
+            "args": [
+              {
+                "binder": 1,
+                "kind": "var"
+              }
+            ],
+            "op": "atom",
+            "predicate": "P"
+          },
+          "op": "exists"
+        },
+        "premises": [
+          {
+            "binder": 0,
+            "body": {
+              "left": {
+                "args": [
+                  {
+                    "binder": 0,
+                    "kind": "var"
+                  }
+                ],
+                "op": "atom",
+                "predicate": "P"
+              },
+              "op": "implies",
+              "right": {
+                "args": [
+                  {
+                    "binder": 0,
+                    "kind": "var"
+                  }
+                ],
+                "op": "atom",
+                "predicate": "Q"
+              }
+            },
+            "op": "all"
+          }
+        ],
+        "schema": "idea-a9e-typed-v1",
+        "signature": {
+          "constants": [
+            "z",
+            "a"
+          ],
+          "predicates": {
+            "P": 1,
+            "Q": 1,
+            "R": 1,
+            "Rel": 2
+          }
+        }
+      }
+    },
+    {
+      "expected_status": "inconsistent_premises",
+      "id": "inconsistent",
+      "request": {
+        "conclusion": {
+          "args": [
+            {
+              "kind": "const",
+              "symbol": "a"
+            }
+          ],
+          "op": "atom",
+          "predicate": "R"
+        },
+        "premises": [
+          {
+            "args": [
+              {
+                "kind": "const",
+                "symbol": "a"
+              }
+            ],
+            "op": "atom",
+            "predicate": "P"
+          },
+          {
+            "body": {
+              "args": [
+                {
+                  "kind": "const",
+                  "symbol": "a"
+                }
+              ],
+              "op": "atom",
+              "predicate": "P"
+            },
+            "op": "not"
+          }
+        ],
+        "schema": "idea-a9e-typed-v1",
+        "signature": {
+          "constants": [
+            "z",
+            "a"
+          ],
+          "predicates": {
+            "P": 1,
+            "Q": 1,
+            "R": 1,
+            "Rel": 2
+          }
+        }
+      }
+    },
+    {
+      "expected_status": "refuted",
+      "id": "disjoint-predicates",
+      "request": {
+        "conclusion": {
+          "binder": 1,
+          "body": {
+            "items": [
+              {
+                "args": [
+                  {
+                    "binder": 1,
+                    "kind": "var"
+                  }
+                ],
+                "op": "atom",
+                "predicate": "P"
+              },
+              {
+                "args": [
+                  {
+                    "binder": 1,
+                    "kind": "var"
+                  }
+                ],
+                "op": "atom",
+                "predicate": "Q"
+              }
+            ],
+            "op": "and"
+          },
+          "op": "exists"
+        },
+        "premises": [
+          {
+            "binder": 0,
+            "body": {
+              "left": {
+                "args": [
+                  {
+                    "binder": 0,
+                    "kind": "var"
+                  }
+                ],
+                "op": "atom",
+                "predicate": "P"
+              },
+              "op": "implies",
+              "right": {
+                "body": {
+                  "args": [
+                    {
+                      "binder": 0,
+                      "kind": "var"
+                    }
+                  ],
+                  "op": "atom",
+                  "predicate": "Q"
+                },
+                "op": "not"
+              }
+            },
+            "op": "all"
+          }
+        ],
+        "schema": "idea-a9e-typed-v1",
+        "signature": {
+          "constants": [
+            "z",
+            "a"
+          ],
+          "predicates": {
+            "P": 1,
+            "Q": 1,
+            "R": 1,
+            "Rel": 2
+          }
+        }
+      }
+    },
+    {
+      "expected_status": "entailed",
+      "id": "empty-and",
+      "request": {
+        "conclusion": {
+          "items": [],
+          "op": "and"
+        },
+        "premises": [],
+        "schema": "idea-a9e-typed-v1",
+        "signature": {
+          "constants": [
+            "z",
+            "a"
+          ],
+          "predicates": {
+            "P": 1,
+            "Q": 1,
+            "R": 1,
+            "Rel": 2
+          }
+        }
+      }
+    },
+    {
+      "expected_status": "refuted",
+      "id": "empty-or",
+      "request": {
+        "conclusion": {
+          "items": [],
+          "op": "or"
+        },
+        "premises": [],
+        "schema": "idea-a9e-typed-v1",
+        "signature": {
+          "constants": [
+            "z",
+            "a"
+          ],
+          "predicates": {
+            "P": 1,
+            "Q": 1,
+            "R": 1,
+            "Rel": 2
+          }
+        }
+      }
+    },
+    {
+      "expected_status": "entailed",
+      "id": "quantifier-dual",
+      "request": {
+        "conclusion": {
+          "body": {
+            "binder": 1,
+            "body": {
+              "body": {
+                "args": [
+                  {
+                    "binder": 1,
+                    "kind": "var"
+                  }
+                ],
+                "op": "atom",
+                "predicate": "P"
+              },
+              "op": "not"
+            },
+            "op": "all"
+          },
+          "op": "not"
+        },
+        "premises": [
+          {
+            "binder": 0,
+            "body": {
+              "args": [
+                {
+                  "binder": 0,
+                  "kind": "var"
+                }
+              ],
+              "op": "atom",
+              "predicate": "P"
+            },
+            "op": "exists"
+          }
+        ],
+        "schema": "idea-a9e-typed-v1",
+        "signature": {
+          "constants": [
+            "z",
+            "a"
+          ],
+          "predicates": {
+            "P": 1,
+            "Q": 1,
+            "R": 1,
+            "Rel": 2
+          }
+        }
+      }
+    },
+    {
+      "expected_status": "entailed",
+      "id": "biconditional",
+      "request": {
+        "conclusion": {
+          "args": [
+            {
+              "kind": "const",
+              "symbol": "a"
+            }
+          ],
+          "op": "atom",
+          "predicate": "Q"
+        },
+        "premises": [
+          {
+            "left": {
+              "args": [
+                {
+                  "kind": "const",
+                  "symbol": "a"
+                }
+              ],
+              "op": "atom",
+              "predicate": "P"
+            },
+            "op": "iff",
+            "right": {
+              "args": [
+                {
+                  "kind": "const",
+                  "symbol": "a"
+                }
+              ],
+              "op": "atom",
+              "predicate": "Q"
+            }
+          },
+          {
+            "args": [
+              {
+                "kind": "const",
+                "symbol": "a"
+              }
+            ],
+            "op": "atom",
+            "predicate": "P"
+          }
+        ],
+        "schema": "idea-a9e-typed-v1",
+        "signature": {
+          "constants": [
+            "z",
+            "a"
+          ],
+          "predicates": {
+            "P": 1,
+            "Q": 1,
+            "R": 1,
+            "Rel": 2
+          }
+        }
+      }
+    },
+    {
+      "expected_status": "refuted",
+      "id": "xor",
+      "request": {
+        "conclusion": {
+          "args": [
+            {
+              "kind": "const",
+              "symbol": "a"
+            }
+          ],
+          "op": "atom",
+          "predicate": "Q"
+        },
+        "premises": [
+          {
+            "left": {
+              "args": [
+                {
+                  "kind": "const",
+                  "symbol": "a"
+                }
+              ],
+              "op": "atom",
+              "predicate": "P"
+            },
+            "op": "xor",
+            "right": {
+              "args": [
+                {
+                  "kind": "const",
+                  "symbol": "a"
+                }
+              ],
+              "op": "atom",
+              "predicate": "Q"
+            }
+          },
+          {
+            "args": [
+              {
+                "kind": "const",
+                "symbol": "a"
+              }
+            ],
+            "op": "atom",
+            "predicate": "P"
+          }
+        ],
+        "schema": "idea-a9e-typed-v1",
+        "signature": {
+          "constants": [
+            "z",
+            "a"
+          ],
+          "predicates": {
+            "P": 1,
+            "Q": 1,
+            "R": 1,
+            "Rel": 2
+          }
+        }
+      }
+    },
+    {
+      "expected_status": "underdetermined",
+      "id": "disjunction",
+      "request": {
+        "conclusion": {
+          "args": [
+            {
+              "kind": "const",
+              "symbol": "a"
+            }
+          ],
+          "op": "atom",
+          "predicate": "P"
+        },
+        "premises": [
+          {
+            "items": [
+              {
+                "args": [
+                  {
+                    "kind": "const",
+                    "symbol": "a"
+                  }
+                ],
+                "op": "atom",
+                "predicate": "P"
+              },
+              {
+                "args": [
+                  {
+                    "kind": "const",
+                    "symbol": "a"
+                  }
+                ],
+                "op": "atom",
+                "predicate": "Q"
+              }
+            ],
+            "op": "or"
+          }
+        ],
+        "schema": "idea-a9e-typed-v1",
+        "signature": {
+          "constants": [
+            "z",
+            "a"
+          ],
+          "predicates": {
+            "P": 1,
+            "Q": 1,
+            "R": 1,
+            "Rel": 2
+          }
+        }
+      }
+    },
+    {
+      "expected_status": "underdetermined",
+      "id": "ordered-binary",
+      "request": {
+        "conclusion": {
+          "args": [
+            {
+              "kind": "const",
+              "symbol": "z"
+            },
+            {
+              "kind": "const",
+              "symbol": "a"
+            }
+          ],
+          "op": "atom",
+          "predicate": "Rel"
+        },
+        "premises": [
+          {
+            "args": [
+              {
+                "kind": "const",
+                "symbol": "a"
+              },
+              {
+                "kind": "const",
+                "symbol": "z"
+              }
+            ],
+            "op": "atom",
+            "predicate": "Rel"
+          }
+        ],
+        "schema": "idea-a9e-typed-v1",
+        "signature": {
+          "constants": [
+            "z",
+            "a"
+          ],
+          "predicates": {
+            "P": 1,
+            "Q": 1,
+            "R": 1,
+            "Rel": 2
+          }
+        }
+      }
+    },
+    {
+      "expected_status": "unsupported_fragment",
+      "id": "outside-epr",
+      "request": {
+        "conclusion": {
+          "binder": 0,
+          "body": {
+            "binder": 1,
+            "body": {
+              "args": [
+                {
+                  "binder": 0,
+                  "kind": "var"
+                },
+                {
+                  "binder": 1,
+                  "kind": "var"
+                }
+              ],
+              "op": "atom",
+              "predicate": "Rel"
+            },
+            "op": "exists"
+          },
+          "op": "all"
+        },
+        "premises": [],
+        "schema": "idea-a9e-typed-v1",
+        "signature": {
+          "constants": [
+            "z",
+            "a"
+          ],
+          "predicates": {
+            "P": 1,
+            "Q": 1,
+            "R": 1,
+            "Rel": 2
+          }
+        }
+      }
+    },
+    {
+      "expected_status": "invalid",
+      "id": "unbound",
+      "request": {
+        "conclusion": {
+          "args": [
+            {
+              "binder": 0,
+              "kind": "var"
+            }
+          ],
+          "op": "atom",
+          "predicate": "P"
+        },
+        "premises": [],
+        "schema": "idea-a9e-typed-v1",
+        "signature": {
+          "constants": [
+            "z",
+            "a"
+          ],
+          "predicates": {
+            "P": 1,
+            "Q": 1,
+            "R": 1,
+            "Rel": 2
+          }
+        }
+      }
+    },
+    {
+      "expected_status": "invalid",
+      "id": "unknown-constant",
+      "request": {
+        "conclusion": {
+          "args": [
+            {
+              "kind": "const",
+              "symbol": "missing"
+            }
+          ],
+          "op": "atom",
+          "predicate": "P"
+        },
+        "premises": [],
+        "schema": "idea-a9e-typed-v1",
+        "signature": {
+          "constants": [
+            "z",
+            "a"
+          ],
+          "predicates": {
+            "P": 1,
+            "Q": 1,
+            "R": 1,
+            "Rel": 2
+          }
+        }
+      }
+    },
+    {
+      "expected_status": "invalid",
+      "id": "reused-binder",
+      "request": {
+        "conclusion": {
+          "binder": 0,
+          "body": {
+            "binder": 0,
+            "body": {
+              "args": [
+                {
+                  "binder": 0,
+                  "kind": "var"
+                }
+              ],
+              "op": "atom",
+              "predicate": "P"
+            },
+            "op": "all"
+          },
+          "op": "all"
+        },
+        "premises": [],
+        "schema": "idea-a9e-typed-v1",
+        "signature": {
+          "constants": [
+            "z",
+            "a"
+          ],
+          "predicates": {
+            "P": 1,
+            "Q": 1,
+            "R": 1,
+            "Rel": 2
+          }
+        }
+      }
+    },
+    {
+      "expected_status": "invalid",
+      "id": "wrong-arity",
+      "request": {
+        "conclusion": {
+          "args": [],
+          "op": "atom",
+          "predicate": "P"
+        },
+        "premises": [],
+        "schema": "idea-a9e-typed-v1",
+        "signature": {
+          "constants": [
+            "z",
+            "a"
+          ],
+          "predicates": {
+            "P": 1,
+            "Q": 1,
+            "R": 1,
+            "Rel": 2
+          }
+        }
+      }
+    },
+    {
+      "expected_status": "invalid",
+      "id": "duplicate-constant",
+      "request": {
+        "conclusion": {
+          "items": [],
+          "op": "and"
+        },
+        "premises": [],
+        "schema": "idea-a9e-typed-v1",
+        "signature": {
+          "constants": [
+            "a",
+            "a"
+          ],
+          "predicates": {
+            "P": 1,
+            "Q": 1,
+            "R": 1,
+            "Rel": 2
+          }
+        }
+      }
+    },
+    {
+      "expected_status": "invalid",
+      "id": "unknown-field",
+      "request": {
+        "conclusion": {
+          "items": [],
+          "op": "and"
+        },
+        "extra": true,
+        "premises": [],
+        "schema": "idea-a9e-typed-v1",
+        "signature": {
+          "constants": [
+            "z",
+            "a"
+          ],
+          "predicates": {
+            "P": 1,
+            "Q": 1,
+            "R": 1,
+            "Rel": 2
+          }
+        }
+      }
+    },
+    {
+      "expected_status": "inconsistent_premises",
+      "id": "split-needed",
+      "request": {
+        "conclusion": {
+          "items": [],
+          "op": "and"
+        },
+        "premises": [
+          {
+            "items": [
+              {
+                "args": [
+                  {
+                    "kind": "const",
+                    "symbol": "a"
+                  }
+                ],
+                "op": "atom",
+                "predicate": "P"
+              },
+              {
+                "args": [
+                  {
+                    "kind": "const",
+                    "symbol": "a"
+                  }
+                ],
+                "op": "atom",
+                "predicate": "Q"
+              }
+            ],
+            "op": "or"
+          },
+          {
+            "items": [
+              {
+                "args": [
+                  {
+                    "kind": "const",
+                    "symbol": "a"
+                  }
+                ],
+                "op": "atom",
+                "predicate": "P"
+              },
+              {
+                "body": {
+                  "args": [
+                    {
+                      "kind": "const",
+                      "symbol": "a"
+                    }
+                  ],
+                  "op": "atom",
+                  "predicate": "Q"
+                },
+                "op": "not"
+              }
+            ],
+            "op": "or"
+          },
+          {
+            "items": [
+              {
+                "body": {
+                  "args": [
+                    {
+                      "kind": "const",
+                      "symbol": "a"
+                    }
+                  ],
+                  "op": "atom",
+                  "predicate": "P"
+                },
+                "op": "not"
+              },
+              {
+                "args": [
+                  {
+                    "kind": "const",
+                    "symbol": "a"
+                  }
+                ],
+                "op": "atom",
+                "predicate": "Q"
+              }
+            ],
+            "op": "or"
+          },
+          {
+            "items": [
+              {
+                "body": {
+                  "args": [
+                    {
+                      "kind": "const",
+                      "symbol": "a"
+                    }
+                  ],
+                  "op": "atom",
+                  "predicate": "P"
+                },
+                "op": "not"
+              },
+              {
+                "body": {
+                  "args": [
+                    {
+                      "kind": "const",
+                      "symbol": "a"
+                    }
+                  ],
+                  "op": "atom",
+                  "predicate": "Q"
+                },
+                "op": "not"
+              }
+            ],
+            "op": "or"
+          }
+        ],
+        "schema": "idea-a9e-typed-v1",
+        "signature": {
+          "constants": [
+            "z",
+            "a"
+          ],
+          "predicates": {
+            "P": 1,
+            "Q": 1,
+            "R": 1,
+            "Rel": 2
+          }
+        }
+      }
+    },
+    {
+      "expected_status": "unknown_resource_limit",
+      "id": "normalization-resource",
+      "request": {
+        "conclusion": {
+          "left": {
+            "left": {
+              "left": {
+                "left": {
+                  "left": {
+                    "left": {
+                      "left": {
+                        "left": {
+                          "left": {
+                            "left": {
+                              "left": {
+                                "left": {
+                                  "left": {
+                                    "left": {
+                                      "left": {
+                                        "args": [
+                                          {
+                                            "kind": "const",
+                                            "symbol": "a"
+                                          }
+                                        ],
+                                        "op": "atom",
+                                        "predicate": "P"
+                                      },
+                                      "op": "iff",
+                                      "right": {
+                                        "args": [
+                                          {
+                                            "kind": "const",
+                                            "symbol": "a"
+                                          }
+                                        ],
+                                        "op": "atom",
+                                        "predicate": "P"
+                                      }
+                                    },
+                                    "op": "iff",
+                                    "right": {
+                                      "args": [
+                                        {
+                                          "kind": "const",
+                                          "symbol": "a"
+                                        }
+                                      ],
+                                      "op": "atom",
+                                      "predicate": "P"
+                                    }
+                                  },
+                                  "op": "iff",
+                                  "right": {
+                                    "args": [
+                                      {
+                                        "kind": "const",
+                                        "symbol": "a"
+                                      }
+                                    ],
+                                    "op": "atom",
+                                    "predicate": "P"
+                                  }
+                                },
+                                "op": "iff",
+                                "right": {
+                                  "args": [
+                                    {
+                                      "kind": "const",
+                                      "symbol": "a"
+                                    }
+                                  ],
+                                  "op": "atom",
+                                  "predicate": "P"
+                                }
+                              },
+                              "op": "iff",
+                              "right": {
+                                "args": [
+                                  {
+                                    "kind": "const",
+                                    "symbol": "a"
+                                  }
+                                ],
+                                "op": "atom",
+                                "predicate": "P"
+                              }
+                            },
+                            "op": "iff",
+                            "right": {
+                              "args": [
+                                {
+                                  "kind": "const",
+                                  "symbol": "a"
+                                }
+                              ],
+                              "op": "atom",
+                              "predicate": "P"
+                            }
+                          },
+                          "op": "iff",
+                          "right": {
+                            "args": [
+                              {
+                                "kind": "const",
+                                "symbol": "a"
+                              }
+                            ],
+                            "op": "atom",
+                            "predicate": "P"
+                          }
+                        },
+                        "op": "iff",
+                        "right": {
+                          "args": [
+                            {
+                              "kind": "const",
+                              "symbol": "a"
+                            }
+                          ],
+                          "op": "atom",
+                          "predicate": "P"
+                        }
+                      },
+                      "op": "iff",
+                      "right": {
+                        "args": [
+                          {
+                            "kind": "const",
+                            "symbol": "a"
+                          }
+                        ],
+                        "op": "atom",
+                        "predicate": "P"
+                      }
+                    },
+                    "op": "iff",
+                    "right": {
+                      "args": [
+                        {
+                          "kind": "const",
+                          "symbol": "a"
+                        }
+                      ],
+                      "op": "atom",
+                      "predicate": "P"
+                    }
+                  },
+                  "op": "iff",
+                  "right": {
+                    "args": [
+                      {
+                        "kind": "const",
+                        "symbol": "a"
+                      }
+                    ],
+                    "op": "atom",
+                    "predicate": "P"
+                  }
+                },
+                "op": "iff",
+                "right": {
+                  "args": [
+                    {
+                      "kind": "const",
+                      "symbol": "a"
+                    }
+                  ],
+                  "op": "atom",
+                  "predicate": "P"
+                }
+              },
+              "op": "iff",
+              "right": {
+                "args": [
+                  {
+                    "kind": "const",
+                    "symbol": "a"
+                  }
+                ],
+                "op": "atom",
+                "predicate": "P"
+              }
+            },
+            "op": "iff",
+            "right": {
+              "args": [
+                {
+                  "kind": "const",
+                  "symbol": "a"
+                }
+              ],
+              "op": "atom",
+              "predicate": "P"
+            }
+          },
+          "op": "iff",
+          "right": {
+            "args": [
+              {
+                "kind": "const",
+                "symbol": "a"
+              }
+            ],
+            "op": "atom",
+            "predicate": "P"
+          }
+        },
+        "premises": [],
+        "schema": "idea-a9e-typed-v1",
+        "signature": {
+          "constants": [
+            "z",
+            "a"
+          ],
+          "predicates": {
+            "P": 1,
+            "Q": 1,
+            "R": 1,
+            "Rel": 2
+          }
+        }
+      }
+    },
+    {
+      "expected_status": "unknown_resource_limit",
+      "id": "domain-resource",
+      "request": {
+        "conclusion": {
+          "binder": 0,
+          "body": {
+            "args": [
+              {
+                "binder": 0,
+                "kind": "var"
+              }
+            ],
+            "op": "atom",
+            "predicate": "P"
+          },
+          "op": "exists"
+        },
+        "premises": [],
+        "schema": "idea-a9e-typed-v1",
+        "signature": {
+          "constants": [
+            "a0",
+            "a1",
+            "a2",
+            "a3",
+            "a4",
+            "a5",
+            "a6",
+            "a7",
+            "a8",
+            "a9",
+            "a10",
+            "a11",
+            "a12",
+            "a13",
+            "a14",
+            "a15"
+          ],
+          "predicates": {
+            "P": 1,
+            "Q": 1,
+            "R": 1,
+            "Rel": 2
+          }
+        }
+      }
+    },
+    {
+      "expected_status": "entailed",
+      "id": "quantified-iff-witness-order",
+      "request": {
+        "conclusion": {
+          "binder": 2,
+          "body": {
+            "args": [
+              {
+                "binder": 2,
+                "kind": "var"
+              }
+            ],
+            "op": "atom",
+            "predicate": "Q"
+          },
+          "op": "exists"
+        },
+        "premises": [
+          {
+            "left": {
+              "binder": 1,
+              "body": {
+                "args": [
+                  {
+                    "binder": 1,
+                    "kind": "var"
+                  }
+                ],
+                "op": "atom",
+                "predicate": "P"
+              },
+              "op": "exists"
+            },
+            "op": "iff",
+            "right": {
+              "binder": 2,
+              "body": {
+                "args": [
+                  {
+                    "binder": 2,
+                    "kind": "var"
+                  }
+                ],
+                "op": "atom",
+                "predicate": "Q"
+              },
+              "op": "exists"
+            }
+          },
+          {
+            "binder": 1,
+            "body": {
+              "args": [
+                {
+                  "binder": 1,
+                  "kind": "var"
+                }
+              ],
+              "op": "atom",
+              "predicate": "P"
+            },
+            "op": "exists"
+          }
+        ],
+        "schema": "idea-a9e-typed-v1",
+        "signature": {
+          "constants": [
+            "z",
+            "a"
+          ],
+          "predicates": {
+            "P": 1,
+            "Q": 1,
+            "R": 1,
+            "Rel": 2
+          }
+        }
+      }
+    }
+  ],
+  "scope": "authored typed formal development, no natural-language corpus"
+}
