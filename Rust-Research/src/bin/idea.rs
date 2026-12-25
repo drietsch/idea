@@ -11,7 +11,7 @@ use std::{
 fn read<T: serde::de::DeserializeOwned>(p: &str) -> Res<T> {
     Ok(serde_json::from_slice(&fs::read(p)?)?)
 }
-const USAGE: &str = "idea DB init|import COORD_MEMORY GRAPH_MEMORY|observe ID WORLD_JSON|ask ID QUESTION|inspect|explain KEY|start ID CONNECTOR POOL_JSON|invent ID CONNECTOR ATTR1 ATTR2|next ID|feedback ID EXPERIMENT true/false|activate ID|scope-invent ID CONNECTOR|scope-next ID|scope-feedback ID EXPERIMENT true/false|scope-activate ID|concept-start ID LABEL WORLD|concept-next ID|concept-passive ID|concept-feedback ID WORLD ENTITY true/false|concept-activate ID|concept-member WORLD ENTITY LABEL|concept-relation CHILD PARENT|wordnet-register DIR|wordnet-preteach DIR|define WORD|wordnet-candidates DIR LEFT RIGHT|web [PORT]|serve";
+const USAGE: &str = "idea DB init|import COORD_MEMORY GRAPH_MEMORY|observe ID WORLD_JSON|ask ID QUESTION|inspect|explain KEY|start ID CONNECTOR POOL_JSON|invent ID CONNECTOR ATTR1 ATTR2|next ID|feedback ID EXPERIMENT true/false|activate ID|scope-invent ID CONNECTOR|scope-next ID|scope-feedback ID EXPERIMENT true/false|scope-activate ID|concept-start ID LABEL WORLD|concept-next ID|concept-passive ID|concept-feedback ID WORLD ENTITY true/false|concept-activate ID|concept-member WORLD ENTITY LABEL|concept-relation CHILD PARENT|wordnet-register DIR|wordnet-preteach DIR|define WORD|wordnet-candidates DIR LEFT RIGHT|read CONTEXT QUESTION|reading-train JSONL SOURCE|reading-batch JSONL|web [PORT]|serve";
 fn dispatch(store: &mut Store, request: &Value) -> Res<Value> {
     let get = |key: &str| -> Res<&str> {
         request[key]
@@ -68,6 +68,7 @@ fn dispatch(store: &mut Store, request: &Value) -> Res<Value> {
         "concept-relation" => store.concept_relation(get("child")?, get("parent")?)?,
         "wordnet-register" => store.wordnet_register(Path::new(get("dir")?))?,
         "define" => store.define(get("word")?)?,
+        "read" => store.read_question(get("context")?, get("question")?)?,
         "wordnet-candidates" => {
             store.wordnet_candidates(Path::new(get("dir")?), get("left")?, get("right")?)?
         }
@@ -124,7 +125,13 @@ fn main() -> Res<()> {
         return serve(&path);
     }
     let mut store = Store::open(&path)?;
+    if cmd=="reading-batch" {
+        store.reading_batch(io::BufReader::new(fs::File::open(get(2)?)?),io::stdout().lock())?;
+        return store.close()
+    }
     let out = match cmd {
+        "reading-train" => store.reading_train(io::BufReader::new(fs::File::open(get(2)?)?),get(3)?)?,
+        "read" => store.read_question(get(2)?,get(3)?)?,
         "init" | "inspect" => store.inspect(),
         "overview" => store.workspace_view()?,
         "world" => store.observation_view(get(2)?)?,

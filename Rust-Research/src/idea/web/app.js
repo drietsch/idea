@@ -87,6 +87,14 @@ function showMessage(q,a){
  list.append(item);list.scrollTop=list.scrollHeight;
 }
 $('ask-form').onsubmit=e=>{e.preventDefault();const q=$('question').value.trim();const world=$('ask-world').value;if(!world&&!/^(what does |what is |define )/i.test(q)){status('Observe a world first.',true);return}if(!q)return;run(async()=>{const a=await api('ask',{world,question:q});showMessage(q,a);$('question').value=''})};
+$('read-form').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const r=await api('read',{context:$('read-context').value,question:$('read-question').value});
+ const n=$('read-result');n.replaceChildren();const card=el('div','question-card');
+ card.append(el('div','learn-label',r.status.replaceAll('_',' ')),el('h3',null,r.answer??'No evidence proposed'));
+ if(r.evidence)card.append(el('p',null,'Passage evidence: '+r.evidence));
+ card.append(el('p','hint','A proposed phrase from the supplied passage, not a verified fact.'));
+ const d=el('details');d.append(el('summary',null,'Executable procedure and byte offsets'),el('pre','explain-data',JSON.stringify(r,null,2)));card.append(d);n.append(card)
+})};
 function factView(f){
  const box=el('div','facts');for(const[k,v]of Object.entries(f||{})){const item=el('div');item.append(el('span',null,k),el('strong',null,v===null?'unknown':String(v)));box.append(item)}return box;
 }

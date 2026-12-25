@@ -68,6 +68,7 @@ fn allowed(op: &str) -> bool {
             | "concept-member"
             | "concept-relation"
             | "define"
+            | "read"
     )
 }
 pub fn serve_web(path: &Path, port: u16) -> Res<()> {

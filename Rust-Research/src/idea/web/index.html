@@ -30,6 +30,7 @@
   <p class="intro">Ask what IDEA knows, show it something new, or teach it a concept. Every answer is grounded in an executable definition, observed facts, or an explicit unknown.</p>
   <nav class="tabs" aria-label="Workspace mode">
     <button class="tab selected" data-tab="ask" aria-selected="true">Ask <span>↗</span></button>
+    <button class="tab" data-tab="read" aria-selected="false">Read <span>◫</span></button>
     <button class="tab" data-tab="teach" aria-selected="false">Teach <span>✦</span></button>
     <button class="tab" data-tab="observe" aria-selected="false">Observe <span>＋</span></button>
   </nav>
@@ -41,6 +42,11 @@
     <div id="suggestions" class="suggestions"></div>
     <form id="ask-form" class="composer"><label class="sr-only" for="question">Question</label><input id="question" placeholder="Ask a question about this world…" autocomplete="off" required><button class="primary" type="submit">Ask <span>↗</span></button></form>
     <div class="hint">A learned model is conditional knowledge, not a guarantee about the real world.</div>
+  </section>
+  <section id="read-panel" class="panel">
+    <div class="panel-head"><div><h2>Read a passage</h2><p>Experimental evidence retrieval. IDEA proposes a span or abstains; it does not certify external facts.</p></div></div>
+    <form id="read-form" class="observe-form"><label>Passage<textarea id="read-context" rows="8" maxlength="16000" required placeholder="Paste an English passage…"></textarea></label><label>Question<input id="read-question" maxlength="1000" required placeholder="What does the passage establish?"></label><button class="primary" type="submit">Find textual evidence</button></form>
+    <div id="read-result" class="teach-state" aria-live="polite"><div class="empty">The learned program and its exact evidence span appear here.</div></div>
   </section>
   <section id="teach-panel" class="panel">
     <div class="panel-head"><div><h2>Teach a concept</h2><p>Evidence, not memorized answers, guides the next question.</p></div></div>

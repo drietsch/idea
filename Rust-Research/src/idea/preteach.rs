@@ -372,7 +372,7 @@ impl Store {
         let inserted = self.append(b)?;
         Ok(json!({"inserted":inserted,"preteach":m,"verified":true}))
     }
-    fn lexical_db(&self) -> Res<Option<GrafeoDB>> {
+    pub(super) fn lexical_db(&self) -> Res<Option<GrafeoDB>> {
         let Some(r) = self.book.get("source:wordnet3.0-full") else {
             return Ok(None);
         };

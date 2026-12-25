@@ -1,6 +1,7 @@
 //! IDEA: persistent, inspectable executable knowledge. No LLM inference.
 //! The existing research engines are shared, not reimplemented.
 mod concept;
+pub mod reading;
 #[allow(dead_code)]
 #[path = "../bin/phase45_coordination.rs"]
 mod coordination;
