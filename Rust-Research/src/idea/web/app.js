@@ -165,6 +165,19 @@ $('evidence-assess-form').onsubmit=e=>{e.preventDefault();run(async()=>{
  card.append(el('div','learn-label',r.assessment.status),el('p','hint','Only active independent observations are counted.'));
  const d=el('details');d.open=true;d.append(el('summary',null,'Evidence assessment'),el('pre','explain-data',JSON.stringify(r,null,2)));card.append(d);n.append(card)
 })};
+$('role-prior-form').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const r=await api('role-prior-probe',{lemma:$('role-prior-lemma').value});
+ const n=$('role-prior-result');n.replaceChildren();const card=el('div','question-card');
+ card.append(el('div','learn-label',String(r.status).replaceAll('_',' ')));
+ for(const [family,items] of Object.entries(r.families||{})){
+   card.append(el('h4',null,family.replaceAll('_',' ')+' · '+items.length+' candidates'));
+   for(const a of items.slice(0,8)){
+      card.append(el('p',null,a.record.roleset+' · '+a.record.voice+' · '+a.support_documents+' source documents'));
+   }
+ }
+ card.append(el('p','hint','ARG labels are roleset-specific. No sense or generic semantic role is selected, and no world fact is established.'));
+ const d=el('details');d.append(el('summary',null,'Exact frame candidates and evidence fingerprints'),el('pre','explain-data',JSON.stringify(r,null,2)));card.append(d);n.append(card)
+})};
 $('a7b-form').onsubmit=e=>{e.preventDefault();run(async()=>{
  const r=await api('a7b-decode',{sentence:$('a7b-sentence').value});
  const n=$('a7b-result');n.replaceChildren();const card=el('div','question-card');

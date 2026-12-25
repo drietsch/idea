@@ -78,6 +78,8 @@ fn allowed(op: &str) -> bool {
             | "ewt-lexicon-lookup"
             | "a7b-decode"
             | "a7c-negation"
+            | "role-prior-summary"
+            | "role-prior-probe"
             | "discourse-resolve-proposals"
             | "discourse-deduce"
             | "context-next"

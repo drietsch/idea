@@ -1,0 +1,45 @@
+{
+  "asserted_world_facts": 0,
+  "canonical_sha256": "379d44c1cdee24062551a759193ce1d36926442baf885fd854a4fa5a681295d2",
+  "commit": "4abade0b53ce4a181e1d98b3518101c1a44d395a",
+  "distinct_complete_frame_lemmas": 1192,
+  "distinct_complete_frames": 4796,
+  "distinct_partial_roles": 6828,
+  "evaluation": "TRAIN annotation inventory only; no development or test data accessed",
+  "multi_document_complete_frames": 1100,
+  "multi_document_partial_roles": 2318,
+  "pb_manifest_sha256": "47338bccb507d7ca578f5408db647d34027e7dc2be32d1cba33518c77796474c",
+  "projected_keys_with_alternative_rolesets_or_roles": 198,
+  "projected_syntax_keys": 3148,
+  "rolesets": 1439,
+  "schema": "idea-a7d-pb-ud-role-prior-v1",
+  "source": "propbank/propbank-release",
+  "split": "train",
+  "stats": {
+    "aligned_core_spans": 23174,
+    "alignment_rejected_sentences": 1057,
+    "complete_frames": 10179,
+    "core_spans": 30163,
+    "exact_xpos_sentences": 11486,
+    "incomplete_frames": 7954,
+    "malformed_role_columns": 556,
+    "pb_files": 540,
+    "pb_sentences": 12543,
+    "predicate_annotations": 35576,
+    "rejected_core_spans": 6989,
+    "ud_train_docs": 540,
+    "ud_train_sentences": 12544,
+    "verbal_lemma_anchors": 18689
+  },
+  "ud_commit": "b7711cce01cdd4f5fcc0a8199b8a50d951b16c0c",
+  "voice_frame_counts_total_and_multi_document": {
+    "nonpassive_syntax": [
+      4159,
+      1027
+    ],
+    "passive_syntax": [
+      637,
+      73
+    ]
+  }
+}

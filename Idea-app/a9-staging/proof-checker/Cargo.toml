@@ -1,0 +1,14 @@
+[package]
+name = "idea-deduction-proof-checker"
+version = "0.1.0"
+edition = "2024"
+publish = false
+[dependencies]
+research-engine = { path = "../../../Rust-Research" }
+serde_json = "1"
+sha2 = "=0.10.9"
+[profile.dev]
+opt-level = 2
+debug = 0
+[profile.dev.package."*"]
+opt-level = 0

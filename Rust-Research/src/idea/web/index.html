@@ -83,6 +83,11 @@
     </form>
     <div id="lexicon-result" class="teach-state" aria-live="polite"><div class="empty">Observed spellings and grammatical readings, without choosing a sense.</div></div>
 
+    <form class="observe-form" id="role-prior-form">
+      <label>Verb lemma<input id="role-prior-lemma" required maxlength="128"></label>
+      <button class="primary" type="submit">Inspect acquired semantic rolesets</button>
+    </form>
+    <div id="role-prior-result" class="teach-state" aria-live="polite"><div class="empty">Observed human-annotated roleset-specific frames; not universal agent/theme mappings.</div></div>
     <form class="observe-form" id="a7b-form">
       <label>Raw sentence<input id="a7b-sentence" required maxlength="512"></label>
       <button class="primary" type="submit">Decode acquired grammar</button>

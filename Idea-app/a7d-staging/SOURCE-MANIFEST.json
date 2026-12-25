@@ -1,0 +1,53 @@
+{
+  "asserted_facts": 0,
+  "cold_rebuild_byte_equal": true,
+  "commit": "4abade0b53ce4a181e1d98b3518101c1a44d395a",
+  "dev_or_test_data_retrieved": false,
+  "exposure_summary": {
+    "count": 8513,
+    "document_group_count": 540,
+    "id_count": 120226,
+    "source": "PB EWT TRAIN annotation source; underlying UD TRAIN already in A7 ledger; authored unit probes"
+  },
+  "failed_train_files": 0,
+  "license": "CC BY-SA 4.0 official annotation release; no source text provided. Original Treebank text subject to separate rights; this importer neither acquires LDC source text nor reconstructs it, aligns only to previously admitted public UD EWT TRAIN annotations. Raw source and detailed adapted role inventory private; future distribution must satisfy attribution/share-alike and separate rights.",
+  "metadata_recorded_utc": "2026-12-25T14:54:32.845633+00:00",
+  "native_tests_passed": 3,
+  "pin_verified": "git ls-remote official master -> 4abade0b53ce4a181e1d98b3518101c1a44d395a",
+  "pinned_hashes": {
+    "PB-LICENSE.txt": "9348ddfd44da5a127c59141981954746a860ec8e03e0412cf3af7134af0f97e2",
+    "private/PB-README.md": "1c8f63c9cd7bfeeb9fe0f2747ab1a47053079afe582b4dfae100a9ef33c58b4c",
+    "private/PB-ewt-train-list.txt": "e2a0dc8d778e524f78ce4003f4fdf2872a7ceb76f9effef9881ced0301bf6a9d",
+    "private/PB-tree-metadata.json": "29ca855b6d4e24b03a19feed6aaebf8aff5884a42e39df28378b615ca4627435",
+    "private/pb-train-manifest.json": "47338bccb507d7ca578f5408db647d34027e7dc2be32d1cba33518c77796474c"
+  },
+  "private_artifacts": {
+    "private/rebuilt-role-memory.json": "379d44c1cdee24062551a759193ce1d36926442baf885fd854a4fa5a681295d2",
+    "private/role-exposure-delta.json.gz": "e3fbac54a477d617c3c2d6097eb7df9f4567ee6fd571227ccd7eb7e8abbffa8f",
+    "private/role-memory.json": "379d44c1cdee24062551a759193ce1d36926442baf885fd854a4fa5a681295d2"
+  },
+  "repository": "https://github.com/propbank/propbank-release",
+  "retrieved_train_files": 540,
+  "schema": "idea-a7d-role-source-manifest-v1",
+  "source_artifacts": {
+    "TRAINING-SUMMARY.json": "0b1c6c9f2ce7f153bf4bee27f50b155a73519c286f8300e0f2f66ecf006da15e",
+    "fetch_train.py": "f95733632b816e30f99d1905aa4e3d9e8f882e6180631f3f6ad45f2677335bff",
+    "role-trainer/Cargo.lock": "5ca88ce00a8282c885eab17e0190621f0c5a54e555cb7ef591961891599f80b2",
+    "role-trainer/Cargo.toml": "87ea85a8247c5d025f2c6bd430274d8d75d97476664980f724b6ee2080a9caed",
+    "role-trainer/src/main.rs": "9028319e2faabdcc1aedd51e703345ae9e17284938fadc5aeeee80767c5f1dc8",
+    "role_exposure.py": "52a49e48ceffde09b48d530bfc0cbdf473dd0fa9b7f9ad327ab835e80bb81d84"
+  },
+  "source_urls": {
+    "README": "https://raw.githubusercontent.com/propbank/propbank-release/4abade0b53ce4a181e1d98b3518101c1a44d395a/README.md",
+    "git_tree_metadata": "https://api.github.com/repos/propbank/propbank-release/git/trees/4abade0b53ce4a181e1d98b3518101c1a44d395a?recursive=1",
+    "license": "https://raw.githubusercontent.com/propbank/propbank-release/4abade0b53ce4a181e1d98b3518101c1a44d395a/LICENSE",
+    "train_allowlist": "https://raw.githubusercontent.com/propbank/propbank-release/4abade0b53ce4a181e1d98b3518101c1a44d395a/docs/evaluation/ewt.train.txt"
+  },
+  "split": "official EWT TRAIN only",
+  "ud_source": {
+    "commit": "b7711cce01cdd4f5fcc0a8199b8a50d951b16c0c",
+    "prior_manifest_sha256": "5af26dc252db34771302d3f63f1b0807140574adee83fd37d375c02a06695be9",
+    "train_sha256": "d68e06122a702464c613076523d56740f047e5bbe89dd90ec32737e04d952143"
+  },
+  "wrong_digest_rejected": true
+}
