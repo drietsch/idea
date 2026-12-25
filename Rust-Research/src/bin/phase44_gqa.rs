@@ -9,9 +9,9 @@ use sha2::{Sha256,Digest};
 use std::{collections::{BTreeMap,BTreeSet},fs,path::Path};
 type Res<T>=Result<T,Box<dyn std::error::Error>>;
 type SSet=BTreeSet<String>;
-#[derive(Clone,Debug,Serialize,Deserialize)]struct Edge{object:String,name:String}
-#[derive(Clone,Debug,Serialize,Deserialize)]struct Obj{name:String,h:i64,w:i64,x:i64,y:i64,attributes:Vec<String>,relations:Vec<Edge>}
-#[derive(Clone,Debug,Serialize,Deserialize)]struct Scene{width:i64,height:i64,objects:BTreeMap<String,Obj>,#[serde(default)]location:Option<String>,#[serde(default)]weather:Option<String>}
+#[derive(Clone,Debug,Serialize,Deserialize)]pub(crate) struct Edge{pub(crate) object:String,pub(crate) name:String}
+#[derive(Clone,Debug,Serialize,Deserialize)]pub(crate) struct Obj{pub(crate) name:String,pub(crate) h:i64,pub(crate) w:i64,pub(crate) x:i64,pub(crate) y:i64,pub(crate) attributes:Vec<String>,pub(crate) relations:Vec<Edge>}
+#[derive(Clone,Debug,Serialize,Deserialize)]pub(crate) struct Scene{pub(crate) width:i64,pub(crate) height:i64,pub(crate) objects:BTreeMap<String,Obj>,#[serde(default)]pub(crate) location:Option<String>,#[serde(default)]pub(crate) weather:Option<String>}
 #[derive(Clone,Debug,Serialize,Deserialize)]struct Row{id:String,scene:String,question:String,gold:String}
 #[derive(Clone,Debug,Serialize,Deserialize)]struct Data{rows:Vec<Row>,scenes:BTreeMap<String,Scene>}
 fn sha(b:&[u8])->String{format!("{:x}",Sha256::digest(b))}
@@ -24,15 +24,15 @@ fn prefix(w:&[String],p:&str)->bool{let v=words(p);w.len()>=v.len()&&w[..v.len()
 fn strip_det(mut w:&[String])->&[String]{while w.first().is_some_and(|x|matches!(x.as_str(),"the"|"a"|"an"|"any"|"some"|"that"|"this"|"those"|"these"|"all")){w=&w[1..]}w}
 fn trim_tail(mut w:&[String])->&[String]{for p in [&["in","the","picture"][..],&["in","this","picture"],&["in","the","image"],&["in","this","image"],&["in","the","photo"],&["in","this","photo"],&["in","the","scene"],&["in","this","scene"],&["can","you","see"],&["do","you","see"],&["are","there"],&["is","there"]]{if ends(w,p){w=&w[..w.len()-p.len()];break}}w}
 fn generic(s:&str)->bool{matches!(s,"object"|"thing"|"item"|"one"|"something"|"anything"|"what")}
-#[derive(Clone,Debug,Serialize,Deserialize,PartialEq,Eq,PartialOrd,Ord)]struct Traverse{edges:Vec<String>,reverse:bool}
+#[derive(Clone,Debug,Serialize,Deserialize,PartialEq,Eq,PartialOrd,Ord)]pub(crate) struct Traverse{pub(crate) edges:Vec<String>,pub(crate) reverse:bool}
 fn trav(edges:&[&str],reverse:bool)->Traverse{let mut edges:Vec<_>=edges.iter().map(|x|norm(x)).collect();edges.sort();edges.dedup();Traverse{edges,reverse}}
-#[derive(Clone,Debug,Serialize,Deserialize,PartialEq,Eq,PartialOrd,Ord)]enum Head{Name(String),Kind(String),Any}
-#[derive(Clone,Debug,Serialize,Deserialize,PartialEq,Eq,PartialOrd,Ord)]struct Np{head:Head,attrs:Vec<(String,bool)>,rels:Vec<(String,Traverse,Box<Np>,bool)>,side:Option<String>}
+#[derive(Clone,Debug,Serialize,Deserialize,PartialEq,Eq,PartialOrd,Ord)]pub(crate) enum Head{Name(String),Kind(String),Any}
+#[derive(Clone,Debug,Serialize,Deserialize,PartialEq,Eq,PartialOrd,Ord)]pub(crate) struct Np{head:Head,attrs:Vec<(String,bool)>,rels:Vec<(String,Traverse,Box<Np>,bool)>,side:Option<String>}
 fn any()->Np{Np{head:Head::Any,attrs:vec![],rels:vec![],side:None}}
-#[derive(Clone,Debug,Serialize,Deserialize,PartialEq,Eq,PartialOrd,Ord)]enum Pred{Attr(String,bool),Rel(String,Traverse,Np),Name(Head),Side(String)}
-#[derive(Clone,Debug,Serialize,Deserialize,PartialEq,Eq,PartialOrd,Ord)]enum Query{Exists(Np),Name(Np),Property(String,Np),Verify(Np,Pred),Side(Np),Choose(Np,Pred,Pred,String,String),Target(Np,String,Traverse,Head),Equal(String,Np,Np,bool),And(Box<Query>,Box<Query>),Or(Box<Query>,Box<Query>),Not(Box<Query>),Scene(String,String),SceneValue(String,Vec<String>)}
-#[derive(Clone,Debug,Serialize,Deserialize)]struct Priors{digest:String,gap:bool,alias:BTreeMap<String,String>}
-#[derive(Clone,Debug,Serialize,Deserialize)]struct Lex{names:SSet,attrs:SSet,rels:BTreeMap<String,Traverse>,kinds:BTreeMap<String,SSet>,prior:Priors}
+#[derive(Clone,Debug,Serialize,Deserialize,PartialEq,Eq,PartialOrd,Ord)]pub(crate) enum Pred{Attr(String,bool),Rel(String,Traverse,Np),Name(Head),Side(String)}
+#[derive(Clone,Debug,Serialize,Deserialize,PartialEq,Eq,PartialOrd,Ord)]pub(crate) enum Query{Exists(Np),Name(Np),Property(String,Np),Verify(Np,Pred),Side(Np),Choose(Np,Pred,Pred,String,String),Target(Np,String,Traverse,Head),Equal(String,Np,Np,bool),And(Box<Query>,Box<Query>),Or(Box<Query>,Box<Query>),Not(Box<Query>),Scene(String,String),SceneValue(String,Vec<String>)}
+#[derive(Clone,Debug,Serialize,Deserialize)]pub(crate) struct Priors{pub(crate) digest:String,pub(crate) gap:bool,pub(crate) alias:BTreeMap<String,String>}
+#[derive(Clone,Debug,Serialize,Deserialize)]pub(crate) struct Lex{pub(crate) names:SSet,pub(crate) attrs:SSet,pub(crate) rels:BTreeMap<String,Traverse>,pub(crate) kinds:BTreeMap<String,SSet>,pub(crate) prior:Priors}
 fn prior(p:&Path)->Res<Priors>{let db=GrafeoDB::open(p.join("human.grafeo"))?;let s=db.session();let r=s.execute("MATCH (n:HumanGrammarMemory) RETURN n.digest,n.meta")?.into_rows();let d=r[0][0].as_str().unwrap().to_owned();assert_eq!(d,fs::read_to_string(p.join("digest.txt"))?);let meta:Value=serde_json::from_str(r[0][1].as_str().unwrap())?;let rule=&meta[1];let gap=rule["direction"]=="GapAware"&&rule["head"]=="Previous"&&rule["relative"]=="FollowingPredicate"&&rule["scope"]=="Restrict";
  let mut alias=BTreeMap::new();for row in s.execute("MATCH (n:LexicalBinding) RETURN n.word,n.record")?.into_rows(){let v:Value=serde_json::from_str(row[1].as_str().unwrap())?;if v["atom"]["attr"]=="Size"{alias.insert(row[0].as_str().unwrap().into(),v["atom"]["value"].as_str().unwrap().into());}}drop(s);db.close()?;Ok(Priors{digest:d,gap,alias})}
 fn lex(ds:&Data,p:Priors)->Lex{let mut l=Lex{names:SSet::new(),attrs:SSet::new(),rels:BTreeMap::new(),kinds:BTreeMap::new(),prior:p};for s in ds.scenes.values(){for o in s.objects.values(){l.names.insert(singular(&o.name));l.attrs.extend(o.attributes.iter().map(|a|norm(a)));for r in &o.relations{let k=norm(&r.name);l.rels.insert(k.clone(),Traverse{edges:vec![k],reverse:false});}}}l}
@@ -148,7 +148,7 @@ fn eval(q:&Query,s:&Scene,l:&Lex)->Option<String>{match q{
  Query::Scene(k,v)=>Some(yes(norm(if k=="location"{s.location.as_deref()?}else{s.weather.as_deref()?}).trim_end_matches('s')==v)),
  Query::SceneValue(k,opts)=>{let x=norm(if k=="location"{s.location.as_deref()?}else{s.weather.as_deref()?});single(opts.iter().filter(|z|z.trim_end_matches('s')==x.trim_end_matches('s')).cloned())},
 }}
-fn predict(q:&str,s:&Scene,l:&Lex)->(Option<String>,Vec<Query>){let mut p=compile(q,l,s);p.sort();p.dedup();let ans:Option<Vec<_>>=p.iter().map(|x|eval(x,s,l)).collect();(ans.and_then(single),p)}
+pub(crate) fn predict(q:&str,s:&Scene,l:&Lex)->(Option<String>,Vec<Query>){let mut p=compile(q,l,s);p.sort();p.dedup();let ans:Option<Vec<_>>=p.iter().map(|x|eval(x,s,l)).collect();(ans.and_then(single),p)}
 // Candidate families are supplied, not inferred from a neural similarity
 // measure. Each hypothesis is a discrete executable edge expression.
 fn candidates(l:&Lex)->BTreeMap<String,Vec<Traverse>>{
@@ -166,10 +166,10 @@ fn candidates(l:&Lex)->BTreeMap<String,Vec<Traverse>>{
  let mut r=BTreeMap::new();for(ph,edges)in families{let edges:Vec<_>=edges.iter().filter(|x|l.rels.contains_key(**x)).copied().collect();if edges.is_empty(){continue}for p in *ph{let mut v=BTreeSet::new();for e in &edges{v.insert(trav(&[*e],false));v.insert(trav(&[*e],true));}if edges.len()>1{v.insert(trav(&edges,false));v.insert(trav(&edges,true));}r.insert(p.to_string(),v.into_iter().collect());}}
  r
 }
-#[derive(Clone,Debug,Serialize,Deserialize)]struct Evidence{phrase:String,scene:String,id:String,gold:String,question:String,outcomes:Vec<Option<String>>,programs:Vec<Vec<Query>>}
-#[derive(Clone,Debug,Serialize,Deserialize)]struct Binding{operator:Traverse,support:usize,contradiction:usize,runner_up:usize,evidence:usize}
-#[derive(Clone,Debug,Serialize,Deserialize)]struct TypeEvidence{kind:String,name:String,scene:String,id:String}
-#[derive(Clone,Debug,Serialize,Deserialize)]struct Memory{lex:Lex,base:Lex,candidate:BTreeMap<String,Vec<Traverse>>,bindings:BTreeMap<String,Binding>,evidence:Vec<Evidence>,type_evidence:Vec<TypeEvidence>,train_sha:String}
+#[derive(Clone,Debug,Serialize,Deserialize)]pub(crate) struct Evidence{pub(crate) phrase:String,pub(crate) scene:String,pub(crate) id:String,pub(crate) gold:String,pub(crate) question:String,pub(crate) outcomes:Vec<Option<String>>,pub(crate) programs:Vec<Vec<Query>>}
+#[derive(Clone,Debug,Serialize,Deserialize)]pub(crate) struct Binding{pub(crate) operator:Traverse,pub(crate) support:usize,pub(crate) contradiction:usize,pub(crate) runner_up:usize,pub(crate) evidence:usize}
+#[derive(Clone,Debug,Serialize,Deserialize)]pub(crate) struct TypeEvidence{pub(crate) kind:String,pub(crate) name:String,pub(crate) scene:String,pub(crate) id:String}
+#[derive(Clone,Debug,Serialize,Deserialize)]pub(crate) struct Memory{pub(crate) lex:Lex,pub(crate) base:Lex,pub(crate) candidate:BTreeMap<String,Vec<Traverse>>,pub(crate) bindings:BTreeMap<String,Binding>,pub(crate) evidence:Vec<Evidence>,pub(crate) type_evidence:Vec<TypeEvidence>,pub(crate) train_sha:String}
 fn learn(ds:&Data,p:Priors,train_sha:String)->Memory{let mut base=lex(ds,p);let mut type_ev=vec![];let mut support:BTreeMap<(String,String),SSet>=BTreeMap::new();
  // Type candidates use only raw question kind heads plus a matching
  // observed object and answer. These are proposed lexical graph edges,
@@ -188,14 +188,14 @@ fn learn(ds:&Data,p:Priors,train_sha:String)->Memory{let mut base=lex(ds,p);let 
  }
  let mut l=base.clone();for(k,v)in &bindings{l.rels.insert(k.clone(),v.operator.clone());}Memory{lex:l,base,candidate,bindings,evidence,type_evidence:type_ev,train_sha}
 }
-fn digest(m:&Memory)->String{sha(&serde_json::to_vec(m).unwrap())}
+pub(crate) fn digest(m:&Memory)->String{sha(&serde_json::to_vec(m).unwrap())}
 fn persist(m:&Memory,p:&Path)->Res<()>{fs::create_dir_all(p)?;let db=GrafeoDB::open(p.join("real.grafeo"))?;let root=db.create_node_with_props(&["GraphLanguage"],[("digest",V::from(digest(m).as_str())),("meta",V::from(serde_json::to_string(&(&m.lex,&m.base,&m.candidate,&m.train_sha))?.as_str()))])?;
  let mut nodes=BTreeMap::new();for(k,v)in &m.bindings{let n=db.create_node_with_props(&["LearnedTraversal"],[("phrase",V::from(k.as_str())),("binding",V::from(serde_json::to_string(v)?.as_str()))])?;db.create_edge(root,n,"ACQUIRED_OPERATOR")?;nodes.insert(k,n);}
  for(i,e)in m.evidence.iter().enumerate(){let n=db.create_node_with_props(&["GraphQuestionEvidence"],[("idx",V::from(i as i64)),("record",V::from(serde_json::to_string(e)?.as_str()))])?;db.create_edge(root,n,"OBSERVATION")?;if let Some(&v)=nodes.get(&e.phrase){db.create_edge(v,n,"TESTED_BY")?;}}
  let mut kinds=BTreeMap::new();let mut names=BTreeMap::new();for(k,ns)in &m.lex.kinds{let kn=db.create_node_with_props(&["LearnedKind"],[("name",V::from(k.as_str()))])?;db.create_edge(root,kn,"ACQUIRED_KIND")?;kinds.insert(k,kn);for n in ns{let nn=if let Some(&v)=names.get(n){v}else{let v=db.create_node_with_props(&["ObservedName"],[("name",V::from(n.as_str()))])?;names.insert(n,v);v};db.create_edge(nn,kn,"IS_KIND_OF_CANDIDATE")?;}}
  for(i,e)in m.type_evidence.iter().enumerate(){let n=db.create_node_with_props(&["KindEvidence"],[("idx",V::from(i as i64)),("record",V::from(serde_json::to_string(e)?.as_str()))])?;db.create_edge(root,n,"TYPE_OBSERVATION")?;if let Some(&v)=kinds.get(&e.kind){db.create_edge(v,n,"PROPOSED_BY")?;}}
  db.close()?;fs::write(p.join("digest.txt"),digest(m))?;Ok(())}
-fn cold(p:&Path)->Res<Memory>{let db=GrafeoDB::open(p.join("real.grafeo"))?;let s=db.session();let r=s.execute("MATCH (n:GraphLanguage) RETURN n.digest,n.meta")?.into_rows();let d=r[0][0].as_str().unwrap().to_owned();let (lex,base,candidate,train_sha)=serde_json::from_str(r[0][1].as_str().unwrap())?;let mut bindings=BTreeMap::new();let mut ev=BTreeMap::new();let mut te=BTreeMap::new();
+pub(crate) fn cold(p:&Path)->Res<Memory>{let db=GrafeoDB::open(p.join("real.grafeo"))?;let s=db.session();let r=s.execute("MATCH (n:GraphLanguage) RETURN n.digest,n.meta")?.into_rows();let d=r[0][0].as_str().unwrap().to_owned();let (lex,base,candidate,train_sha)=serde_json::from_str(r[0][1].as_str().unwrap())?;let mut bindings=BTreeMap::new();let mut ev=BTreeMap::new();let mut te=BTreeMap::new();
  for r in s.execute("MATCH (n:LearnedTraversal) RETURN n.phrase,n.binding")?.into_rows(){bindings.insert(r[0].as_str().unwrap().into(),serde_json::from_str(r[1].as_str().unwrap())?);}
  for r in s.execute("MATCH (n:GraphQuestionEvidence) RETURN n.idx,n.record")?.into_rows(){ev.insert(r[0].as_int64().unwrap(),serde_json::from_str(r[1].as_str().unwrap())?);}
  for r in s.execute("MATCH (n:KindEvidence) RETURN n.idx,n.record")?.into_rows(){te.insert(r[0].as_int64().unwrap(),serde_json::from_str(r[1].as_str().unwrap())?);}

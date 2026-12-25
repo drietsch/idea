@@ -1,0 +1,103 @@
+//! Command-line and local JSON-lines interfaces for the reusable IDEA engine.
+use research_engine::idea::{Res, Store};
+use serde_json::{Value, json};
+use std::{
+    fs,
+    io::{self, BufRead, Write},
+    path::{Path, PathBuf},
+};
+fn read<T: serde::de::DeserializeOwned>(p: &str) -> Res<T> {
+    Ok(serde_json::from_slice(&fs::read(p)?)?)
+}
+const USAGE: &str = "idea DB init|import COORD_MEMORY GRAPH_MEMORY|observe ID WORLD_JSON|ask ID QUESTION|inspect|explain KEY|start ID CONNECTOR POOL_JSON|invent ID CONNECTOR ATTR1 ATTR2|next ID|feedback ID EXPERIMENT true/false|activate ID|serve";
+fn dispatch(store: &mut Store, request: &Value) -> Res<Value> {
+    let get = |key: &str| -> Res<&str> {
+        request[key]
+            .as_str()
+            .ok_or_else(|| format!("missing or non-string {key}").into())
+    };
+    Ok(match get("op")? {
+        "inspect" => store.inspect(),
+        "explain" => store.explain(get("key")?)?,
+        "observe" => store.observe_json(get("id")?, request["world"].clone())?,
+        "ask" => store.ask(get("world")?, get("question")?)?,
+        "start" => store.start_json(get("id")?, get("connector")?, request["pool"].clone())?,
+        "invent" => store.invent(
+            get("id")?,
+            get("connector")?,
+            get("attribute1")?,
+            get("attribute2")?,
+        )?,
+        "next" => store.next(get("id")?)?,
+        "feedback" => store.feedback(
+            get("id")?,
+            get("experiment")?,
+            request["answer"]
+                .as_bool()
+                .ok_or("answer must be boolean")?,
+        )?,
+        "activate" => store.activate(get("id")?)?,
+        _ => return Err("unknown request operation".into()),
+    })
+}
+/// Single-client local protocol. Each response is returned only after the
+/// graph has closed successfully, and errors do not terminate the process.
+/// No network listener, autonomous external access or generated execution.
+fn serve(path: &Path) -> Res<()> {
+    let stdin = io::stdin();
+    let mut stdout = io::stdout().lock();
+    for line in stdin.lock().lines() {
+        let line = line?;
+        let result = (|| -> Res<Value> {
+            if line.len() > 4 * 1024 * 1024 {
+                return Err("request exceeds 4 MiB".into());
+            }
+            let request: Value = serde_json::from_str(&line)?;
+            let mut store = Store::open(path)?;
+            let result = dispatch(&mut store, &request);
+            store.close()?;
+            result
+        })();
+        let reply = match result {
+            Ok(v) => json!({"ok":true,"result":v}),
+            Err(e) => json!({"ok":false,"error":e.to_string()}),
+        };
+        writeln!(stdout, "{}", serde_json::to_string(&reply)?)?;
+        stdout.flush()?;
+    }
+    Ok(())
+}
+fn main() -> Res<()> {
+    let args: Vec<_> = std::env::args().skip(1).collect();
+    let get = |i: usize| -> Res<&str> {
+        args.get(i)
+            .map(String::as_str)
+            .ok_or_else(|| format!("missing argument {i}").into())
+    };
+    if args.is_empty() || args[0] == "--help" {
+        println!("{USAGE}");
+        return Ok(());
+    }
+    let path = PathBuf::from(get(0)?);
+    let cmd = get(1)?;
+    if cmd == "serve" {
+        return serve(&path);
+    }
+    let mut store = Store::open(&path)?;
+    let out = match cmd {
+        "init" | "inspect" => store.inspect(),
+        "import" => store.import(Path::new(get(2)?), Path::new(get(3)?))?,
+        "observe" => store.observe_json(get(2)?, read(get(3)?)?)?,
+        "explain" => store.explain(get(2)?)?,
+        "ask" => store.ask(get(2)?, get(3)?)?,
+        "start" => store.start_json(get(2)?, get(3)?, read(get(4)?)?)?,
+        "invent" => store.invent(get(2)?, get(3)?, get(4)?, get(5)?)?,
+        "next" => store.next(get(2)?)?,
+        "feedback" => store.feedback(get(2)?, get(3)?, get(4)?.parse()?)?,
+        "activate" => store.activate(get(2)?)?,
+        _ => return Err(USAGE.into()),
+    };
+    store.close()?;
+    println!("{}", serde_json::to_string_pretty(&out)?);
+    Ok(())
+}

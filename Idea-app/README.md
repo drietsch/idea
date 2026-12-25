@@ -1,0 +1,65 @@
+# IDEA application — milestone A1
+
+**A persistent Rust world-model application, not an LLM.** This is the first integrated product vertical slice, not a claim of general English comprehension. Prior research remains available as regression binaries. The application shares the actual Phase 44 and Phase 45 implementations rather than copying learned answers into new source.
+
+## Run
+
+From the repository root:
+
+```sh
+cargo build --manifest-path Rust-Research/Cargo.toml --bin idea
+IDEA=Rust-Research/target/debug/idea
+$IDEA idea.grafeo init
+$IDEA idea.grafeo inspect
+$IDEA idea.grafeo invent lesson-x dax texture mass
+$IDEA idea.grafeo next lesson-x
+# Answer the selected case, using the case ID in the response.
+$IDEA idea.grafeo feedback lesson-x case-00 false
+# Repeat next / feedback until the reported status is learned.
+$IDEA idea.grafeo activate lesson-x
+```
+
+The example case and answer illustrate the API, not a required or universally correct answer. The learner constructs sixteen counterfactual scenes, enumerates 64 executable hypotheses, and chooses the experiment with the best worst-case split. It needs actual feedback, not labels chosen by itself. A unique program is eligible for activation. Later contradictory feedback causes an activated program to abstain until revised by new evidence. Old programs and observations remain inspectable.
+
+```json
+{"objects":{"book":{"texture":"woven","mass":"heavy"},"chair":{"texture":"woven","mass":"light"},"lamp":{"texture":"smooth","mass":null}}}
+```
+
+Save this as `world.json`:
+
+```sh
+$IDEA idea.grafeo observe living-room world.json
+$IDEA idea.grafeo ask living-room 'Does the book have the same texture dax mass as the chair?'
+$IDEA idea.grafeo explain revision:dax:00000000
+```
+
+Missing attribute values stay unknown. A response includes its executable program, reading and provenance when supported. For a supplied complete scene graph, the existing grounded compiler also supports bounded attribute, relation, existence and other queries. An incomplete scene is deliberately not treated as a closed world.
+
+### Import prior research (optional)
+
+Restore the privately retained verified Phase 44 and Phase 45 Grafeo memory directories (not checked into the public source repository):
+
+```sh
+$IDEA idea.grafeo import Phase45-preflight/memory Phase44-preflight/memory-v2
+```
+
+Actual source digests and category edges are checked by the original cold readers; the import is idempotent and keeps observed evidence, learned truth tables, traversal operators, and proposed category memberships. Category proposals are not axiomatic facts. The application separates empirical learning from formal guarantees.
+
+### Local application protocol
+
+```sh
+$IDEA idea.grafeo serve
+```
+
+Write one JSON request per line; each response is one JSON object. The process handles valid and invalid requests without restarting and acknowledges writes after the database closes. Supported operations: inspect, explain, observe, ask, start, invent, next, feedback, activate. Example: `{"op":"inspect"}`. No network listener or public service is exposed in A1.
+
+## Architecture / roadmap
+
+- **A1: vertical slice**. Reusable Rust library, Grafeo persistent graph, verified-source importer, English query compiler, active experimental acquisition, feedback and explicit revision, CLI and local protocol. Graph records are immutable and content-addressed. Physical provenance edges and every committed batch digest are verified on cold open. A commit marker exposes the completed batch; orphaned partial batches are not logically visible. This is not a production crash-durability or hostile-input security certification.
+- **A2: compositional scope and grammar**. Bring quantifiers and learned sentence-frame scope under the same application API; induce scopes from contrasts, evaluate typed AST and truth independently, keep unknown/ambiguous readings.
+- **A3: child-like concept learning**. Integrate earlier concept hierarchy and WordNet lexical prior distinctly, infer rather than assert category entailments, model context-dependent properties and exceptions, acquire concepts with evidence.
+- **A4: user experience**. Local browser/chat interface, world and provenance graph explorer, active teaching/feedback, visible experiments and revisions, safe durable single-writer service.
+- **A5: independently evaluated broader English**. Frozen held-out human language, semantic/grounding and abstention metrics, regression gates, no substitution of LLM weights for executable learning. Expand what actually works rather than claim universal comprehension.
+- **A6: verification and operations**. Keal extraction for new Rust invariants (development toolchain separately identified); independent Rust proof checking; migration, recovery, resource budgets and tests before release. Franken Lean remains excluded absent suitable permission.
+
+The prototype runs without any classical LLM, learned neural weights or theorem prover at runtime. The finite grammar, equality primitive and program hypothesis language are supplied. Ambiguous meanings, broader grammar, real-world observation acquisition, automatic grounded experiments beyond the current finite domain, and robust production deployment remain open.

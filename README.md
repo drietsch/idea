@@ -1,4 +1,4 @@
-# IDEA — executable world model research
+# IDEA — executable world model
 
 Experimental Rust-first research into acquiring and using mathematical and
 linguistic knowledge without a conventional pretrained language model. The
@@ -19,7 +19,11 @@ ledger, and generated binaries are deliberately not included in this
 source-only import. Refer to experiment protocols for data sources,
 licenses, and the required inputs.
 
-## Current milestone
+## Current application milestone (A1)
+
+IDEA is now a persistent Rust application, with a reusable engine library, CLI, local JSON-lines protocol and unified Grafeo memory. It imports the actual prior learned programs and provenance, observes worlds, asks bounded English questions, proposes experiments, learns from feedback, and revises executable meanings. 82 ordinary tests and the optional 1,137-case prior regression passed. [Application quickstart and roadmap](Idea-app/README.md) · [Verification report](Idea-app/REPORT.md).
+
+## Phase 45 research milestone
 Phase 45 learns two reusable coordination productions from external
 feedback: all 16 Boolean truth tables and four reference bindings are
 candidate executable programs for each connector. Twelve active
