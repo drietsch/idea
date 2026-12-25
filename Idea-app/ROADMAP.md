@@ -1,0 +1,18 @@
+# IDEA integrated roadmap
+
+Dietz approved this progression and parallel independent work. All runtime learning remains Rust-first, explicit procedural, evidence-grounded and free of conventional LLM weights. Use Grafeo for durable graph memory, separate lexical priors, bounded verifiers and independent experiments. Keep the application unified.
+
+Completed engineering vertical slices A1–A5 are documented in this directory; the A5 unrestricted-passage baseline failed its reading competence gate. No claim of full English or AGI.
+
+| Phase | Goal | Delivery constraint |
+|---|---|---|
+| A6 | Mathematical grammar and executable clauses/events | Reuse actual learned constituents/roles and formal candidate logic. Independently validate active/passive, relative clauses, reference gaps, roles, negation, scope and explicit unknown. |
+| A7 | Discourse and perspective | Cross-sentence reference, temporal/source scope, ambiguity, correction, speaker belief and active clarification. |
+| A8 | Grounded learning | Evidence-backed concepts, active observation, counterexample-guided hypothesis invention, reward by predictive/action evidence, revision and persistence. |
+| A9 | Reading and executable inference | Parse unfamiliar passages, query typed claims, give supporting evidence and distinguish unsupported propositions. |
+| A10 | English competence gate | Independent human and synthetic evaluation with meaningful accuracy, coverage, non-answer rejection and evidence; no finite benchmark proves unrestricted comprehension. |
+| R1–R6 | Second-language Rust learning and actual verified coding | Start Rust acquisition only after adequate A10 English competence. Architectural and test planning can run in parallel. See [RUST-EXECUTION-PLAN.md](RUST-EXECUTION-PLAN.md). |
+
+Detailed A6–A10 prospective test criteria: [A6-EVALUATION.md](A6-EVALUATION.md). Shared cross-phase development contract: [A7-A9-INTEGRATION-FIXTURE.md](A7-A9-INTEGRATION-FIXTURE.md). A10 competence card must report limits honestly; preserve exact cumulative exposure and freeze each candidate before independent evaluation.
+
+Parallel work is coordinated through discrete file and test scopes: grammar/lexical bridge, event semantics, independent evaluation and future Rust architecture. The integrating root owns the final source, verified app interface, canonical persistent snapshot, global regression and releases. No separate prototype is promoted as the actual app, no claim of external fact from dictionary/text alone, and no autonomous consequential code changes outside explicit authorization.

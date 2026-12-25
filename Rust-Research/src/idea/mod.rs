@@ -1,6 +1,8 @@
 //! IDEA: persistent, inspectable executable knowledge. No LLM inference.
 //! The existing research engines are shared, not reimplemented.
 mod concept;
+mod chart;
+mod event;
 pub mod reading;
 #[allow(dead_code)]
 #[path = "../bin/phase45_coordination.rs"]
@@ -69,6 +71,7 @@ pub struct Store {
     ids: BTreeMap<String, NodeId>,
     _write_lock: fs::File,
     db_path: PathBuf,
+    chart_cache: std::cell::OnceCell<chart::ChartCache>,
 }
 impl Store {
     pub fn open(path: &Path) -> Res<Self> {
@@ -151,6 +154,7 @@ impl Store {
             ids,
             _write_lock: write_lock,
             db_path: path.to_owned(),
+            chart_cache: std::cell::OnceCell::new(),
         })
     }
     fn append(&mut self, mut b: Book) -> Res<usize> {

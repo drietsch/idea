@@ -1,4 +1,4 @@
-# IDEA application — milestones A1–A4
+# IDEA application — milestones A1–A6
 
 **A persistent Rust world-model application, not an LLM.** This is the first integrated product vertical slice, not a claim of general English comprehension. Prior research remains available as regression binaries. The application shares the actual Phase 44 and Phase 45 implementations rather than copying learned answers into new source.
 
@@ -59,11 +59,12 @@ Write one JSON request per line; each response is one JSON object. The process h
 - **A2: compositional scope and grammar**. First universal quantifier scope policy acquired through contrasts and integrated into the same application API. [A2 verification and examples](A2-SCOPE.md). Further quantifier types and unrestricted grammar remain open.
 - **A3: child-like concept learning (first controlled gate verified)**. Seven executable class/size definitions acquired through active observations; conditional implication certificates, counterevidence and revisions, plus a separate verified WordNet lexical prior. [A3 report and quickstart](A3-CONCEPTS.md). Richer exceptions and unrestricted semantic grounding remain open.
 - **A4: user experience and full WordNet pre-teaching verified**. Local Rust-backed browser teaching, observation, English questions and evidence graph; complete separately attributed lexical sense/gloss/pointer graph, no conventional weights. [A4 quickstart and verification](A4-WORKSPACE.md).
-- **A5: independently evaluated broader English**. Frozen held-out human language, semantic/grounding and abstention metrics, regression gates, no substitution of LLM weights for executable learning. Expand what actually works rather than claim universal comprehension.
-- **A6: verification and operations**. Keal extraction for new Rust invariants (development toolchain separately identified); independent Rust proof checking; migration, recovery, resource budgets and tests before release. Franken Lean remains excluded absent suitable permission.
+- **A5: raw reading with independently held-out human questions**. [Reading report](A5-READING.md). The competence gate failed; exact span selection is not complete language understanding.
+- **A6: mathematical grammar and executable event meanings**. Real learned constituent chart, explicit role graphs, passage-scoped entailment and uncertainty, persisted in Grafeo. [A6 report](A6-SEMANTICS.md). See the [subsequent roadmap](ROADMAP.md) and [prospective evaluation](A6-EVALUATION.md).
+- Formal verification and operations remain cross-cutting: Keal extraction for Rust invariants, independent Rust proof checking, migration, recovery and resource budgets. Franken Lean remains excluded absent suitable permission.
 
 ### Rust as the second language
 
-Once the English foundation is independently evaluated, IDEA will learn executable Rust semantics and code synthesis using the compiler, tests, counterexamples and formal checks as feedback, without a conventional LLM. [Rust learning and coding roadmap](RUST-LEARNING.md).
+Once the English foundation is independently evaluated, IDEA will learn executable Rust semantics and code synthesis using the compiler, tests, counterexamples and formal checks as feedback, without a conventional LLM. [Rust learning and coding roadmap](RUST-LEARNING.md), with the [detailed execution plan](RUST-EXECUTION-PLAN.md).
 
 The prototype runs without any classical LLM, learned neural weights or theorem prover at runtime. The finite grammar, equality primitive and program hypothesis language are supplied. Ambiguous meanings, broader grammar, real-world observation acquisition, automatic grounded experiments beyond the current finite domain, and robust production deployment remain open.

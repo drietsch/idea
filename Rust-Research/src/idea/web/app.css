@@ -6,3 +6,8 @@
 .sense-card{border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin:7px 0;background:white}.sense-card strong{font-size:12px;color:var(--dark)}.sense-card p{font-size:12px;margin:4px 0 0;color:#43594a}
 .list button{flex-shrink:0}.sidebar,.graph{min-width:0}.graph-area{max-width:100%}.workspace{min-width:0}
 @media(max-width:850px){.layout{grid-template-columns:minmax(0,1fr)}.sidebar,.graph,.workspace{width:100%;max-width:100%;min-width:0}.sidebar .list{width:100%;max-width:100%}.panel-head{flex-wrap:wrap}.world-select{max-width:100%}.resume{flex-wrap:wrap}.observation-view{max-width:100%}}
+/* A6: five workspace modes must fit a phone without page overflow. */
+@media(max-width:850px){.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}.tab{min-width:0;padding:10px 4px;font-size:12px}.tab span{display:none}}
+#meaning-panel .facts{grid-template-columns:minmax(0,1fr)}
+#meaning-panel .facts div strong,#meaning-panel .facts div span{min-width:0;overflow-wrap:anywhere}
+#meaning-panel .question-card{min-width:0}

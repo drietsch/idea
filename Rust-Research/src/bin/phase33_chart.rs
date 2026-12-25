@@ -93,13 +93,13 @@ fn persist(m:&Memory,p:&Path)->Res<()>{
  db.close()?;fs::write(p.join("digest.txt"),dg)?;Ok(())
 }
 fn cold(p:&Path)->Res<Memory>{
- let db=GrafeoDB::open(p.join("cogs-grammar.grafeo"))?;let s=db.session();let mut m=Memory::default();let z=s.execute("MATCH (n:Grammar) RETURN n.digest,n.meta")?.into_rows();let d=z[0][0].as_str().ok_or("digest")?.to_owned();(m.train_rows,m.learned_rows,m.primitive_rows)=serde_json::from_str(z[0][1].as_str().ok_or("meta")?)?;
+ let db=GrafeoDB::open_read_only(p.join("cogs-grammar.grafeo"))?;let s=db.session();let mut m=Memory::default();let z=s.execute("MATCH (n:Grammar) RETURN n.digest,n.meta")?.into_rows();let d=z[0][0].as_str().ok_or("digest")?.to_owned();(m.train_rows,m.learned_rows,m.primitive_rows)=serde_json::from_str(z[0][1].as_str().ok_or("meta")?)?;
  for r in s.execute("MATCH (n:WordForm) RETURN n.surface,n.entries")?.into_rows(){m.lex.insert(r[0].as_str().ok_or("surface")?.into(),serde_json::from_str(r[1].as_str().ok_or("entries")?)?);}
  for r in s.execute("MATCH (n:FunctionWord) RETURN n.surface")?.into_rows(){m.functions.insert(r[0].as_str().ok_or("function")?.into());}
  for r in s.execute("MATCH (n:PredicateFrame) RETURN n.lemma,n.evidence")?.into_rows(){m.frames.insert(r[0].as_str().ok_or("lemma")?.into(),serde_json::from_str(r[1].as_str().ok_or("frame")?)?);}
  for (label,out)in [("ClauseConstruction",&mut m.rules),("ComplementConstruction",&mut m.wrap)]{for r in s.execute(&format!("MATCH (n:{label}) RETURN n.evidence"))?.into_rows(){out.push(serde_json::from_str(r[0].as_str().ok_or("rule")?)?);}out.sort();}
  for r in s.execute("MATCH (n:ModifierConstruction) RETURN n.evidence")?.into_rows(){m.pp.push(serde_json::from_str(r[0].as_str().ok_or("pp")?)?);}m.pp.sort();
- if digest(&m)!=d||fs::read_to_string(p.join("digest.txt"))?!=d{return Err("cold graph mismatch".into())}drop(s);db.close()?;Ok(m)
+ if digest(&m)!=d||fs::read_to_string(p.join("digest.txt"))?!=d{return Err("cold graph mismatch".into())}drop(s);drop(db);Ok(m)
 }
 #[derive(Clone,Debug)]struct Candidate{atoms:Vec<Atom>,evidence:i64,rewrites:usize}
 struct Engine<'a>{m:&'a Memory,rules:BTreeMap<String,Vec<&'a Rule>>,wraps:BTreeMap<String,Vec<&'a Rule>>,lemma:BTreeMap<String,Vec<Lexeme>>}
@@ -240,12 +240,12 @@ fn learn3(rows:&[Row],m:&Memory)->Grammar3{let mut q=Grammar3{rows:rows.len(),..
  // gap through the embedded clause, without changing its local semantic arcs.
  let rs:Vec<_>=q.rules.iter().filter(|(p,n)|p.kind=="C"&&**n>=3&&p.slots.contains(&"C".into())).map(|(p,n)|(p.clone(),*n)).collect();for(p,n)in rs{for (i,s)in p.slots.iter().enumerate(){if s=="C"{let mut z=p.clone();z.kind="G".into();z.slots[i]="G".into();*q.rules.entry(z).or_default()+=n;}}}q
 }
-fn save3(g:&Grammar3,p:&Path)->Res<()>{fs::create_dir_all(p)?;let db=GrafeoDB::open(p.join("constituent-chart.grafeo"))?;let records=Records3::from(g);let root=db.create_node_with_props(&["ChartGrammar"],[("digest",V::from(dg3(g).as_str())),("meta",V::from(serde_json::to_string(&(g.rows,g.induced,g.rejected))?.as_str()))])?;
+fn save3(g:&Grammar3,p:&Path)->Res<()>{fs::create_dir_all(p)?;let db=GrafeoDB::open_read_only(p.join("constituent-chart.grafeo"))?;let records=Records3::from(g);let root=db.create_node_with_props(&["ChartGrammar"],[("digest",V::from(dg3(g).as_str())),("meta",V::from(serde_json::to_string(&(g.rows,g.induced,g.rejected))?.as_str()))])?;
  for (label,kind,rr) in [("ClausePattern","RULE",records.rules.iter().map(|r|serde_json::to_string(r)).collect::<Result<Vec<_>,_>>()?),("DeterminerEvidence","DET",records.dets.iter().map(|r|serde_json::to_string(r)).collect::<Result<Vec<_>,_>>()?),("PrepositionEvidence","PP",records.pp.iter().map(|r|serde_json::to_string(r)).collect::<Result<Vec<_>,_>>()?),("RelativeMarker","RC",records.rc.iter().map(|r|serde_json::to_string(r)).collect::<Result<Vec<_>,_>>()?),("QuestionPrefix","WH",records.wh.iter().map(|r|serde_json::to_string(r)).collect::<Result<Vec<_>,_>>()?),("RoleTransfer","TRANSFER",records.transfers.iter().map(|r|serde_json::to_string(r)).collect::<Result<Vec<_>,_>>()?)]{
   for x in rr{let n=db.create_node_with_props(&[label],[("evidence",V::from(x.as_str()))])?;db.create_edge(root,n,kind)?;}}
  db.close()?;fs::write(p.join("chart-digest.txt"),dg3(g))?;Ok(())}
-fn load3(p:&Path)->Res<Grammar3>{let db=GrafeoDB::open(p.join("constituent-chart.grafeo"))?;let s=db.session();let z=s.execute("MATCH (n:ChartGrammar) RETURN n.digest,n.meta")?.into_rows();let d=z[0][0].as_str().ok_or("digest")?.to_owned();let (rows,induced,rejected)=serde_json::from_str(z[0][1].as_str().ok_or("meta")?)?;let mut r=Records3{rows,induced,rejected,..Default::default()};
- macro_rules! read{($field:ident,$label:literal)=>{for a in s.execute(concat!("MATCH (n:",$label,") RETURN n.evidence"))?.into_rows(){r.$field.push(serde_json::from_str(a[0].as_str().ok_or("evidence")?)?)}r.$field.sort();}}read!(rules,"ClausePattern");read!(dets,"DeterminerEvidence");read!(pp,"PrepositionEvidence");read!(rc,"RelativeMarker");read!(wh,"QuestionPrefix");read!(transfers,"RoleTransfer");drop(s);db.close()?;let g=Grammar3::from(r);if dg3(&g)!=d||fs::read_to_string(p.join("chart-digest.txt"))?!=d{return Err("cold constituent graph digest mismatch".into())}Ok(g)}
+fn load3(p:&Path)->Res<Grammar3>{let db=GrafeoDB::open_read_only(p.join("constituent-chart.grafeo"))?;let s=db.session();let z=s.execute("MATCH (n:ChartGrammar) RETURN n.digest,n.meta")?.into_rows();let d=z[0][0].as_str().ok_or("digest")?.to_owned();let (rows,induced,rejected)=serde_json::from_str(z[0][1].as_str().ok_or("meta")?)?;let mut r=Records3{rows,induced,rejected,..Default::default()};
+ macro_rules! read{($field:ident,$label:literal)=>{for a in s.execute(concat!("MATCH (n:",$label,") RETURN n.evidence"))?.into_rows(){r.$field.push(serde_json::from_str(a[0].as_str().ok_or("evidence")?)?)}r.$field.sort();}}read!(rules,"ClausePattern");read!(dets,"DeterminerEvidence");read!(pp,"PrepositionEvidence");read!(rc,"RelativeMarker");read!(wh,"QuestionPrefix");read!(transfers,"RoleTransfer");drop(s);drop(db);let g=Grammar3::from(r);if dg3(&g)!=d||fs::read_to_string(p.join("chart-digest.txt"))?!=d{return Err("cold constituent graph digest mismatch".into())}Ok(g)}
 #[derive(Debug,Clone)]struct Cand3{root:Arg,lemma:String,atoms:Vec<Atom>,score:i64,transfers:usize}
 fn evidence3(n:usize)->i64{(n.max(1).ilog2()+1)as i64}
 fn canon3(a:&mut Vec<Atom>){a.sort();a.dedup()}
@@ -270,7 +270,8 @@ impl<'a> Parser3<'a>{
    }next.sort_by(|a,b|b.2.cmp(&a.2));next.truncate(100);states=next;if states.is_empty(){return vec![]}}
   let mut out=vec![];for (i,seq,sc) in states{if i!=r{continue}let mut atoms:Vec<_>=seq.iter().flat_map(|x|x.atoms.clone()).collect();let mut valid=true;for a in &p.arcs{let Some(h)=seq.get(a.h)else{valid=false;break};let args=a.args.iter().map(|x|match x{Ref3::Slot(i)=>seq.get(*i).map(|c|c.root.clone()),Ref3::Gap=>Some(Arg::Name(GAP.into())),Ref3::Query=>Some(Arg::Name("?".into()))}).collect::<Option<Vec<_>>>();let Some(args)=args else{valid=false;break};atoms.push(Atom{def:false,p:h.lemma.clone(),suffix:a.role.clone(),args});}if !valid{continue}canon3(&mut atoms);if p.kind=="G"&&!has_gap3(&atoms){continue}let root=seq[p.root].root.clone();out.push(Cand3{root,lemma:seq[p.root].lemma.clone(),atoms,score:sc+evidence3(n),transfers:seq.iter().map(|x|x.transfers).sum()});}top3(out,5)
  }
- fn parse(&self,s:&str)->Option<Cand3>{let mut w=words(s);let question=w.last().is_some_and(|x|x=="?");if w.last().is_some_and(|x|x=="."||x=="?"){w.pop();}let n=w.len();if n==0||n>80{return None}let lex:Vec<_>=w.iter().map(|x|self.base.lex(x)).collect();let mut ch=Chart3::new();
+ fn candidates(&self,s:&str)->Vec<Cand3>{self.candidates_with(s,&BTreeMap::new())}
+ fn candidates_with(&self,s:&str,extra:&BTreeMap<usize,Vec<Lexeme>>)->Vec<Cand3>{let mut w=words(s);let question=w.last().is_some_and(|x|x=="?");if w.last().is_some_and(|x|x=="."||x=="?"){w.pop();}let n=w.len();if n==0||n>80{return vec![]}let lex:Vec<_>=w.iter().enumerate().map(|(i,x)|{let mut v=self.base.lex(x);if let Some(e)=extra.get(&i){v.extend(e.iter().cloned());v.sort();v.dedup_by(|a,b|a.cat==b.cat&&a.lemma==b.lemma);}v}).collect();let mut ch=Chart3::new();
   for len in 1..=n{for l in 0..=n-len{let r=l+len;let mut np=vec![];if len==1{for q in &lex[l]{if q.cat=="P"&&q.lemma!="?"{np.push(Cand3{root:Arg::Name(w[l].clone()),lemma:q.lemma.clone(),atoms:vec![],score:0,transfers:0});}}}
    if len==2{for ((d,def),num) in &self.g.dets{if d!=&norm(&w[l])||*num<2{continue}for q in &lex[l+1]{if q.cat=="N"{np.push(Cand3{root:Arg::Var(l+1),lemma:q.lemma.clone(),atoms:vec![Atom{def:*def,p:q.lemma.clone(),suffix:"".into(),args:vec![Arg::Var(l+1)]}],score:evidence3(*num),transfers:0});}}}}
    if len>=4{let mid=l+2; // noun + exactly one attested modifier, recursively right-branching
@@ -284,7 +285,9 @@ impl<'a> Parser3<'a>{
   }}
   let mut result=if question{get3(&ch,"Q",0,n).to_vec()}else{let mut x=get3(&ch,"C",0,n).to_vec();if x.is_empty(){x.extend(get3(&ch,"NP",0,n).to_vec())}x};
   if question{for (pref,count) in &self.g.wh{if *count<2||n<=pref.len()||!w[..pref.len()].iter().zip(pref).all(|(a,b)|norm(a)==*b){continue}for c in get3(&ch,"G",pref.len(),n){let mut z=c.clone();replace_gap(&mut z.atoms,&Arg::Name("?".into()));canon3(&mut z.atoms);z.score+=evidence3(*count);result.push(z)}}}
-  let result=top3(result,2);let z=result.first()?;if result.get(1).is_some_and(|c|c.score==z.score&&c.atoms!=z.atoms){return None}if has_gap3(&z.atoms){return None}Some(z.clone())
+  top3(result,2)
+ }
+ fn parse(&self,s:&str)->Option<Cand3>{let result=self.candidates(s);let z=result.first()?;if result.get(1).is_some_and(|c|c.score==z.score&&c.atoms!=z.atoms){return None}if has_gap3(&z.atoms){return None}Some(z.clone())
  }
 }
 fn eval3(m:&Memory,g:&Grammar3,r:&[Row])->Value{let e=Engine::new(m);let a=Parser3::new(m,g,false);let b=Parser3::new(m,g,true);let mut stats=BTreeMap::<String,Stats>::new();let mut cats=BTreeMap::<String,BTreeMap<String,Stats>>::new();let mut details=vec![];let mut invalid=0;let mut transfers=0;let mut extensional=0;let mut definite=0;let mut withheld=0;
@@ -322,4 +325,80 @@ fn extensional3(atoms:&[Atom])->Option<(logic31::F,Vec<usize>)>{use logic31::*;i
  let q=p.parse("A fox on a rug on a mat chased a rabbit .").unwrap();assert_eq!(q.atoms,gold("fox ( x _ 1 ) AND fox . nmod . on ( x _ 1 , x _ 4 ) AND rug ( x _ 4 ) AND rug . nmod . on ( x _ 4 , x _ 7 ) AND mat ( x _ 7 ) AND chase . agent ( x _ 8 , x _ 1 ) AND chase . theme ( x _ 8 , x _ 10 ) AND rabbit ( x _ 10 )").unwrap());
  let q=p.parse("A fox that a dog that a rabbit chased chased chased a mouse .").unwrap();assert_eq!(q.atoms,gold("fox ( x _ 1 ) AND fox . nmod ( x _ 1 , x _ 9 ) AND dog ( x _ 4 ) AND dog . nmod ( x _ 4 , x _ 8 ) AND rabbit ( x _ 7 ) AND chase . agent ( x _ 8 , x _ 7 ) AND chase . theme ( x _ 8 , x _ 4 ) AND chase . agent ( x _ 9 , x _ 4 ) AND chase . theme ( x _ 9 , x _ 1 ) AND chase . agent ( x _ 10 , x _ 1 ) AND chase . theme ( x _ 10 , x _ 12 ) AND mouse ( x _ 12 )").unwrap());}
  #[test]fn mathematical_bridge_polarity(){use logic31::*;let m=learn(&rows());let g=learn3(&rows(),&m);let p=Parser3::new(&m,&g,false);let f=extensional3(&p.parse("A rabbit chased a fox .").unwrap().atoms).unwrap().0;let h=extensional3(&p.parse("A fox was chased by a rabbit .").unwrap().atoms).unwrap().0;let bad=extensional3(&p.parse("A fox chased a rabbit .").unwrap().atoms).unwrap().0;assert_eq!(infer(&[f.clone()],&h),Answer::Yes);assert_eq!(infer(&[h],&f),Answer::Yes);assert_ne!(infer(&[f],&bad),Answer::Yes);let c=p.parse("A fox hoped that a mouse chased a rabbit .").unwrap();assert!(extensional3(&c.atoms).is_none());let q=p.parse("What did a rabbit chase ?").unwrap();assert!(q.atoms.iter().any(|a|a.args.contains(&Arg::Name("?".into()))));assert!(extensional3(&q.atoms).is_none());}
+}
+
+// The application embeds the historical learned parser rather than building
+// another grammar. Public adapter exposes only verified memory + JSON graphs.
+#[allow(dead_code)]
+pub(crate) struct LearnedChart { m: Memory, g: Grammar3 }
+#[allow(dead_code)]
+impl LearnedChart {
+    pub(crate) fn load(path: &Path) -> Res<Self> {
+        Ok(Self { m: cold(path)?, g: load3(path)? })
+    }
+    pub(crate) fn metadata(&self) -> Value {
+        json!({"grammar_digest": digest(&self.m), "chart_digest": dg3(&self.g),
+               "word_forms":self.m.lex.len(),"verb_frames":self.m.frames.len(),
+               "chart_rules":self.g.rules.len(),"training_rows":self.m.train_rows})
+    }
+    pub(crate) fn parse_json(&self, tokens: &str) -> Value {
+        self.parse_extra_json(tokens,&BTreeMap::new())
+    }
+    pub(crate) fn lexical_categories(&self,word:&str)->Vec<String>{Engine::new(&self.m).lex(word).into_iter().map(|l|l.cat).collect()}
+    pub(crate) fn has_function(&self,word:&str)->bool{self.m.functions.contains(&norm(word))}
+    pub(crate) fn has_verb_frame(&self,lemma:&str)->bool{self.m.frames.contains_key(lemma)}
+    pub(crate) fn parse_bridge_json(&self,tokens:&str,forms:&BTreeMap<usize,Vec<(String,String)>>)->Value{
+        let extra=forms.iter().map(|(i,entries)|(*i,entries.iter().map(|(cat,lemma)|Lexeme{cat:cat.clone(),lemma:lemma.clone(),count:0}).collect())).collect();
+        self.parse_extra_json(tokens,&extra)
+    }
+    fn parse_extra_json(&self,tokens:&str,extra:&BTreeMap<usize,Vec<Lexeme>>)->Value{
+        let parser=Parser3::new(&self.m,&self.g,false);
+        let mut candidates=parser.candidates_with(tokens,extra);
+        let question=tokens.split_whitespace().last()==Some("?");
+        let to_json=|c:&Cand3| {
+            let fol=if question { None } else {extensional3(&c.atoms)};
+            json!({"meaning_graph":c.atoms,"root":c.root,"root_lemma":c.lemma,
+                   "evidence_score":c.score,"role_transfers":c.transfers,
+                   "extensional_projection":fol.as_ref().map(|(f,_)|format!("{f:?}")),
+                   "definite_presupposition_anchors":fol.as_ref().map(|(_,d)|d)})
+        };
+        let alternatives:Vec<_>=candidates.iter().map(to_json).collect();
+        let reason=match candidates.first(){
+            None=>Some("no_complete_learned_derivation"),
+            Some(z) if candidates.get(1).is_some_and(|c|c.score==z.score&&(c.atoms!=z.atoms||c.root!=z.root))=>Some("tied_semantic_candidates"),
+            Some(z) if has_gap3(&z.atoms)=>Some("unbound_gap"),
+            _=>None,
+        };
+        if let Some(reason)=reason {return json!({"status":"abstain","reason":reason,"candidates":alternatives});}
+        let mut selected=to_json(&candidates.remove(0));
+        selected["status"]=json!("candidate");
+        selected["candidates"]=json!(alternatives);
+        selected
+    }
+    pub(crate) fn compare_candidates(p:&Value,h:&Value)->Value{
+        let get=|v:&Value| {
+            if v["status"]!="candidate"||v["extensional_projection"].is_null(){return None;}
+            let a=serde_json::from_value::<Vec<Atom>>(v["meaning_graph"].clone()).ok()?;
+            extensional3(&a)
+        };
+        let status=match (get(p),get(h)){
+            (Some((f,d)),Some((q,e))) if d.is_empty()&&e.is_empty()=>logic31::infer(&[f],&q).name(),
+            (Some(_),Some(_))=>"abstain_definite_reference",
+            _=>"abstain_unparsed_or_nonextensional",
+        };
+        json!({"formal_candidate_entailment":status})
+    }
+    pub(crate) fn compare_json(&self,p:&str,h:&str)->Value{
+        let parser=Parser3::new(&self.m,&self.g,false);
+        let get=|s:&str| {
+            if s.split_whitespace().last()==Some("?") || self.parse_json(s)["status"]!="candidate" {return None;}
+            parser.parse(s).and_then(|c|extensional3(&c.atoms))
+        };
+        let status=match (get(p),get(h)){
+            (Some((f,d)),Some((q,e))) if d.is_empty()&&e.is_empty()=>logic31::infer(&[f],&q).name(),
+            (Some(_),Some(_))=>"abstain_definite_reference",
+            _=>"abstain_unparsed_or_nonextensional",
+        };
+        json!({"formal_candidate_entailment":status})
+    }
 }

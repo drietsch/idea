@@ -31,6 +31,7 @@
   <nav class="tabs" aria-label="Workspace mode">
     <button class="tab selected" data-tab="ask" aria-selected="true">Ask <span>↗</span></button>
     <button class="tab" data-tab="read" aria-selected="false">Read <span>◫</span></button>
+    <button class="tab" data-tab="meaning" aria-selected="false">Meaning <span>◇</span></button>
     <button class="tab" data-tab="teach" aria-selected="false">Teach <span>✦</span></button>
     <button class="tab" data-tab="observe" aria-selected="false">Observe <span>＋</span></button>
   </nav>
@@ -47,6 +48,28 @@
     <div class="panel-head"><div><h2>Read a passage</h2><p>Experimental evidence retrieval. IDEA proposes a span or abstains; it does not certify external facts.</p></div></div>
     <form id="read-form" class="observe-form"><label>Passage<textarea id="read-context" rows="8" maxlength="16000" required placeholder="Paste an English passage…"></textarea></label><label>Question<input id="read-question" maxlength="1000" required placeholder="What does the passage establish?"></label><button class="primary" type="submit">Find textual evidence</button></form>
     <div id="read-result" class="teach-state" aria-live="polite"><div class="empty">The learned program and its exact evidence span appear here.</div></div>
+  </section>
+  <section id="meaning-panel" class="panel">
+    <div class="panel-head"><div><h2>Executable meaning</h2><p>Inspect a learned grammatical reading and its logical consequences. A parsed assertion is not a verified world fact.</p></div></div>
+    <form class="observe-form" id="meaning-form">
+      <label>Sentence<textarea id="meaning-sentence" rows="3" maxlength="4000" required placeholder="A boy helped a dog."></textarea></label>
+      <label>Optional hypothesis<input id="meaning-hypothesis" maxlength="4000" placeholder="A dog was helped by a boy."></label>
+      <button class="primary" type="submit">Compile meaning</button>
+    </form>
+    <div id="meaning-result" class="teach-state" aria-live="polite"><div class="empty">The candidate meaning graph, event roles and proposition status appear here.</div></div>
+    <div class="divider"></div>
+    <div class="panel-head"><div><h2>Document claims</h2><p>Store linguistic claims with evidence and reference scope. Missing or ambiguous evidence remains unknown.</p></div></div>
+    <form class="observe-form" id="document-form">
+      <label>Document ID<input id="document-id" maxlength="160" required placeholder="reading-01"></label>
+      <label>Sentences, one per line<textarea id="document-sentences" rows="5" maxlength="16000" required></textarea></label>
+      <button class="primary" type="submit">Observe document</button>
+    </form>
+    <form class="observe-form" id="document-query-form">
+      <label>Document ID<input id="document-query-id" maxlength="160" required placeholder="reading-01"></label>
+      <label>Question<input id="document-question" maxlength="4000" required></label>
+      <button class="primary" type="submit">Query claims</button>
+    </form>
+    <div id="document-result" class="teach-state" aria-live="polite"><div class="empty">Candidate document interpretation and explicit evidence appear here.</div></div>
   </section>
   <section id="teach-panel" class="panel">
     <div class="panel-head"><div><h2>Teach a concept</h2><p>Evidence, not memorized answers, guides the next question.</p></div></div>

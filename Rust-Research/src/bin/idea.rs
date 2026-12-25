@@ -11,7 +11,7 @@ use std::{
 fn read<T: serde::de::DeserializeOwned>(p: &str) -> Res<T> {
     Ok(serde_json::from_slice(&fs::read(p)?)?)
 }
-const USAGE: &str = "idea DB init|import COORD_MEMORY GRAPH_MEMORY|observe ID WORLD_JSON|ask ID QUESTION|inspect|explain KEY|start ID CONNECTOR POOL_JSON|invent ID CONNECTOR ATTR1 ATTR2|next ID|feedback ID EXPERIMENT true/false|activate ID|scope-invent ID CONNECTOR|scope-next ID|scope-feedback ID EXPERIMENT true/false|scope-activate ID|concept-start ID LABEL WORLD|concept-next ID|concept-passive ID|concept-feedback ID WORLD ENTITY true/false|concept-activate ID|concept-member WORLD ENTITY LABEL|concept-relation CHILD PARENT|wordnet-register DIR|wordnet-preteach DIR|define WORD|wordnet-candidates DIR LEFT RIGHT|read CONTEXT QUESTION|reading-train JSONL SOURCE|reading-batch JSONL|web [PORT]|serve";
+const USAGE: &str = "idea DB init|import COORD_MEMORY GRAPH_MEMORY|observe ID WORLD_JSON|ask ID QUESTION|inspect|explain KEY|start ID CONNECTOR POOL_JSON|invent ID CONNECTOR ATTR1 ATTR2|next ID|feedback ID EXPERIMENT true/false|activate ID|scope-invent ID CONNECTOR|scope-next ID|scope-feedback ID EXPERIMENT true/false|scope-activate ID|concept-start ID LABEL WORLD|concept-next ID|concept-passive ID|concept-feedback ID WORLD ENTITY true/false|concept-activate ID|concept-member WORLD ENTITY LABEL|concept-relation CHILD PARENT|wordnet-register DIR|wordnet-preteach DIR|define WORD|wordnet-candidates DIR LEFT RIGHT|read CONTEXT QUESTION|reading-train JSONL SOURCE|reading-batch JSONL|chart-register DIR|chart-parse SENTENCE|chart-compare PREMISE HYPOTHESIS|document-observe ID SENTENCES_JSON|document-query ID QUESTION|a6-eval INPUT_JSONL|web [PORT]|serve";
 fn dispatch(store: &mut Store, request: &Value) -> Res<Value> {
     let get = |key: &str| -> Res<&str> {
         request[key]
@@ -69,6 +69,10 @@ fn dispatch(store: &mut Store, request: &Value) -> Res<Value> {
         "wordnet-register" => store.wordnet_register(Path::new(get("dir")?))?,
         "define" => store.define(get("word")?)?,
         "read" => store.read_question(get("context")?, get("question")?)?,
+        "chart-parse" => store.chart_parse(get("sentence")?)?,
+        "chart-compare" => store.chart_compare(get("premise")?,get("hypothesis")?)?,
+        "document-observe" => store.document_observe(get("id")?,serde_json::from_value(request["sentences"].clone())?)?,
+        "document-query" => store.document_query(get("id")?,get("question")?)?,
         "wordnet-candidates" => {
             store.wordnet_candidates(Path::new(get("dir")?), get("left")?, get("right")?)?
         }
@@ -129,9 +133,44 @@ fn main() -> Res<()> {
         store.reading_batch(io::BufReader::new(fs::File::open(get(2)?)?),io::stdout().lock())?;
         return store.close()
     }
+    if cmd=="a6-eval" {
+        // Test harness, actual integrated Store APIs. This entry point receives
+        // only input rows, never gold worlds or labels. Use an isolated copy.
+        #[derive(serde::Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct InputRow {id:String,premise:Vec<String>,hypothesis:String}
+        let input=io::BufReader::new(fs::File::open(get(2)?)?);
+        let mut writer=io::stdout().lock();
+        let mut ids=std::collections::BTreeSet::new();
+        for line in input.lines(){
+            let row:InputRow=serde_json::from_str(&line?)?;
+            if !ids.insert(row.id.clone()){return Err("duplicate evaluation row".into())}
+            let observation=store.document_observe(&row.id,row.premise)?;
+            let result=store.document_query(&row.id,&row.hypothesis)?;
+            let complete=observation["abstained"].as_u64()==Some(0);
+            let strict=complete && observation["lexical_prior_unresolved"]!=true && result["lexical_prior_unresolved"]!=true;
+            let label=if !strict{"abstain"}else{match result["status"].as_str(){
+              Some("supported_by_passage")=>"entails",
+              Some("contradicted_by_passage")=>"contradicts",
+              Some("missing_evidence")=>"unknown",
+              Some("ambiguous_reference")=>"ambiguous",
+              _=>"abstain"
+            }};
+            let mut prediction=json!({"id":row.id,"label":label,"observation":observation,"result":result});
+            if complete && prediction["observation"].get("worlds").is_some_and(|v|v.is_array()){prediction["worlds"]=prediction["observation"]["worlds"].clone();}
+            writeln!(writer,"{}",serde_json::to_string(&prediction)?)?;
+        }
+        writer.flush()?;
+        return store.close()
+    }
     let out = match cmd {
         "reading-train" => store.reading_train(io::BufReader::new(fs::File::open(get(2)?)?),get(3)?)?,
         "read" => store.read_question(get(2)?,get(3)?)?,
+        "chart-register" => store.chart_register(Path::new(get(2)?))?,
+        "chart-parse" => store.chart_parse(get(2)?)?,
+        "chart-compare" => store.chart_compare(get(2)?,get(3)?)?,
+        "document-observe" => store.document_observe(get(2)?,read(get(3)?)?)?,
+        "document-query" => store.document_query(get(2)?,get(3)?)?,
         "init" | "inspect" => store.inspect(),
         "overview" => store.workspace_view()?,
         "world" => store.observation_view(get(2)?)?,

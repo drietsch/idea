@@ -95,6 +95,32 @@ $('read-form').onsubmit=e=>{e.preventDefault();run(async()=>{
  card.append(el('p','hint','A proposed phrase from the supplied passage, not a verified fact.'));
  const d=el('details');d.append(el('summary',null,'Executable procedure and byte offsets'),el('pre','explain-data',JSON.stringify(r,null,2)));card.append(d);n.append(card)
 })};
+function semanticResult(id,result){
+ const n=$(id);n.replaceChildren();const card=el('div','question-card');
+ const state=result.status||result.formal_candidate_entailment||(Number.isInteger(result.accepted)?'document recorded':'candidate');
+ card.append(el('div','learn-label',String(state).replaceAll('_',' ')));
+ if(result.answer!==null&&result.answer!==undefined)card.append(el('h3',null,typeof result.answer==='object'?JSON.stringify(result.answer):String(result.answer)));
+ if(result.proposed_answer!==null&&result.proposed_answer!==undefined)card.append(el('h3',null,'Possible answer: '+String(result.proposed_answer)));
+ if(Number.isInteger(result.accepted))card.append(el('p',null,result.accepted+' sentence claims projected; '+result.abstained+' withheld.'));
+ const groups=[['Candidate graph',result.meaning_graph||result.atoms],['Premise graph',result.premise_parse?.meaning_graph],['Hypothesis graph',result.hypothesis_parse?.meaning_graph],['Query graph',result.query_parse?.meaning_graph]];
+ for(const [label,atoms] of groups){if(!Array.isArray(atoms)||!atoms.length)continue;card.append(el('h4',null,label));const list=el('div','facts');for(const a of atoms){
+ const x=el('div');x.append(el('strong',null,String(a.p||a.predicate||'atom')+' '+String(a.suffix||a.role||'')),el('span',null,JSON.stringify(a.args||a)));list.append(x)
+ }card.append(list)}
+ card.append(el('p','hint','This is a candidate reading or text-derived claim, not a verified world fact.'));
+ const d=el('details');d.open=true;d.append(el('summary',null,'Typed representation and evidence'),el('pre','explain-data',JSON.stringify(result,null,2)));card.append(d);n.append(card)
+}
+$('meaning-form').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const premise=$('meaning-sentence').value.trim(),hypothesis=$('meaning-hypothesis').value.trim();
+ const r=hypothesis?await api('chart-compare',{premise,hypothesis}):await api('chart-parse',{sentence:premise});
+ semanticResult('meaning-result',r)
+})};
+$('document-form').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const id=$('document-id').value.trim(),sentences=$('document-sentences').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const r=await api('document-observe',{id,sentences});$('document-query-id').value=id;semanticResult('document-result',r);await refresh()
+})};
+$('document-query-form').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const r=await api('document-query',{id:$('document-query-id').value.trim(),question:$('document-question').value.trim()});semanticResult('document-result',r)
+})};
 function factView(f){
  const box=el('div','facts');for(const[k,v]of Object.entries(f||{})){const item=el('div');item.append(el('span',null,k),el('strong',null,v===null?'unknown':String(v)));box.append(item)}return box;
 }

@@ -69,6 +69,10 @@ fn allowed(op: &str) -> bool {
             | "concept-relation"
             | "define"
             | "read"
+            | "chart-parse"
+            | "chart-compare"
+            | "document-observe"
+            | "document-query"
     )
 }
 pub fn serve_web(path: &Path, port: u16) -> Res<()> {
