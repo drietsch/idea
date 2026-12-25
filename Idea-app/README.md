@@ -64,7 +64,7 @@ Write one JSON request per line; each response is one JSON object. The process h
 
 [A9 evidence reader](a9-reader-staging/README.md) now checks typed passage witnesses and returns exact original source spans, with unresolved references kept as conditional alternatives. The older statistical-free retrieval path is explicitly separate.
 
-See [A7h–A8e operational English and active reference learning](A7H-A8E-INTEGRATION.md) and [the preceding A7f–A9c integration](A7F-A9C-INTEGRATION.md). Two independent human roleset source gates remain blocked by transport/novelty, not scored. The [v7g-public fast-start graph](snapshots/v7g-public/README.md) is the latest reviewed, versioned baseline with an exact compatible source checkout.
+See [A7h–A8e operational English and active reference learning](A7H-A8E-INTEGRATION.md) and [the preceding A7f–A9c integration](A7F-A9C-INTEGRATION.md). Two independent human roleset source gates remain blocked by transport/novelty, not scored. The [v7h-public fast-start graph](snapshots/v7h-public/README.md) is the latest reviewed, versioned baseline with an exact compatible source checkout.
 
 ## Architecture / roadmap
 
