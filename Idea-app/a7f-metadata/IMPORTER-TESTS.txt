@@ -1,0 +1,4 @@
+Rust importer tests (cargo test --locked --offline):
+- incomplete_link_is_not_inferred ... ok
+- keeps_roleset_roles_and_explicit_mapping_ambiguity_only ... ok
+Result: 2 passed; 0 failed.

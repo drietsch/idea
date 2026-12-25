@@ -57,6 +57,9 @@ $IDEA idea.grafeo serve
 
 Write one JSON request per line; each response is one JSON object. The process handles valid and invalid requests without restarting and acknowledges writes after the database closes. Supported operations: inspect, explain, observe, ask, start, invent, next, feedback, activate. Example: `{"op":"inspect"}`. No network listener or public service is exposed in A1.
 
+## Latest integrated semantics
+See [A7f–A9c roleset event decoding, persistent scope/context and question execution](A7F-A9C-INTEGRATION.md). The first human DEV source gate was blocked by exact prior exposure for all available documents, so it was not scored. The v7d-public fast-start snapshot remains a stable compatible baseline.
+
 ## Architecture / roadmap
 
 - **A1: vertical slice**. Reusable Rust library, Grafeo persistent graph, verified-source importer, English query compiler, active experimental acquisition, feedback and explicit revision, CLI and local protocol. Graph records are immutable and content-addressed. Physical provenance edges and every committed batch digest are verified on cold open. A commit marker exposes the completed batch; orphaned partial batches are not logically visible. This is not a production crash-durability or hostile-input security certification.

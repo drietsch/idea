@@ -4,7 +4,7 @@ use super::{Book,Res,Store,rec,sha};
 use grafeo::{GrafeoDB,Value as V};
 use serde_json::{Value,json};
 use sha2::{Digest,Sha256};
-use std::{collections::{BTreeMap,BTreeSet,HashMap},fs,path::{Path,PathBuf}};
+use std::{collections::{BTreeMap,BTreeSet},fs,path::{Path,PathBuf}};
 const KEY:&str="source:propbank-ewt-role-a7d";
 const ARTIFACT:&str="379d44c1cdee24062551a759193ce1d36926442baf885fd854a4fa5a681295d2";
 const LIC:&str="9348ddfd44da5a127c59141981954746a860ec8e03e0412cf3af7134af0f97e2";
@@ -77,6 +77,8 @@ fn cold(path:&Path)->Res<(GrafeoDB,Value)>{
         root
     };Ok((db,root))
 }
+pub(super) struct RolePriorCache{metadata:Value,rows:BTreeMap<String,Vec<Value>>,file:(u64,std::time::SystemTime)}
+fn signature(p:&Path)->Res<(u64,std::time::SystemTime)>{let m=fs::metadata(p)?;Ok((m.len(),m.modified()?))}
 impl Store{
     fn role_prior_dir(&self)->PathBuf{let mut p=self.db_path.as_os_str().to_os_string();p.push(".propbank-ewt-roles");PathBuf::from(p)}
     pub fn role_prior_register(&mut self,artifact:&Path,license:&Path)->Res<Value>{
@@ -112,17 +114,48 @@ impl Store{
         let (db,root)=cold(&p)?;if root!=r.value["prior"]{return Err("role registered metadata mismatch".into())}
         Ok(Some((db,root)))
     }
-    pub fn role_prior_summary(&self)->Res<Value>{Ok(match self.role_prior_graph()?{Some((_db,root))=>json!({"status":"registered_role_prior","metadata":root,"world_commitment":false}),None=>json!({"status":"not_registered","world_commitment":false})})}
+    fn role_prior_memory(&self)->Res<Option<&RolePriorCache>>{
+        if !self.book.contains_key(KEY){return Ok(None)}
+        let graph=self.role_prior_dir().join("roles.grafeo");
+        if self.role_prior_cache.get().is_none(){
+            let Some((db,metadata))=self.role_prior_graph()? else{return Ok(None)};
+            let mut rows=BTreeMap::<String,Vec<Value>>::new();
+            for row in db.session().execute("MATCH (n:A7RoleSource)-[:HAS_ROLE_EVIDENCE]->(p:A7RoleRecord) RETURN p.family,p.ordinal,p.lemma,p.payload")?.into_rows(){
+                let family=row[0].as_str().ok_or("role family")?;
+                let ordinal=row[1].as_int64().ok_or("role ordinal")?;
+                let lemma=row[2].as_str().ok_or("role lemma")?;
+                let p:Value=serde_json::from_str(row[3].as_str().ok_or("role payload")?)?;
+                rows.entry(lemma.into()).or_default().push(json!({"family":family,"ordinal":ordinal,"record":p[0],"support":p[1]}));
+            }
+            if rows.values().map(Vec::len).sum::<usize>()!=11624{return Err("role cache record count mismatch".into())}
+            for v in rows.values_mut(){v.sort_by(|a,b|a["family"].as_str().cmp(&b["family"].as_str()).then(a["ordinal"].as_i64().cmp(&b["ordinal"].as_i64())))}
+            drop(db);
+            let _=self.role_prior_cache.set(RolePriorCache{metadata,rows,file:signature(&graph)?});
+        }
+        let c=self.role_prior_cache.get().ok_or("role cache missing")?;
+        if c.file!=signature(&graph)?{return Err("role prior graph changed during open Store".into())}
+        Ok(Some(c))
+    }
+    /// Full evidence is for internal constrained frame decoding only. Public
+    /// probes below expose compact counts/fingerprints without raw source IDs.
+    pub(super) fn role_prior_records_for(&self,lemmas:&BTreeSet<String>)->Res<Vec<Value>>{
+        let Some(c)=self.role_prior_memory()?else{return Ok(vec![])};
+        if lemmas.len()>128{return Err("role lemma budget".into())}
+        let mut out=vec![];
+        let lower:BTreeSet<_>=lemmas.iter().map(|x|x.to_lowercase()).collect();
+        for l in lower{if let Some(r)=c.rows.get(&l){out.extend(r.clone())}}
+        Ok(out)
+    }
+    pub fn role_prior_summary(&self)->Res<Value>{Ok(match self.role_prior_memory()?{Some(c)=>json!({"status":"registered_role_prior","metadata":c.metadata,"world_commitment":false}),None=>json!({"status":"not_registered","world_commitment":false})})}
     pub fn role_prior_probe(&self,lemma:&str)->Res<Value>{
         if lemma.is_empty()||lemma.len()>128{return Err("invalid lemma".into())}
-        let Some((db,_))=self.role_prior_graph()?else{return Ok(json!({"status":"not_registered","world_commitment":false}))};
-        let lower=lemma.to_lowercase();let params=HashMap::from([("lemma".into(),V::from(lower.as_str()))]);let mut fam=BTreeMap::<String,Vec<(i64,Value)>>::new();
-        for row in db.session().execute_with_params("MATCH (p:A7RoleRecord {lemma:$lemma}) RETURN p.family,p.ordinal,p.payload",params)?.into_rows(){
-            let family=row[0].as_str().ok_or("role family")?;let ordinal=row[1].as_int64().ok_or("role ordinal")?;
-            let payload:Value=serde_json::from_str(row[2].as_str().ok_or("role payload")?)?;
-            let support=&payload[1];
-            fam.entry(family.into()).or_default().push((ordinal,json!({"ordinal":ordinal,"record":payload[0],"occurrences":support["occurrences"],"support_documents":support["documents"].as_array().map(Vec::len),"support_sentences":support["sentences"].as_array().map(Vec::len),"source":KEY,"evidence_digest":sha(support)?})));
-        }
+        let Some(c)=self.role_prior_memory()?else{return Ok(json!({"status":"not_registered","world_commitment":false}))};
+        let lower=lemma.to_lowercase();let mut fam=BTreeMap::<String,Vec<(i64,Value)>>::new();
+        if let Some(rows)=c.rows.get(&lower){for row in rows{
+            let family=row["family"].as_str().ok_or("role family")?;let ordinal=row["ordinal"].as_i64().ok_or("role ordinal")?;
+            let support=&row["support"];
+            fam.entry(family.into()).or_default().push((ordinal,json!({"ordinal":ordinal,"record":row["record"],"occurrences":support["occurrences"],"support_documents":support["documents"].as_array().map(Vec::len),"support_sentences":support["sentences"].as_array().map(Vec::len),"source":KEY,"evidence_digest":sha(support)?})));
+        }}
         let rows=fam.into_iter().map(|(f,mut v)|{v.sort_by_key(|x|x.0);(f,v.into_iter().map(|x|x.1).collect::<Vec<_>>())}).collect::<BTreeMap<_,_>>();
         Ok(json!({"status":"role_candidates","lemma":lemma,"families":rows,"selected_roleset":null,"selected_role_mapping":null,"world_commitment":false,"note":"All complete frame and partial role candidates remain separate; no generic agent/theme mapping is inferred."}))
     }

@@ -8,13 +8,22 @@ mod syntax;
 mod lexicon_model;
 mod ewt_lexicon;
 mod role_prior;
+mod roleset_metadata;
 mod snapshot;
 mod a7b_decoder;
+mod a7f_role_decoder;
+mod roleset_discourse;
+mod role_semantics;
 #[allow(dead_code)]
 mod discourse_reasoner;
 mod discourse_inference;
+mod question_compiler;
 mod a7c_negation;
+#[allow(dead_code)]
+mod negation_model;
+mod negation_scope_store;
 mod concept_context;
+mod context_boundary;
 #[allow(dead_code)]
 mod discourse;
 mod discourse_adapter;
@@ -91,6 +100,8 @@ pub struct Store {
     db_path: PathBuf,
     chart_cache: std::cell::OnceCell<chart::ChartCache>,
     ewt_lexicon_cache: std::cell::OnceCell<ewt_lexicon::LexicalCache>,
+    role_prior_cache: std::cell::OnceCell<role_prior::RolePriorCache>,
+    roleset_metadata_cache: std::cell::OnceCell<roleset_metadata::RolesetMetadataCache>,
     ewt_syntax_cache: std::cell::OnceCell<syntax::SyntaxCache>,
     a7b_syntax_cache: std::cell::OnceCell<a7b_decoder::A7bSyntaxIndex>,
 }
@@ -177,6 +188,8 @@ impl Store {
             db_path: path.to_owned(),
             chart_cache: std::cell::OnceCell::new(),
             ewt_lexicon_cache: std::cell::OnceCell::new(),
+            role_prior_cache: std::cell::OnceCell::new(),
+            roleset_metadata_cache: std::cell::OnceCell::new(),
             ewt_syntax_cache: std::cell::OnceCell::new(),
             a7b_syntax_cache: std::cell::OnceCell::new(),
         })

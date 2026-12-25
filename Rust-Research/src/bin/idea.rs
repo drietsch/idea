@@ -11,7 +11,7 @@ use std::{
 fn read<T: serde::de::DeserializeOwned>(p: &str) -> Res<T> {
     Ok(serde_json::from_slice(&fs::read(p)?)?)
 }
-const USAGE: &str = "idea DB init|import COORD_MEMORY GRAPH_MEMORY|observe ID WORLD_JSON|ask ID QUESTION|inspect|explain KEY|start ID CONNECTOR POOL_JSON|invent ID CONNECTOR ATTR1 ATTR2|next ID|feedback ID EXPERIMENT true/false|activate ID|scope-invent ID CONNECTOR|scope-next ID|scope-feedback ID EXPERIMENT true/false|scope-activate ID|concept-start ID LABEL WORLD|concept-next ID|concept-passive ID|concept-feedback ID WORLD ENTITY true/false|concept-activate ID|concept-member WORLD ENTITY LABEL|concept-relation CHILD PARENT|wordnet-register DIR|wordnet-preteach DIR|define WORD|wordnet-candidates DIR LEFT RIGHT|read CONTEXT QUESTION|reading-train JSONL SOURCE|reading-batch JSONL|chart-register DIR|chart-parse SENTENCE|chart-compare PREMISE HYPOTHESIS|document-observe ID SENTENCES_JSON|document-query ID QUESTION|discourse-observe ID SENTENCES_JSON|discourse-view ID|discourse-query ID QUERY_JSON|syntax-register ARTIFACT LICENSE|syntax-summary|syntax-probe SENTENCE|ewt-lexicon-register ARTIFACT LICENSE|ewt-lexicon-summary|ewt-lexicon-lookup SENTENCE|evidence-init ID|evidence-apply ID JSON|evidence-view ID|evidence-assess ID EVENT_JSON|evidence-hypotheses-register ID SET SPEC_JSON|evidence-next ID SET EXPERIMENTS_JSON|a7b-decode SENTENCE|discourse-observe-a7b ID SENTENCES_JSON|discourse-role-projection ID|discourse-resolve-proposals ID PROPOSAL_JSON|role-prior-register ARTIFACT LICENSE|role-prior-summary|role-prior-probe LEMMA|a7c-negation SENTENCE|discourse-deduce ID QUERY_JSON|context-register ID DESCRIPTOR_JSON|context-bind WORLD CONTEXT LEDGER SOURCE_INDEX ATTESTATION|context-start ID LABEL WORLD CONTEXT TARGET_JSON|context-next ID|context-passive ID|context-feedback ID WORLD ENTITY LEDGER OBSERVATION|context-activate ID|context-member CONTEXT WORLD ENTITY LABEL TARGET_JSON|a7b-gate INPUT_JSONL|snapshot-audit|ewt-lexicon-export-public OUT_JSON|snapshot-export-public-seed DEST_DB REVIEWED_SHA|a6-eval INPUT_JSONL|web [PORT]|serve";
+const USAGE: &str = "idea DB init|import COORD_MEMORY GRAPH_MEMORY|observe ID WORLD_JSON|ask ID QUESTION|inspect|explain KEY|start ID CONNECTOR POOL_JSON|invent ID CONNECTOR ATTR1 ATTR2|next ID|feedback ID EXPERIMENT true/false|activate ID|scope-invent ID CONNECTOR|scope-next ID|scope-feedback ID EXPERIMENT true/false|scope-activate ID|concept-start ID LABEL WORLD|concept-next ID|concept-passive ID|concept-feedback ID WORLD ENTITY true/false|concept-activate ID|concept-member WORLD ENTITY LABEL|concept-relation CHILD PARENT|wordnet-register DIR|wordnet-preteach DIR|define WORD|wordnet-candidates DIR LEFT RIGHT|read CONTEXT QUESTION|reading-train JSONL SOURCE|reading-batch JSONL|chart-register DIR|chart-parse SENTENCE|chart-compare PREMISE HYPOTHESIS|document-observe ID SENTENCES_JSON|document-query ID QUESTION|discourse-observe ID SENTENCES_JSON|discourse-view ID|discourse-query ID QUERY_JSON|syntax-register ARTIFACT LICENSE|syntax-summary|syntax-probe SENTENCE|ewt-lexicon-register ARTIFACT LICENSE|ewt-lexicon-summary|ewt-lexicon-lookup SENTENCE|evidence-init ID|evidence-apply ID JSON|evidence-view ID|evidence-assess ID EVENT_JSON|evidence-hypotheses-register ID SET SPEC_JSON|evidence-next ID SET EXPERIMENTS_JSON|a7b-decode SENTENCE|discourse-observe-a7b ID SENTENCES_JSON|discourse-role-projection ID|discourse-resolve-proposals ID PROPOSAL_JSON|role-prior-register ARTIFACT LICENSE|role-prior-summary|role-prior-probe LEMMA|roleset-metadata-register ARTIFACT LICENSE|roleset-metadata-summary|roleset-metadata-lookup LEMMA|roleset-metadata-by-id ROLESET|a7c-negation SENTENCE|discourse-deduce ID QUERY_JSON|discourse-question ID QUESTION [CONFIRMED_ENTITY_KEY]|discourse-verify-witnesses ID QUERY_JSON RESULT_JSON|negation-scope-start ID|negation-scope-next ID|negation-scope-feedback ID EXPERIMENT true/false|negation-scope-challenge ID EXPERIMENT true/false|negation-scope-activate ID|negation-scope-status ID|negation-scope-simulate ID|negation-scope-apply ID FRAME_JSON WORLD_JSON|context-register ID DESCRIPTOR_JSON|context-bind WORLD CONTEXT LEDGER SOURCE_INDEX ATTESTATION|context-start ID LABEL WORLD CONTEXT TARGET_JSON|context-next ID|context-passive ID|context-feedback ID WORLD ENTITY LEDGER OBSERVATION|context-activate ID|context-member CONTEXT WORLD ENTITY LABEL TARGET_JSON|a7f-decode SENTENCE|a7f-semantics SENTENCE|role-document-observe ID SENTENCES_JSON|role-document-view ID|role-document-probe ID QUERY_JSON|boundary-start ID SPEC_JSON|boundary-world ID WORLD LEDGER SOURCE_INDEX|boundary-experiment ID SPEC_JSON|boundary-measure ID SPEC_JSON|boundary-status ID|boundary-next ID|boundary-activate ID|boundary-infer ID WORLD|boundary-bind ID WORLD|boundary-member ID WORLD ENTITY|a7b-gate INPUT_JSONL|a7f-eval INPUT_JSONL|snapshot-audit|ewt-lexicon-export-public OUT_JSON|snapshot-export-public-seed DEST_DB REVIEWED_SHA|a6-eval INPUT_JSONL|web [PORT]|serve";
 fn dispatch(store: &mut Store, request: &Value) -> Res<Value> {
     let get = |key: &str| -> Res<&str> {
         request[key]
@@ -89,7 +89,20 @@ fn dispatch(store: &mut Store, request: &Value) -> Res<Value> {
         "a7c-negation" => store.a7c_negation(get("sentence")?)?,
         "role-prior-summary" => store.role_prior_summary()?,
         "role-prior-probe" => store.role_prior_probe(get("lemma")?)?,
+        "roleset-metadata-summary" => store.roleset_metadata_summary()?,
+        "roleset-metadata-lookup" => store.roleset_metadata_lookup(get("lemma")?)?,
+        "roleset-metadata-by-id" => store.roleset_metadata_by_id(get("roleset")?)?,
         "discourse-deduce" => store.discourse_deduce(get("id")?,request["query"].clone())?,
+        "discourse-question" => store.discourse_question(get("id")?,get("question")?,request["confirmed"].as_str())?,
+        "discourse-verify-witnesses" => store.discourse_verify_witnesses(get("id")?,request["query"].clone(),request["result"].clone())?,
+        "negation-scope-start" => store.negation_scope_start(get("id")?)?,
+        "negation-scope-next" => store.negation_scope_next(get("id")?)?,
+        "negation-scope-status" => store.negation_scope_status(get("id")?)?,
+        "negation-scope-feedback" => store.negation_scope_feedback(get("id")?,get("experiment")?,request["truth"].as_bool().ok_or("truth must be boolean")?)?,
+        "negation-scope-challenge" => store.negation_scope_challenge(get("id")?,get("experiment")?,request["truth"].as_bool().ok_or("truth must be boolean")?)?,
+        "negation-scope-activate" => store.negation_scope_activate(get("id")?)?,
+        "negation-scope-simulate" => store.negation_scope_simulate(get("id")?)?,
+        "negation-scope-apply" => store.negation_scope_apply(get("id")?,request["frame"].clone(),request["world"].clone())?,
         "context-register" => store.context_register(get("id")?,request["descriptor"].clone())?,
         "context-bind" => store.context_bind(get("world")?,get("context")?,get("ledger")?,request["source_index"].as_u64().ok_or("source_index must be numeric")?.try_into()?,get("attestation")?)?,
         "context-start" => store.context_start(get("id")?,get("label")?,get("world")?,get("context")?,request["target"].clone())?,
@@ -98,6 +111,21 @@ fn dispatch(store: &mut Store, request: &Value) -> Res<Value> {
         "context-feedback" => store.context_feedback(get("id")?,get("world")?,get("entity")?,get("ledger")?,request["observation"].as_u64().ok_or("observation must be numeric")?.try_into()?,request["active"].as_bool().unwrap_or(true))?,
         "context-activate" => store.context_activate(get("id")?)?,
         "context-member" => store.context_member(get("context")?,get("world")?,get("entity")?,get("label")?,request["target"].clone())?,
+        "a7f-decode" => store.a7f_decode(get("sentence")?)?,
+        "a7f-semantics" => store.a7f_semantics(get("sentence")?)?,
+        "role-document-observe" => store.role_document_observe(get("id")?,serde_json::from_value(request["sentences"].clone())?)?,
+        "role-document-view" => store.role_document_view(get("id")?)?,
+        "role-document-probe" => store.role_document_probe(get("id")?,request["query"].clone())?,
+        "boundary-start" => store.boundary_start(get("id")?,request["spec"].clone())?,
+        "boundary-world" => store.boundary_world(get("id")?,get("world")?,get("ledger")?,request["source_index"].as_u64().ok_or("source_index numeric")?.try_into()?)?,
+        "boundary-experiment" => store.boundary_experiment(get("id")?,request["spec"].clone())?,
+        "boundary-measure" => store.boundary_measure(get("id")?,request["spec"].clone())?,
+        "boundary-status" => store.boundary_status(get("id")?)?,
+        "boundary-next" => store.boundary_next(get("id")?)?,
+        "boundary-activate" => store.boundary_activate(get("id")?)?,
+        "boundary-infer" => store.boundary_infer(get("id")?,get("world")?)?,
+        "boundary-bind" => store.boundary_bind(get("id")?,get("world")?)?,
+        "boundary-member" => store.boundary_member(get("id")?,get("world")?,get("entity")?)?,
         "chart-parse" => store.chart_parse(get("sentence")?)?,
         "chart-compare" => store.chart_compare(get("premise")?,get("hypothesis")?)?,
         "document-observe" => store.document_observe(get("id")?,serde_json::from_value(request["sentences"].clone())?)?,
@@ -202,6 +230,41 @@ fn main() -> Res<()> {
         }
         writer.flush()?;return store.close()
     }
+    if cmd=="a7f-eval" {
+        // Input-only independent human role evaluation. Project every actual
+        // raw decoder candidate without using gold, token indices or POS tags
+        // supplied externally. No graph mutations or lexical learning.
+        #[derive(serde::Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct InputRow{id:String,text:String}
+        let input=io::BufReader::new(fs::File::open(get(2)?)?);
+        let mut writer=io::stdout().lock();
+        let mut ids=std::collections::BTreeSet::new();
+        for line in input.lines(){
+            let row:InputRow=serde_json::from_str(&line?)?;
+            if !ids.insert(row.id.clone()){return Err("duplicate A7f evaluation input row".into())}
+            let actual=store.a7f_decode(&row.text)?;
+            let span=|v:&Value|->Res<Value>{
+                let lo=v["start_byte"].as_u64().ok_or("missing decoder span start")?;let hi=v["end_byte"].as_u64().ok_or("missing decoder span end")?;
+                let lo:usize=lo.try_into()?;let hi:usize=hi.try_into()?;
+                if lo>=hi||row.text.get(lo..hi)!=v["surface"].as_str(){return Err("decoder span does not match exact input".into())}
+                Ok(json!([lo,hi]))
+            };
+            let mut candidates=vec![];
+            for c in actual["candidates"].as_array().ok_or("missing actual candidates")?{
+                let mut args=vec![];
+                for a in c["arguments"].as_array().ok_or("missing actual role arguments")?{
+                    args.push(json!({"role":a["role"],"head":span(&a["mention"]["head"])?,"phrase":span(&a["mention"])?,"identity_resolved":a["mention"]["identity_resolved"]}));
+                }
+                let digest=format!("{:x}",<sha2::Sha256 as sha2::Digest>::digest(serde_json::to_vec(c)?));
+                candidates.push(json!({"lemma":c["predicate"]["lemma"],"roleset":c["roleset"],"voice":c["voice"],"predicate":span(&c["predicate"]["span"])?,"args":args,
+                    "candidate_sha256":digest,"support_documents":c["evidence"]["support_documents"],"world_commitment":c["world_commitment"]}));
+            }
+            let pred=json!({"id":row.id,"status":actual["status"],"reason":actual["reason"],"candidates":candidates,"selected_roleset":actual["selected_roleset"],"selected_role_mapping":actual["selected_role_mapping"],"world_commitment":actual["world_commitment"]});
+            writeln!(writer,"{}",serde_json::to_string(&pred)?)?;
+        }
+        writer.flush()?;return store.close()
+    }
     if cmd=="a6-eval" {
         // Test harness, actual integrated Store APIs. This entry point receives
         // only input rows, never gold worlds or labels. Use an isolated copy.
@@ -258,7 +321,21 @@ fn main() -> Res<()> {
         "role-prior-register" => store.role_prior_register(Path::new(get(2)?),Path::new(get(3)?))?,
         "role-prior-summary" => store.role_prior_summary()?,
         "role-prior-probe" => store.role_prior_probe(get(2)?)?,
+        "roleset-metadata-register" => store.roleset_metadata_register(Path::new(get(2)?),Path::new(get(3)?))?,
+        "roleset-metadata-summary" => store.roleset_metadata_summary()?,
+        "roleset-metadata-lookup" => store.roleset_metadata_lookup(get(2)?)?,
+        "roleset-metadata-by-id" => store.roleset_metadata_by_id(get(2)?)?,
         "discourse-deduce" => store.discourse_deduce(get(2)?,read(get(3)?)?)?,
+        "discourse-question" => store.discourse_question(get(2)?,get(3)?,args.get(4).map(String::as_str))?,
+        "discourse-verify-witnesses" => store.discourse_verify_witnesses(get(2)?,read(get(3)?)?,read(get(4)?)?)?,
+        "negation-scope-start" => store.negation_scope_start(get(2)?)?,
+        "negation-scope-next" => store.negation_scope_next(get(2)?)?,
+        "negation-scope-status" => store.negation_scope_status(get(2)?)?,
+        "negation-scope-feedback" => store.negation_scope_feedback(get(2)?,get(3)?,get(4)?.parse()?)?,
+        "negation-scope-challenge" => store.negation_scope_challenge(get(2)?,get(3)?,get(4)?.parse()?)?,
+        "negation-scope-activate" => store.negation_scope_activate(get(2)?)?,
+        "negation-scope-simulate" => store.negation_scope_simulate(get(2)?)?,
+        "negation-scope-apply" => store.negation_scope_apply(get(2)?,read(get(3)?)?,read(get(4)?)?)?,
         "context-register" => store.context_register(get(2)?,read(get(3)?)?)?,
         "context-bind" => store.context_bind(get(2)?,get(3)?,get(4)?,get(5)?.parse()?,get(6)?)?,
         "context-start" => store.context_start(get(2)?,get(3)?,get(4)?,get(5)?,read(get(6)?)?)?,
@@ -267,6 +344,21 @@ fn main() -> Res<()> {
         "context-feedback" => store.context_feedback(get(2)?,get(3)?,get(4)?,get(5)?,get(6)?.parse()?,true)?,
         "context-activate" => store.context_activate(get(2)?)?,
         "context-member" => store.context_member(get(2)?,get(3)?,get(4)?,get(5)?,read(get(6)?)?)?,
+        "a7f-decode" => store.a7f_decode(get(2)?)?,
+        "a7f-semantics" => store.a7f_semantics(get(2)?)?,
+        "role-document-observe" => store.role_document_observe(get(2)?,read(get(3)?)?)?,
+        "role-document-view" => store.role_document_view(get(2)?)?,
+        "role-document-probe" => store.role_document_probe(get(2)?,read(get(3)?)?)?,
+        "boundary-start" => store.boundary_start(get(2)?,read(get(3)?)?)?,
+        "boundary-world" => store.boundary_world(get(2)?,get(3)?,get(4)?,get(5)?.parse()?)?,
+        "boundary-experiment" => store.boundary_experiment(get(2)?,read(get(3)?)?)?,
+        "boundary-measure" => store.boundary_measure(get(2)?,read(get(3)?)?)?,
+        "boundary-status" => store.boundary_status(get(2)?)?,
+        "boundary-next" => store.boundary_next(get(2)?)?,
+        "boundary-activate" => store.boundary_activate(get(2)?)?,
+        "boundary-infer" => store.boundary_infer(get(2)?,get(3)?)?,
+        "boundary-bind" => store.boundary_bind(get(2)?,get(3)?)?,
+        "boundary-member" => store.boundary_member(get(2)?,get(3)?,get(4)?)?,
         "chart-register" => store.chart_register(Path::new(get(2)?))?,
         "chart-parse" => store.chart_parse(get(2)?)?,
         "chart-compare" => store.chart_compare(get(2)?,get(3)?)?,

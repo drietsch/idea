@@ -11,17 +11,17 @@ const MAX_MATCHES:usize=256;
 const SYNTAX_SOURCE:&str="source:ewt-syntax-a7";
 const LEX_SOURCE:&str="source:ewt-lexicon-a7b";
 #[derive(Clone,Debug,PartialEq,Eq,PartialOrd,Ord,Serialize)]
-struct Class{upos:String,verb_form:Option<String>}
+pub(super) struct Class{pub(super) upos:String,pub(super) verb_form:Option<String>}
 impl Class{
     fn from(v:&Value)->Option<Self>{Some(Self{upos:v["upos"].as_str()?.into(),verb_form:v["morph"]["VerbForm"].as_str().map(str::to_owned)})}
-    fn nominal(&self)->bool{matches!(self.upos.as_str(),"NOUN"|"PROPN"|"PRON")}
+    pub(super) fn nominal(&self)->bool{matches!(self.upos.as_str(),"NOUN"|"PROPN"|"PRON")}
 }
 #[derive(Clone,Debug,PartialEq,Eq,PartialOrd,Ord,Serialize)]
-struct Slot{side:String,relation:String,class:Class}
+pub(super) struct Slot{pub(super) side:String,pub(super) relation:String,pub(super) class:Class}
 #[derive(Clone,Debug,PartialEq,Eq,PartialOrd,Ord,Serialize)]
-struct Shape{head:Class,children:Vec<Slot>}
+pub(super) struct Shape{pub(super) head:Class,pub(super) children:Vec<Slot>}
 #[derive(Clone,Debug,Default)]
-struct Support{ordinals:BTreeSet<usize>,documents:BTreeSet<String>,sentences:BTreeSet<String>,occurrences:u64}
+pub(super) struct Support{pub(super) ordinals:BTreeSet<usize>,pub(super) documents:BTreeSet<String>,pub(super) sentences:BTreeSet<String>,pub(super) occurrences:u64}
 impl Support{
     fn add(&mut self,ordinal:usize,row:&Value)->Res<()>{
         self.ordinals.insert(ordinal);
@@ -33,22 +33,24 @@ impl Support{
         }
         Ok(())
     }
-    fn value(&self)->Value{json!({"source":SYNTAX_SOURCE,"pattern_ordinals":self.ordinals,
+    pub(super) fn value(&self)->Value{json!({"source":SYNTAX_SOURCE,"pattern_ordinals":self.ordinals,
         "documents":self.documents.len(),"sentences":self.sentences.len(),"occurrences":self.occurrences,
         "projection":"UPOS + VerbForm + ordered dependency relation/side; all other source morphology retained in source records, not inferred here"})}
 }
-fn base(r:&str)->&str{r.split(':').next().unwrap_or(r)}
-fn event_argument(r:&str)->bool{matches!(base(r),"nsubj"|"obj"|"iobj"|"obl")}
+pub(super) fn base(r:&str)->&str{r.split(':').next().unwrap_or(r)}
+pub(super) fn event_argument(r:&str)->bool{matches!(base(r),"nsubj"|"obj"|"iobj"|"obl")}
 /// The projected shape is induced from observed patterns, never a hand-coded
 /// mapping of syntactic position to semantic roles. Unsupported scope and
 /// clausal/subordinate slots are excluded from this bounded event slice.
 pub(super) struct A7bSyntaxIndex{
     events:Vec<(Shape,Support)>,
+    pub(super) generic_events:Vec<(Shape,Support)>,
     nominals:BTreeMap<String,Vec<(Shape,Support)>>,
 }
 impl A7bSyntaxIndex{
     pub(super) fn from_patterns(patterns:&[Value])->Res<Self>{
         let mut events=BTreeMap::<Shape,Support>::new();
+        let mut generic_events=BTreeMap::<Shape,Support>::new();
         let mut nominal=BTreeMap::<Shape,Support>::new();
         for (ordinal,r) in patterns.iter().enumerate(){
             let p=&r["pattern"];
@@ -68,6 +70,12 @@ impl A7bSyntaxIndex{
                     shape.children.iter().any(|s|!(event_argument(&s.relation)&&s.class.nominal()||base(&s.relation)=="aux"&&s.class.upos=="AUX")){
                     continue;
                 }
+                // Independent A7f projection: preserve each source relation,
+                // side and verb/auxiliary form, but generalize observed nominal
+                // UPOS to one nominal class. A7b exact events remain unchanged.
+                let mut generic=shape.clone();
+                for slot in &mut generic.children{if slot.class.nominal(){slot.class.upos="NOMINAL".into();slot.class.verb_form=None;}}
+                generic_events.entry(generic).or_default().add(ordinal,r)?;
                 events.entry(shape).or_default().add(ordinal,r)?;
             }else{
                 // Local nominal phrases from actual learned nominal shapes.
@@ -83,15 +91,16 @@ impl A7bSyntaxIndex{
         let mut nominals=BTreeMap::<String,Vec<(Shape,Support)>>::new();
         for (s,e) in nominal.into_iter().filter(|(_,e)|e.documents.len()>=2){nominals.entry(s.head.upos.clone()).or_default().push((s,e));}
         if events.is_empty()||nominals.is_empty(){return Err("no multi-document syntax projections".into())}
-        Ok(Self{events,nominals})
+        let generic_events=generic_events.into_iter().filter(|(_,e)|e.documents.len()>=2).collect();
+        Ok(Self{events,nominals,generic_events})
     }
 }
 #[derive(Clone,Debug)]
-struct Token{index:usize,surface:String,start:usize,end:usize,lex:Vec<Lex>}
+pub(super) struct Token{pub(super) index:usize,pub(super) surface:String,pub(super) start:usize,pub(super) end:usize,pub(super) lex:Vec<Lex>}
 #[derive(Clone,Debug,Serialize)]
-struct Lex{upos:String,lemma:String,verb_form:Option<String>,unseen_name:bool,source:String,reading:Value,evidence:Value}
+pub(super) struct Lex{pub(super) upos:String,pub(super) lemma:String,pub(super) verb_form:Option<String>,pub(super) unseen_name:bool,pub(super) source:String,pub(super) reading:Value,pub(super) evidence:Value}
 fn unsigned(v:&Value)->Option<usize>{v.as_u64()?.try_into().ok()}
-fn lexical_tokens(sentence:&str,lattice:&Value)->Res<Vec<Token>>{
+pub(super) fn lexical_tokens(sentence:&str,lattice:&Value)->Res<Vec<Token>>{
     if lattice["text"].as_str()!=Some(sentence){return Err("EWT lexical lattice input mismatch".into())}
     let tokens=super::chart::token_spans(sentence);
     let spans=lattice["span_lattice"].as_array().ok_or("missing EWT span lattice")?;
@@ -131,15 +140,15 @@ fn lexical_tokens(sentence:&str,lattice:&Value)->Res<Vec<Token>>{
         Ok(Token{index,surface,start,end,lex})
     }).collect()
 }
-fn options(t:&Token,c:&Class,allow_unseen:bool)->Vec<Lex>{
+pub(super) fn options(t:&Token,c:&Class,allow_unseen:bool)->Vec<Lex>{
     t.lex.iter().filter(|l|l.upos==c.upos&&(allow_unseen||!l.unseen_name)&&
         c.verb_form.as_ref().is_none_or(|v|l.verb_form.as_ref()==Some(v))).cloned().collect()
 }
 #[derive(Clone,Debug,Serialize)]
-struct Binding{token:usize,class:Class,relation:String,lexical_options:Vec<Lex>,nominal_head:bool}
+pub(super) struct Binding{pub(super) token:usize,pub(super) class:Class,pub(super) relation:String,pub(super) lexical_options:Vec<Lex>,pub(super) nominal_head:bool}
 #[derive(Clone,Debug,Serialize)]
-struct NominalMatch{head:usize,end:usize,bindings:Vec<Binding>,shape:Shape,evidence:Value}
-fn nominal_matches(index:&A7bSyntaxIndex,ts:&[Token],start:usize,class:&Class,rel:&str)->Vec<NominalMatch>{
+pub(super) struct NominalMatch{pub(super) head:usize,pub(super) end:usize,pub(super) bindings:Vec<Binding>,pub(super) shape:Shape,pub(super) evidence:Value}
+pub(super) fn nominal_matches(index:&A7bSyntaxIndex,ts:&[Token],start:usize,class:&Class,rel:&str)->Vec<NominalMatch>{
     let Some(shapes)=index.nominals.get(&class.upos)else{return vec![]};
     let mut out=vec![];
     for (shape,e) in shapes{

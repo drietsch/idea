@@ -187,6 +187,60 @@ $('a7b-form').onsubmit=e=>{e.preventDefault();run(async()=>{
  for(const h of r.a7b_decoder?.name_hypotheses||[])card.append(el('p','hint',h.surface+' · local name candidate; identity unresolved'));
  const d=el('details');d.append(el('summary',null,'Exact acquired grammar and semantic provenance'),el('pre','explain-data',JSON.stringify(r,null,2)));card.append(d);n.append(card)
 })};
+$('a7f-form').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const r=await api('a7f-semantics',{sentence:$('a7f-sentence').value});
+ const n=$('a7f-result');n.replaceChildren();const card=el('div','question-card');
+ card.append(el('div','learn-label',String(r.status).replaceAll('_',' ')));
+ for(const c of r.candidates||[]){
+   card.append(el('h4',null,c.roleset+' · '+(c.roleset_metadata?.name||c.predicate.lemma)+' · '+c.voice.replaceAll('_',' ')),
+     el('p','hint',c.evidence.support_documents+' source documents'));
+   for(const a of c.arguments||[]){
+     const desc=(a.role_description_candidates||[]).map(x=>x.description).filter(Boolean).join(' / ');
+     const themes=(a.thematic_labels||[]).join(' / ');
+     card.append(el('p',null,a.qualified_role+' · '+a.mention.surface+(desc?' · '+desc:'')+(themes?' · '+themes+' (candidate)':'')));
+   }
+ }
+ card.append(el('p','hint','Alternative senses, thematic labels and mention IDs remain candidates. None establishes a world fact.'));
+ const d=el('details');d.append(el('summary',null,'Exact acquired roleset and lexical metadata evidence'),el('pre','explain-data',JSON.stringify(r,null,2)));card.append(d);n.append(card)
+})};
+function showRoleDocument(r){
+ const s=r.snapshot||r,n=$('role-document-result');n.replaceChildren();const card=el('div','question-card');
+ card.append(el('div','learn-label',s.events.length+' candidate event nodes · '+s.mentions.length+' local mentions'));
+ for(const ev of s.events.slice(0,20)){
+    card.append(el('h4',null,ev.roleset+' · '+ev.decoder_status.replaceAll('_',' ')));
+    for(const a of ev.arguments)card.append(el('p',null,a.qualified_role+' · '+a.phrase.surface));
+ }
+ card.append(el('p','hint','Same spelling never merges mentions. Each compatible event mapping is preserved.'));
+ const d=el('details');d.append(el('summary',null,'Persistent graph snapshot'),el('pre','explain-data',JSON.stringify(s,null,2)));card.append(d);n.append(card)
+}
+$('role-document-form').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const id=$('role-document-id').value.trim(),sentences=$('role-document-sentences').value.split(/\r?\n/).filter(x=>x.trim());
+ showRoleDocument(await api('role-document-observe',{id,sentences}));await refresh()
+})};
+$('role-document-restore').onclick=()=>run(async()=>showRoleDocument(await api('role-document-view',{id:$('role-document-id').value.trim()})));
+$('negation-scope-form').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const r=await api('negation-scope-simulate',{id:$('negation-scope-id').value.trim()});semanticResult('negation-scope-result',r);await refresh()
+})};
+$('negation-scope-inspect').onclick=()=>run(async()=>semanticResult('negation-scope-result',await api('negation-scope-status',{id:$('negation-scope-id').value.trim()})));
+$('raw-question-form').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const id=$('discourse-query-id').value.trim(),question=$('raw-question-input').value;
+ const confirmed=$('raw-question-confirmed').value.trim()||null;
+ const r=await api('discourse-question',{id,question,confirmed});
+ const n=$('raw-question-result');n.replaceChildren();const card=el('div','question-card');
+ card.append(el('div','learn-label',String(r.status).replaceAll('_',' ')));
+ if(r.status==='reference_confirmation_required'){
+    card.append(el('p','hint','Choose an explicit document-local identity candidate before execution.'));
+    for(const c of r.grounding?.candidates||[]){
+      const button=el('button','outline',c.entity);button.onclick=()=>{$('raw-question-confirmed').value=c.entity};card.append(button);
+    }
+ }
+ for(const a of r.execution?.answers||[])card.append(el('p',null,'Candidate answer · '+a.selected.answer));
+ for(const a of r.class_execution?.answer_entities||[])card.append(el('p',null,'Candidate answer · '+a));
+ if(r.proof_verification?.verified_positive_witnesses!==undefined)card.append(el('p','hint',r.proof_verification.verified_positive_witnesses+' independently verified positive witness(es)'));
+ card.append(el('p','hint','Passage claims only; unresolved references and unverified scope stay unresolved.'));
+ const d=el('details');d.append(el('summary',null,'Compiled query, class evidence and witness receipts'),el('pre','explain-data',JSON.stringify(r,null,2)));card.append(d);n.append(card)
+})};
+$('boundary-form').onsubmit=e=>{e.preventDefault();run(async()=>semanticResult('boundary-result',await api('boundary-status',{id:$('boundary-id').value.trim()})))};
 $('negation-form').onsubmit=e=>{e.preventDefault();run(async()=>{
  const r=await api('a7c-negation',{sentence:$('negation-sentence').value});
  const n=$('negation-result');n.replaceChildren();const card=el('div','question-card');

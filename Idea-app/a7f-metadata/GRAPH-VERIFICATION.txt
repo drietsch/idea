@@ -1,0 +1,4 @@
+Actual registered private source test: idea::roleset_metadata::tests::official_metadata_companion_opt_in_cold_roundtrip ... ok
+Result: 1 passed; 0 failed (41.61s).
+Checks: source archive/license/artifact fingerprints; Grafeo graph build; exact canonical cold reconstruction; original explicit role links and unknown mapping version; distinct modifier role labels; incomplete role link; unknown roleset behavior; close/reopen summary and lookup equality; exact batched roleset lookup.
+No example sentences or world facts retained. Disposable graph removed after verification.

@@ -93,11 +93,29 @@
       <button class="primary" type="submit">Decode acquired grammar</button>
     </form>
     <div id="a7b-result" class="teach-state" aria-live="polite"><div class="empty">Candidate grammatical and semantic event reading; unsupported input stays unresolved.</div></div>
+    <form class="observe-form" id="a7f-form">
+      <label>Raw sentence<input id="a7f-sentence" required maxlength="512"></label>
+      <button class="primary" type="submit">Decode acquired roleset meaning</button>
+    </form>
+    <div id="a7f-result" class="teach-state" aria-live="polite"><div class="empty">Observed argument frames, sense-specific descriptions and alternative thematic links.</div></div>
+    <form class="observe-form" id="role-document-form">
+      <label>Roleset document ID<input id="role-document-id" required maxlength="160"></label>
+      <label>Sentences, one per line<textarea id="role-document-sentences" maxlength="16000" rows="3" required></textarea></label>
+      <button class="primary" type="submit">Persist role candidates</button>
+      <button class="outline" type="button" id="role-document-restore">View persisted role candidates</button>
+    </form>
+    <div id="role-document-result" class="teach-state" aria-live="polite"><div class="empty">Alternative event and mention nodes, not asserted identities.</div></div>
     <form class="observe-form" id="negation-form">
       <label>Sentence with a negative cue<input id="negation-sentence" required maxlength="512"></label>
       <button class="primary" type="submit">Inspect negation and possible scope</button>
     </form>
     <div id="negation-result" class="teach-state" aria-live="polite"><div class="empty">Negative morphology and attachment candidates are separate from logical polarity.</div></div>
+    <form class="observe-form" id="negation-scope-form">
+      <label>Controlled scope inquiry ID<input id="negation-scope-id" required maxlength="160" placeholder="scope-lab"></label>
+      <button class="primary" type="submit">Run controlled scope acquisition</button>
+      <button class="outline" type="button" id="negation-scope-inspect">Inspect persistent scope procedure</button>
+    </form>
+    <div id="negation-scope-result" class="teach-state" aria-live="polite"><div class="empty">Simulated operational observations only. Raw English boundary acquisition remains separate.</div></div>
     <div class="divider"></div>
     <div class="panel-head"><div><h2>Discourse graph</h2><p>Persistent candidate claims, document-relative entities, evidence spans, and explicit unresolved references.</p></div></div>
     <form class="observe-form" id="discourse-form">
@@ -122,6 +140,12 @@
       <button class="primary" type="submit">Execute claim deduction</button>
     </form>
     <div id="deduction-result" class="teach-state" aria-live="polite"><div class="empty">Conjunctions over resolved local entities; proof evidence stays linked to passage claims.</div></div>
+    <form class="observe-form" id="raw-question-form">
+      <label>English question<input id="raw-question-input" maxlength="512" required placeholder="Who helped a dog?"></label>
+      <label>Confirmed local entity key (optional)<input id="raw-question-confirmed" maxlength="256"></label>
+      <button class="primary" type="submit">Compile question and verify witnesses</button>
+    </form>
+    <div id="raw-question-result" class="teach-state" aria-live="polite"><div class="empty">Ask about the selected discourse ID. Matching names alone do not confirm identity.</div></div>
     <div class="divider"></div>
     <div class="panel-head"><div><h2>Evidence and revision</h2><p>Inspect independently supplied observations, passage links and immutable corrections. Source attestation is not inferred from text.</p></div></div>
     <form class="observe-form" id="evidence-form">
@@ -134,6 +158,11 @@
       <button class="primary" type="submit">Assess evidence for event</button>
     </form>
     <div id="evidence-assess-result" class="teach-state" aria-live="polite"><div class="empty">Supported, refuted, conflicting, or unknown.</div></div>
+    <form class="observe-form" id="boundary-form">
+      <label>Context boundary inquiry ID<input id="boundary-id" required maxlength="160"></label>
+      <button class="primary" type="submit">Inspect acquired boundary</button>
+    </form>
+    <div id="boundary-result" class="teach-state" aria-live="polite"><div class="empty">Observed feature boundaries, alternative hypotheses, applicability and revisions.</div></div>
   </section>
   <section id="teach-panel" class="panel">
     <div class="panel-head"><div><h2>Teach a concept</h2><p>Evidence, not memorized answers, guides the next question.</p></div></div>
