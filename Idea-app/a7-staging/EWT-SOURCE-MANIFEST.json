@@ -1,0 +1,65 @@
+{
+  "canonical_serialization": "serde_json compact Memory struct + BTreeMap/BTreeSet ordering; source sentence/document IDs SHA-256 qualified with source, commit and split; physical JSON file hash equals canonical digest",
+  "cold_rebuild_byte_equal": true,
+  "commit": "b7711cce01cdd4f5fcc0a8199b8a50d951b16c0c",
+  "dev_or_test_accessed": false,
+  "exposure_delta": {
+    "commit": "b7711cce01cdd4f5fcc0a8199b8a50d951b16c0c",
+    "count": 26623,
+    "document_group_count": 540,
+    "id_count": 31092,
+    "normalization": "Python Unicode casefold, whitespace removal and alphanumeric-only; sentence, paragraph, document text; raw and source-qualified ID hashes",
+    "sentence_count": 12544,
+    "source": "UniversalDependencies/UD_English-EWT",
+    "source_sha256": "d68e06122a702464c613076523d56740f047e5bbe89dd90ec32737e04d952143",
+    "split": "train"
+  },
+  "meaning_grounded": false,
+  "metadata_recorded_utc": "2026-12-25T13:46:57.033707+00:00",
+  "only_files_retrieved": [
+    "README.md",
+    "LICENSE.txt",
+    "en_ewt-ud-train.conllu"
+  ],
+  "pinned_sha256": {
+    "LICENSE.txt": "b3d1b0f4c6ae151f7eb78738f46ebd5ee140f8a7f76501ba26af123140d35ae7",
+    "README.md": "c2dc7edaf5937d18cb3ff142410fde7460e32faa69b2bd0a041abc3f957da281",
+    "en_ewt-ud-train.conllu": "d68e06122a702464c613076523d56740f047e5bbe89dd90ec32737e04d952143"
+  },
+  "private_artifacts": {
+    "exposure-delta.json.gz": "52dc7041168b9b028078cca6bb5b59ae9838b0f478e3833f0fefd81212d90b5a",
+    "rebuilt-memory.json": "2065276ffed1710174a61fc002bd4b6039a353e00698a0509b8441715942acb2",
+    "syntax-memory.json": "2065276ffed1710174a61fc002bd4b6039a353e00698a0509b8441715942acb2"
+  },
+  "release_tag": "r2.18",
+  "repository": "https://github.com/UniversalDependencies/UD_English-EWT",
+  "schema": "idea-a7-source-manifest-v1",
+  "source_artifacts": {
+    "EWT-LICENSE.txt": "b3d1b0f4c6ae151f7eb78738f46ebd5ee140f8a7f76501ba26af123140d35ae7",
+    "EWT-TRAINING-SUMMARY.json": "9650b0dd6cdd4b8931df9508552cf4ffbf31cb7b9f0368b6c7d365d7012679c3",
+    "ewt-trainer/Cargo.lock": "f164d89fa783ec414dd6f13148054c5178764396da5b1d6cdb76513154a3b730",
+    "ewt-trainer/Cargo.toml": "897859942085bf73fcc69fa965101ce47fffcae097d2264589aed1c29fed7dbc",
+    "ewt-trainer/src/main.rs": "1c674dd3037a5b64c5dc9cb943107f11a9bbdf9b7360927d7d3532f9940cf68a",
+    "ewt_exposure.py": "68fb92697f7e53f28b5a61cf4008a77999f79ff994734a2da6c8fba3cd01f390"
+  },
+  "source_license": {
+    "annotation_and_database_rights": "CC BY-SA 4.0",
+    "attribution": "Universal Dependencies English Web Treebank, annotations copyright 2013\u20132021 The Board of Trustees of The Leland Stanford Junior University; see pinned README for contributors and source citations.",
+    "underlying_text_rights": "Underlying source texts have separate rights (some public domain; portions copyright original rights holders). Detailed corpus and derived annotation pattern inventory remain private. Any later licensed redistribution of adapted annotation material requires attribution and compliance with CC BY-SA 4.0 and separate underlying text rights."
+  },
+  "source_urls": {
+    "LICENSE.txt": "https://raw.githubusercontent.com/UniversalDependencies/UD_English-EWT/b7711cce01cdd4f5fcc0a8199b8a50d951b16c0c/LICENSE.txt",
+    "README.md": "https://raw.githubusercontent.com/UniversalDependencies/UD_English-EWT/b7711cce01cdd4f5fcc0a8199b8a50d951b16c0c/README.md",
+    "en_ewt-ud-train.conllu": "https://raw.githubusercontent.com/UniversalDependencies/UD_English-EWT/b7711cce01cdd4f5fcc0a8199b8a50d951b16c0c/en_ewt-ud-train.conllu"
+  },
+  "split": "train",
+  "tag_observed_ref": "b7711cce01cdd4f5fcc0a8199b8a50d951b16c0c refs/tags/r2.18",
+  "tag_verified_command": "git ls-remote https://github.com/UniversalDependencies/UD_English-EWT.git 'refs/tags/r2.18*'",
+  "training_inventory": {
+    "basic_tokens": 204578,
+    "documents": 540,
+    "empty_enhanced_nodes": 37,
+    "multiword_wrappers": 2614,
+    "sentences": 12544
+  }
+}

@@ -3,6 +3,11 @@
 mod concept;
 mod chart;
 mod event;
+mod syntax;
+#[allow(dead_code)]
+mod discourse;
+mod discourse_adapter;
+mod discourse_store;
 pub mod reading;
 #[allow(dead_code)]
 #[path = "../bin/phase45_coordination.rs"]

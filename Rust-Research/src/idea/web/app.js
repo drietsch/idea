@@ -101,6 +101,7 @@ function semanticResult(id,result){
  card.append(el('div','learn-label',String(state).replaceAll('_',' ')));
  if(result.answer!==null&&result.answer!==undefined)card.append(el('h3',null,typeof result.answer==='object'?JSON.stringify(result.answer):String(result.answer)));
  if(result.proposed_answer!==null&&result.proposed_answer!==undefined)card.append(el('h3',null,'Possible answer: '+String(result.proposed_answer)));
+ if(result.witness?.entity_id!==undefined)card.append(el('h3',null,result.witness.role+' · entity '+result.witness.entity_id));
  if(Number.isInteger(result.accepted))card.append(el('p',null,result.accepted+' sentence claims projected; '+result.abstained+' withheld.'));
  const groups=[['Candidate graph',result.meaning_graph||result.atoms],['Premise graph',result.premise_parse?.meaning_graph],['Hypothesis graph',result.hypothesis_parse?.meaning_graph],['Query graph',result.query_parse?.meaning_graph]];
  for(const [label,atoms] of groups){if(!Array.isArray(atoms)||!atoms.length)continue;card.append(el('h4',null,label));const list=el('div','facts');for(const a of atoms){
@@ -120,6 +121,42 @@ $('document-form').onsubmit=e=>{e.preventDefault();run(async()=>{
 })};
 $('document-query-form').onsubmit=e=>{e.preventDefault();run(async()=>{
  const r=await api('document-query',{id:$('document-query-id').value.trim(),question:$('document-question').value.trim()});semanticResult('document-result',r)
+})};
+$('syntax-form').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const r=await api('syntax-probe',{sentence:$('syntax-sentence').value});
+ const n=$('syntax-result');n.replaceChildren();const card=el('div','question-card');
+ card.append(el('div','learn-label',String(r.status).replaceAll('_',' ')));
+ for(const p of r.probes||[]){
+   card.append(el('h4',null,p.token.surface+' · '+p.total_candidates+' observed patterns'));
+   for(const c of p.candidates.slice(0,4)){
+     card.append(el('p',null,c.pattern.family.replaceAll('_',' ')+' · '+c.support_documents+' source documents · '+c.occurrences+' occurrences'));
+   }
+ }
+ card.append(el('p','hint','Syntax evidence does not establish semantic scope, role or reference.'));
+ const d=el('details');d.append(el('summary',null,'Exact syntax evidence'),el('pre','explain-data',JSON.stringify(r,null,2)));card.append(d);n.append(card)
+})};
+function showDiscourse(r){
+ const s=r.snapshot||r,n=$('discourse-result');n.replaceChildren();const card=el('div','question-card');
+ card.append(el('div','learn-label','Passage candidates only'),el('p',null,s.accepted_sentences+' accepted · '+s.conditional_sentences+' conditional · '+s.abstained_sentences+' withheld'));
+ for(const e of s.entities||[])card.append(el('p',null,'Entity '+e.entity_id+' · '+e.aliases.map(x=>x.text).join(', ')));
+ for(const c of s.claims||[]){
+   const text=['agent','theme','recipient'].filter(k=>c[k]).map(k=>k+': '+(c[k].resolved!==null?c[k].resolved:'unresolved ['+c[k].candidates.join(', ')+']')).join(' · ');
+   card.append(el('h4',null,c.predicate),el('p',null,text))
+ }
+ for(const r of s.rejections||[])card.append(el('p','hint','Withheld sentence '+(r.sentence_index+1)+': '+r.reason.replaceAll('_',' ')));
+ const d=el('details');d.append(el('summary',null,'Persistent graph and byte spans'),el('pre','explain-data',JSON.stringify(s,null,2)));card.append(d);n.append(card)
+}
+$('discourse-form').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const id=$('discourse-id').value.trim(),sentences=$('discourse-sentences').value.split(/\r?\n/).filter(x=>x.trim());
+ const r=await api('discourse-observe',{id,sentences});$('discourse-query-id').value=id;showDiscourse(r);await refresh()
+})};
+$('discourse-restore').onclick=()=>run(async()=>{
+ const id=$('discourse-id').value.trim();const r=await api('discourse-view',{id});$('discourse-query-id').value=id;showDiscourse(r)
+});
+$('discourse-query-form').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const slot=id=>{const s=$(id).value.trim();return /^\d+$/.test(s)?Number(s):(s||'any')};
+ const r=await api('discourse-query',{id:$('discourse-query-id').value.trim(),query:{predicate:$('discourse-predicate').value.trim(),agent:slot('discourse-agent'),theme:slot('discourse-theme'),recipient:slot('discourse-recipient')}});
+ semanticResult('discourse-query-result',r)
 })};
 function factView(f){
  const box=el('div','facts');for(const[k,v]of Object.entries(f||{})){const item=el('div');item.append(el('span',null,k),el('strong',null,v===null?'unknown':String(v)));box.append(item)}return box;

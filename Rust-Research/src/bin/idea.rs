@@ -11,7 +11,7 @@ use std::{
 fn read<T: serde::de::DeserializeOwned>(p: &str) -> Res<T> {
     Ok(serde_json::from_slice(&fs::read(p)?)?)
 }
-const USAGE: &str = "idea DB init|import COORD_MEMORY GRAPH_MEMORY|observe ID WORLD_JSON|ask ID QUESTION|inspect|explain KEY|start ID CONNECTOR POOL_JSON|invent ID CONNECTOR ATTR1 ATTR2|next ID|feedback ID EXPERIMENT true/false|activate ID|scope-invent ID CONNECTOR|scope-next ID|scope-feedback ID EXPERIMENT true/false|scope-activate ID|concept-start ID LABEL WORLD|concept-next ID|concept-passive ID|concept-feedback ID WORLD ENTITY true/false|concept-activate ID|concept-member WORLD ENTITY LABEL|concept-relation CHILD PARENT|wordnet-register DIR|wordnet-preteach DIR|define WORD|wordnet-candidates DIR LEFT RIGHT|read CONTEXT QUESTION|reading-train JSONL SOURCE|reading-batch JSONL|chart-register DIR|chart-parse SENTENCE|chart-compare PREMISE HYPOTHESIS|document-observe ID SENTENCES_JSON|document-query ID QUESTION|a6-eval INPUT_JSONL|web [PORT]|serve";
+const USAGE: &str = "idea DB init|import COORD_MEMORY GRAPH_MEMORY|observe ID WORLD_JSON|ask ID QUESTION|inspect|explain KEY|start ID CONNECTOR POOL_JSON|invent ID CONNECTOR ATTR1 ATTR2|next ID|feedback ID EXPERIMENT true/false|activate ID|scope-invent ID CONNECTOR|scope-next ID|scope-feedback ID EXPERIMENT true/false|scope-activate ID|concept-start ID LABEL WORLD|concept-next ID|concept-passive ID|concept-feedback ID WORLD ENTITY true/false|concept-activate ID|concept-member WORLD ENTITY LABEL|concept-relation CHILD PARENT|wordnet-register DIR|wordnet-preteach DIR|define WORD|wordnet-candidates DIR LEFT RIGHT|read CONTEXT QUESTION|reading-train JSONL SOURCE|reading-batch JSONL|chart-register DIR|chart-parse SENTENCE|chart-compare PREMISE HYPOTHESIS|document-observe ID SENTENCES_JSON|document-query ID QUESTION|discourse-observe ID SENTENCES_JSON|discourse-view ID|discourse-query ID QUERY_JSON|syntax-register ARTIFACT LICENSE|syntax-summary|syntax-probe SENTENCE|a6-eval INPUT_JSONL|web [PORT]|serve";
 fn dispatch(store: &mut Store, request: &Value) -> Res<Value> {
     let get = |key: &str| -> Res<&str> {
         request[key]
@@ -69,6 +69,11 @@ fn dispatch(store: &mut Store, request: &Value) -> Res<Value> {
         "wordnet-register" => store.wordnet_register(Path::new(get("dir")?))?,
         "define" => store.define(get("word")?)?,
         "read" => store.read_question(get("context")?, get("question")?)?,
+        "discourse-observe" => store.discourse_observe(get("id")?,serde_json::from_value(request["sentences"].clone())?)?,
+        "discourse-view" => store.discourse_view(get("id")?)?,
+        "discourse-query" => store.discourse_query(get("id")?,request["query"].clone())?,
+        "syntax-summary" => store.syntax_summary()?,
+        "syntax-probe" => store.syntax_probe(get("sentence")?)?,
         "chart-parse" => store.chart_parse(get("sentence")?)?,
         "chart-compare" => store.chart_compare(get("premise")?,get("hypothesis")?)?,
         "document-observe" => store.document_observe(get("id")?,serde_json::from_value(request["sentences"].clone())?)?,
@@ -166,6 +171,12 @@ fn main() -> Res<()> {
     let out = match cmd {
         "reading-train" => store.reading_train(io::BufReader::new(fs::File::open(get(2)?)?),get(3)?)?,
         "read" => store.read_question(get(2)?,get(3)?)?,
+        "discourse-observe" => store.discourse_observe(get(2)?,read(get(3)?)?)?,
+        "discourse-view" => store.discourse_view(get(2)?)?,
+        "discourse-query" => store.discourse_query(get(2)?,read(get(3)?)?)?,
+        "syntax-register" => store.syntax_register(Path::new(get(2)?),Path::new(get(3)?))?,
+        "syntax-summary" => store.syntax_summary()?,
+        "syntax-probe" => store.syntax_probe(get(2)?)?,
         "chart-register" => store.chart_register(Path::new(get(2)?))?,
         "chart-parse" => store.chart_parse(get(2)?)?,
         "chart-compare" => store.chart_compare(get(2)?,get(3)?)?,

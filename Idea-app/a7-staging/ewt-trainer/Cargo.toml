@@ -1,0 +1,13 @@
+[package]
+name = "idea-a7-ewt-trainer"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+sha2 = "=0.10.9"
+
+[profile.release]
+opt-level = 2

@@ -1,0 +1,64 @@
+{
+  "asserted_world_facts": 0,
+  "canonical_sha256": "2065276ffed1710174a61fc002bd4b6039a353e00698a0509b8441715942acb2",
+  "commit": "b7711cce01cdd4f5fcc0a8199b8a50d951b16c0c",
+  "counts": {
+    "basic_tokens": 204578,
+    "documents": 540,
+    "empty_enhanced_nodes": 37,
+    "multiword_wrappers": 2614,
+    "sentences": 12544
+  },
+  "evaluation": "training inventory only; no dev/test accessed",
+  "families": {
+    "argument_shape": {
+      "occurrences": 27962,
+      "patterns": 13137,
+      "reusable_occurrences": 17072,
+      "reusable_patterns": 2616
+    },
+    "complement_or_subordinate_shape": {
+      "occurrences": 12547,
+      "patterns": 8552,
+      "reusable_occurrences": 4835,
+      "reusable_patterns": 1074
+    },
+    "name_shape": {
+      "occurrences": 12620,
+      "patterns": 2478,
+      "reusable_occurrences": 10632,
+      "reusable_patterns": 643
+    },
+    "negative_attachment_candidate": {
+      "occurrences": 1837,
+      "patterns": 129,
+      "reusable_occurrences": 1767,
+      "reusable_patterns": 67
+    },
+    "nominal_shape": {
+      "occurrences": 66049,
+      "patterns": 6230,
+      "reusable_occurrences": 61471,
+      "reusable_patterns": 1908
+    },
+    "pronoun_attachment": {
+      "occurrences": 18584,
+      "patterns": 1215,
+      "reusable_occurrences": 18018,
+      "reusable_patterns": 672
+    },
+    "pronoun_morphology": {
+      "occurrences": 18678,
+      "patterns": 129,
+      "reusable_occurrences": 18623,
+      "reusable_patterns": 85
+    }
+  },
+  "gate": "reusable pattern requires evidence from at least two unique source documents (not semantic truth)",
+  "license_sha256": "b3d1b0f4c6ae151f7eb78738f46ebd5ee140f8a7f76501ba26af123140d35ae7",
+  "patterns": 31870,
+  "schema": "idea-a7-ud-syntax-prior-v1",
+  "source": "UniversalDependencies/UD_English-EWT",
+  "source_sha256": "d68e06122a702464c613076523d56740f047e5bbe89dd90ec32737e04d952143",
+  "split": "train"
+}

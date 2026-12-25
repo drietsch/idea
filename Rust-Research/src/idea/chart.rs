@@ -55,6 +55,7 @@ fn tokenize(s:&str)->Vec<Token<'_>>{
     if let Some(b)=start{push(&mut out,s,b,s.len())}
     out
 }
+pub(super) fn token_spans(s:&str)->Value{json!(tokenize(s))}
 fn chart_input(t:&[Token<'_>])->String{t.iter().map(|t|t.surface).collect::<Vec<_>>().join(" ")}
 fn decorate(mut result:Value,s:&str,tokens:&[Token<'_>])->Value{
     result["input"]=json!(s);

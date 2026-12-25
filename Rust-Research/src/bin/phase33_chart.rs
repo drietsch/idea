@@ -240,7 +240,7 @@ fn learn3(rows:&[Row],m:&Memory)->Grammar3{let mut q=Grammar3{rows:rows.len(),..
  // gap through the embedded clause, without changing its local semantic arcs.
  let rs:Vec<_>=q.rules.iter().filter(|(p,n)|p.kind=="C"&&**n>=3&&p.slots.contains(&"C".into())).map(|(p,n)|(p.clone(),*n)).collect();for(p,n)in rs{for (i,s)in p.slots.iter().enumerate(){if s=="C"{let mut z=p.clone();z.kind="G".into();z.slots[i]="G".into();*q.rules.entry(z).or_default()+=n;}}}q
 }
-fn save3(g:&Grammar3,p:&Path)->Res<()>{fs::create_dir_all(p)?;let db=GrafeoDB::open_read_only(p.join("constituent-chart.grafeo"))?;let records=Records3::from(g);let root=db.create_node_with_props(&["ChartGrammar"],[("digest",V::from(dg3(g).as_str())),("meta",V::from(serde_json::to_string(&(g.rows,g.induced,g.rejected))?.as_str()))])?;
+fn save3(g:&Grammar3,p:&Path)->Res<()>{fs::create_dir_all(p)?;let file=p.join("constituent-chart.grafeo");if file.exists()||p.join("chart-digest.txt").exists(){return Err("existing chart graph or digest".into())}let db=GrafeoDB::open(file)?;let records=Records3::from(g);let root=db.create_node_with_props(&["ChartGrammar"],[("digest",V::from(dg3(g).as_str())),("meta",V::from(serde_json::to_string(&(g.rows,g.induced,g.rejected))?.as_str()))])?;
  for (label,kind,rr) in [("ClausePattern","RULE",records.rules.iter().map(|r|serde_json::to_string(r)).collect::<Result<Vec<_>,_>>()?),("DeterminerEvidence","DET",records.dets.iter().map(|r|serde_json::to_string(r)).collect::<Result<Vec<_>,_>>()?),("PrepositionEvidence","PP",records.pp.iter().map(|r|serde_json::to_string(r)).collect::<Result<Vec<_>,_>>()?),("RelativeMarker","RC",records.rc.iter().map(|r|serde_json::to_string(r)).collect::<Result<Vec<_>,_>>()?),("QuestionPrefix","WH",records.wh.iter().map(|r|serde_json::to_string(r)).collect::<Result<Vec<_>,_>>()?),("RoleTransfer","TRANSFER",records.transfers.iter().map(|r|serde_json::to_string(r)).collect::<Result<Vec<_>,_>>()?)]{
   for x in rr{let n=db.create_node_with_props(&[label],[("evidence",V::from(x.as_str()))])?;db.create_edge(root,n,kind)?;}}
  db.close()?;fs::write(p.join("chart-digest.txt"),dg3(g))?;Ok(())}
@@ -321,6 +321,21 @@ fn extensional3(atoms:&[Atom])->Option<(logic31::F,Vec<usize>)>{use logic31::*;i
  row("What did a fox chase ?","fox ( x _ 3 ) AND chase . agent ( x _ 4 , x _ 3 ) AND chase . theme ( x _ 4 , ? )","k"),
  row("What did a dog chase ?","dog ( x _ 3 ) AND chase . agent ( x _ 4 , x _ 3 ) AND chase . theme ( x _ 4 , ? )","l"),
  ]}
+ #[test]fn chart_writer_rebuilds_and_never_overwrites() {
+  let base=std::env::temp_dir().join(format!("idea-a7-chart-writer-{}-{}",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+  let rows=rows();let m=learn(&rows);let g=learn3(&rows,&m);let expected=dg3(&g);
+  let result=(||->Res<()>{
+   for name in ["first","second"]{
+    let p=base.join(name);persist(&m,&p)?;save3(&g,&p)?;
+    let frozen=load3(&p)?;assert_eq!(dg3(&frozen),expected);
+    assert_eq!(digest(&cold(&p)?),digest(&m));
+    assert!(save3(&g,&p).is_err());assert_eq!(dg3(&load3(&p)?),expected);
+    let parser=Parser3::new(&m,&frozen,false);
+    assert!(parser.parse("A rabbit was chased by a fox .").is_some());
+   }Ok(())
+  })();
+  let _=fs::remove_dir_all(&base);result.unwrap();
+ }
  #[test]fn nested_pp_and_relative(){let m=learn(&rows());let g=learn3(&rows(),&m);let p=Parser3::new(&m,&g,false);
  let q=p.parse("A fox on a rug on a mat chased a rabbit .").unwrap();assert_eq!(q.atoms,gold("fox ( x _ 1 ) AND fox . nmod . on ( x _ 1 , x _ 4 ) AND rug ( x _ 4 ) AND rug . nmod . on ( x _ 4 , x _ 7 ) AND mat ( x _ 7 ) AND chase . agent ( x _ 8 , x _ 1 ) AND chase . theme ( x _ 8 , x _ 10 ) AND rabbit ( x _ 10 )").unwrap());
  let q=p.parse("A fox that a dog that a rabbit chased chased chased a mouse .").unwrap();assert_eq!(q.atoms,gold("fox ( x _ 1 ) AND fox . nmod ( x _ 1 , x _ 9 ) AND dog ( x _ 4 ) AND dog . nmod ( x _ 4 , x _ 8 ) AND rabbit ( x _ 7 ) AND chase . agent ( x _ 8 , x _ 7 ) AND chase . theme ( x _ 8 , x _ 4 ) AND chase . agent ( x _ 9 , x _ 4 ) AND chase . theme ( x _ 9 , x _ 1 ) AND chase . agent ( x _ 10 , x _ 1 ) AND chase . theme ( x _ 10 , x _ 12 ) AND mouse ( x _ 12 )").unwrap());}

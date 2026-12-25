@@ -70,6 +70,31 @@
       <button class="primary" type="submit">Query claims</button>
     </form>
     <div id="document-result" class="teach-state" aria-live="polite"><div class="empty">Candidate document interpretation and explicit evidence appear here.</div></div>
+    <div class="divider"></div>
+    <div class="panel-head"><div><h2>Acquired syntax</h2><p>Inspect human-annotated morphology and attachment evidence. This does not resolve meaning or reference by itself.</p></div></div>
+    <form class="observe-form" id="syntax-form">
+      <label>Sentence<input id="syntax-sentence" maxlength="4000" required placeholder="She did not help them."></label>
+      <button class="primary" type="submit">Inspect syntax evidence</button>
+    </form>
+    <div id="syntax-result" class="teach-state" aria-live="polite"><div class="empty">Learned proposals and source counts.</div></div>
+    <div class="divider"></div>
+    <div class="panel-head"><div><h2>Discourse graph</h2><p>Persistent candidate claims, document-relative entities, evidence spans, and explicit unresolved references.</p></div></div>
+    <form class="observe-form" id="discourse-form">
+      <label>Discourse ID<input id="discourse-id" maxlength="160" required placeholder="discourse-01"></label>
+      <label>Sentences, one per line<textarea id="discourse-sentences" maxlength="16000" rows="4" required></textarea></label>
+      <button class="primary" type="submit">Build discourse</button>
+      <button class="outline" type="button" id="discourse-restore">View persisted discourse</button>
+    </form>
+    <div id="discourse-result" class="teach-state" aria-live="polite"><div class="empty">Typed discourse claims and entities appear here.</div></div>
+    <form class="observe-form" id="discourse-query-form">
+      <label>Discourse ID<input id="discourse-query-id" required maxlength="160"></label>
+      <label>Predicate (learned lemma)<input id="discourse-predicate" required maxlength="128" placeholder="help"></label>
+      <label>Agent (entity ID, any, or bind)<input id="discourse-agent" value="bind" maxlength="128"></label>
+      <label>Theme (entity ID, any, or bind)<input id="discourse-theme" value="any" maxlength="128"></label>
+      <label>Recipient (entity ID, any, or bind)<input id="discourse-recipient" value="any" maxlength="128"></label>
+      <button class="primary" type="submit">Execute typed query</button>
+    </form>
+    <div id="discourse-query-result" class="teach-state" aria-live="polite"><div class="empty">A typed query is not unrestricted English interpretation.</div></div>
   </section>
   <section id="teach-panel" class="panel">
     <div class="panel-head"><div><h2>Teach a concept</h2><p>Evidence, not memorized answers, guides the next question.</p></div></div>
