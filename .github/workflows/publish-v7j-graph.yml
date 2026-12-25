@@ -43,6 +43,8 @@ jobs:
           root=pathlib.Path('exact-source');tree=[]
           for f in sorted(x for x in (root/'Rust-Research').rglob('*') if x.is_file()):
               tree.append({'path':f.relative_to(root).as_posix(),'bytes':f.stat().st_size,'sha256':hashlib.sha256(f.read_bytes()).hexdigest()})
+          # Receipt canonical order is lexical POSIX path string, not pathlib component order.
+          tree.sort(key=lambda entry: entry['path'])
           digest=hashlib.sha256(json.dumps(tree,sort_keys=True,separators=(',',':')).encode()).hexdigest()
           receipt=json.load(open(p/'source-tree-receipt.json'))
           assert tree==receipt['files'] and len(tree)==87 and digest==m['source_tree_sha256']
