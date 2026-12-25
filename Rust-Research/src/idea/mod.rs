@@ -6,6 +6,7 @@ mod coordination;
 #[allow(dead_code)]
 #[path = "../bin/phase44_gqa.rs"]
 mod grounded;
+mod scope;
 use grafeo::{GrafeoDB, NodeId, Value as V};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -395,6 +396,9 @@ impl Store {
         let root = format!("world:{id}");
         let mut b = Book::new();
         b.insert(root.clone(),rec("IdeaWorld",json!({"id":id,"observation_digest":sha(&w)?,"complete_scene":w.complete_scene,"scene_meta":w.scene.as_ref().map(|s|json!({"width":s.width,"height":s.height,"location":s.location,"weather":s.weather}))}),&[]));
+        if w.complete_objects {
+            b.get_mut(&root).unwrap().value["complete_objects"] = json!(true);
+        }
         for (name, attrs) in &w.objects {
             valid_id(name)?;
             for k in attrs.keys() {
@@ -479,6 +483,7 @@ impl Store {
             objects,
             scene,
             complete_scene: r.value["complete_scene"].as_bool().unwrap_or(false),
+            complete_objects: r.value["complete_objects"].as_bool().unwrap_or(false),
         })
     }
     fn learning(
@@ -534,7 +539,9 @@ impl Store {
                     .values()
                     .any(|a| f.attrs.iter().any(|k| a.get(k).is_none_or(|v| v.is_none())))
             {
-                return Err("experiments must share connector, be unique and fully observed".into());
+                return Err(
+                    "experiments must share connector, be unique and fully observed".into(),
+                );
             }
             b.insert(
                 format!("{key}:experiment:{}", o.id),
@@ -613,6 +620,11 @@ impl Store {
     }
     pub fn ask(&self, id: &str, q: &str) -> Res<Value> {
         let w = self.world(id)?;
+        if q.trim().to_ascii_lowercase().starts_with("is every ") {
+            if let Some(answer) = self.scope_ask(q, &w.objects, w.complete_objects)? {
+                return Ok(answer);
+            }
+        }
         let o = coordination::Observation {
             id: id.into(),
             question: q.into(),
@@ -686,4 +698,9 @@ struct World {
     scene: Option<grounded::Scene>,
     #[serde(default)]
     complete_scene: bool,
+    #[serde(default, skip_serializing_if = "is_false")]
+    complete_objects: bool,
+}
+fn is_false(x: &bool) -> bool {
+    !*x
 }

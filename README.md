@@ -19,9 +19,11 @@ ledger, and generated binaries are deliberately not included in this
 source-only import. Refer to experiment protocols for data sources,
 licenses, and the required inputs.
 
-## Current application milestone (A1)
+## Current application milestones (A1–A2)
 
 IDEA is now a persistent Rust application, with a reusable engine library, CLI, local JSON-lines protocol and unified Grafeo memory. It imports the actual prior learned programs and provenance, observes worlds, asks bounded English questions, proposes experiments, learns from feedback, and revises executable meanings. 82 ordinary tests and the optional 1,137-case prior regression passed. [Application quickstart and roadmap](Idea-app/README.md) · [Verification report](Idea-app/REPORT.md).
+
+A2 learns the scope of two universal sentence frames from discriminating counterfactuals using an already-acquired connective (2 active versus 14 ordered passive inquiries), and verifies 32 novel compositional truth/AST cases. The scope programs and evidence persist in the same graph. [A2 verification and examples](Idea-app/A2-SCOPE.md).
 
 ## Phase 45 research milestone
 Phase 45 learns two reusable coordination productions from external

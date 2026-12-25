@@ -9,7 +9,7 @@ use std::{
 fn read<T: serde::de::DeserializeOwned>(p: &str) -> Res<T> {
     Ok(serde_json::from_slice(&fs::read(p)?)?)
 }
-const USAGE: &str = "idea DB init|import COORD_MEMORY GRAPH_MEMORY|observe ID WORLD_JSON|ask ID QUESTION|inspect|explain KEY|start ID CONNECTOR POOL_JSON|invent ID CONNECTOR ATTR1 ATTR2|next ID|feedback ID EXPERIMENT true/false|activate ID|serve";
+const USAGE: &str = "idea DB init|import COORD_MEMORY GRAPH_MEMORY|observe ID WORLD_JSON|ask ID QUESTION|inspect|explain KEY|start ID CONNECTOR POOL_JSON|invent ID CONNECTOR ATTR1 ATTR2|next ID|feedback ID EXPERIMENT true/false|activate ID|scope-invent ID CONNECTOR|scope-next ID|scope-feedback ID EXPERIMENT true/false|scope-activate ID|serve";
 fn dispatch(store: &mut Store, request: &Value) -> Res<Value> {
     let get = |key: &str| -> Res<&str> {
         request[key]
@@ -37,6 +37,16 @@ fn dispatch(store: &mut Store, request: &Value) -> Res<Value> {
                 .ok_or("answer must be boolean")?,
         )?,
         "activate" => store.activate(get("id")?)?,
+        "scope-invent" => store.scope_invent(get("id")?, get("connector")?)?,
+        "scope-next" => store.scope_next(get("id")?)?,
+        "scope-feedback" => store.scope_feedback(
+            get("id")?,
+            get("experiment")?,
+            request["answer"]
+                .as_bool()
+                .ok_or("answer must be boolean")?,
+        )?,
+        "scope-activate" => store.scope_activate(get("id")?)?,
         _ => return Err("unknown request operation".into()),
     })
 }
@@ -95,6 +105,10 @@ fn main() -> Res<()> {
         "next" => store.next(get(2)?)?,
         "feedback" => store.feedback(get(2)?, get(3)?, get(4)?.parse()?)?,
         "activate" => store.activate(get(2)?)?,
+        "scope-invent" => store.scope_invent(get(2)?, get(3)?)?,
+        "scope-next" => store.scope_next(get(2)?)?,
+        "scope-feedback" => store.scope_feedback(get(2)?, get(3)?, get(4)?.parse()?)?,
+        "scope-activate" => store.scope_activate(get(2)?)?,
         _ => return Err(USAGE.into()),
     };
     store.close()?;

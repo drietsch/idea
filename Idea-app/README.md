@@ -1,4 +1,4 @@
-# IDEA application — milestone A1
+# IDEA application — milestones A1–A2
 
 **A persistent Rust world-model application, not an LLM.** This is the first integrated product vertical slice, not a claim of general English comprehension. Prior research remains available as regression binaries. The application shares the actual Phase 44 and Phase 45 implementations rather than copying learned answers into new source.
 
@@ -56,7 +56,7 @@ Write one JSON request per line; each response is one JSON object. The process h
 ## Architecture / roadmap
 
 - **A1: vertical slice**. Reusable Rust library, Grafeo persistent graph, verified-source importer, English query compiler, active experimental acquisition, feedback and explicit revision, CLI and local protocol. Graph records are immutable and content-addressed. Physical provenance edges and every committed batch digest are verified on cold open. A commit marker exposes the completed batch; orphaned partial batches are not logically visible. This is not a production crash-durability or hostile-input security certification.
-- **A2: compositional scope and grammar**. Bring quantifiers and learned sentence-frame scope under the same application API; induce scopes from contrasts, evaluate typed AST and truth independently, keep unknown/ambiguous readings.
+- **A2: compositional scope and grammar**. First universal quantifier scope policy acquired through contrasts and integrated into the same application API. [A2 verification and examples](A2-SCOPE.md). Further quantifier types and unrestricted grammar remain open.
 - **A3: child-like concept learning**. Integrate earlier concept hierarchy and WordNet lexical prior distinctly, infer rather than assert category entailments, model context-dependent properties and exceptions, acquire concepts with evidence.
 - **A4: user experience**. Local browser/chat interface, world and provenance graph explorer, active teaching/feedback, visible experiments and revisions, safe durable single-writer service.
 - **A5: independently evaluated broader English**. Frozen held-out human language, semantic/grounding and abstention metrics, regression gates, no substitution of LLM weights for executable learning. Expand what actually works rather than claim universal comprehension.

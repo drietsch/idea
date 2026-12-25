@@ -302,3 +302,135 @@ fn incomplete_commit_is_invisible_and_bad_edge_is_detected() {
     }
     assert!(Store::open(&db).is_err());
 }
+
+#[test]
+fn learns_quantifier_scope_using_previously_acquired_connective() {
+    let tmp = Temp::new();
+    let db = tmp.0.join("idea.grafeo");
+    let mut s = Store::open(&db).unwrap();
+    // Independently teach inclusive OR; the scope learner cannot use an
+    // operator unless it has an active program grounded in evidence.
+    let mut step = s.invent("learn-or", "or", "texture", "mass").unwrap();
+    while step["status"] == "ask" {
+        let e = &step["experiment"];
+        let o = &e["objects"];
+        let a = o["subject"]["texture"] == o["reference"]["texture"];
+        let b = o["subject"]["mass"] == o["reference"]["mass"];
+        step = s
+            .feedback("learn-or", e["id"].as_str().unwrap(), a || b)
+            .unwrap();
+    }
+    assert_eq!(step["status"], "learned");
+    s.activate("learn-or").unwrap();
+    let test_world = |bits: u8| {
+        let mut objects = serde_json::Map::new();
+        for (i, key) in ["a", "b"].iter().enumerate() {
+            objects.insert(
+                key.to_string(),
+                json!({
+                    "hue":"green","form":"pyramid",
+                    "finish":if bits&(1<<(i*2))!=0{"polished"}else{"rough"},
+                    "weight":if bits&(1<<(i*2+1))!=0{"light"}else{"heavy"}
+                }),
+            );
+        }
+        objects.insert(
+            "outside".into(),
+            json!({"hue":"purple","form":"ball","finish":"polished","weight":"light"}),
+        );
+        json!({"objects":objects,"complete_objects":true})
+    };
+    let q1 = "Is every green pyramid polished or light?";
+    let q2 = "Is every green pyramid polished or is every green pyramid light?";
+    s.observe_json("split", test_world(9)).unwrap();
+    // Both readings possible, truth differs.
+    let pre = s.ask("split", q1).unwrap();
+    assert_eq!(pre["status"], "scope_ambiguous_or_unknown");
+    assert_eq!(pre["readings"], json!([true, false]));
+    assert_eq!(s.ask("split", q2).unwrap()["answer"], Value::Null);
+    let mut lesson = s.scope_invent("scope-or", "or").unwrap();
+    s.close().unwrap();
+    let mut turns = 0;
+    while lesson["status"] == "ask" {
+        let e = &lesson["experiment"];
+        let o = &e["objects"];
+        let one = (o["one"]["material"] == "metal", o["one"]["size"] == "small");
+        let two = (o["two"]["material"] == "metal", o["two"]["size"] == "small");
+        let repeated = e["question"].as_str().unwrap().matches("is every").count() > 0;
+        // The first "Is every" is capitalized, so the lowercase second
+        // occurrence marks the repeated-frame input only.
+        let answer = if repeated {
+            (one.0 && two.0) || (one.1 && two.1)
+        } else {
+            (one.0 || one.1) && (two.0 || two.1)
+        };
+        let mut s = Store::open(&db).unwrap();
+        lesson = s
+            .scope_feedback("scope-or", e["id"].as_str().unwrap(), answer)
+            .unwrap();
+        s.close().unwrap();
+        turns += 1;
+        assert!(turns <= 4);
+    }
+    assert_eq!(turns, 2);
+    assert_eq!(lesson["status"], "learned");
+    let mut s = Store::open(&db).unwrap();
+    s.scope_activate("scope-or").unwrap();
+    for bits in 0..16 {
+        let id = format!("new-scope-{bits}");
+        s.observe_json(&id, test_world(bits)).unwrap();
+        let (a, b, c, d) = (bits & 1 != 0, bits & 2 != 0, bits & 4 != 0, bits & 8 != 0);
+        let x = s.ask(&id, q1).unwrap();
+        let y = s.ask(&id, q2).unwrap();
+        assert_eq!(x["answer"], (a || b) && (c || d));
+        assert_eq!(y["answer"], (a && c) || (b && d));
+        assert_eq!(x["policies"], json!(["PredicateScope"]));
+        assert_eq!(y["policies"], json!(["PropositionScope"]));
+        assert!(x["programs"][0]["All"].is_object());
+        assert!(y["programs"][0]["Join"].is_object());
+    }
+    let mut missing = test_world(8);
+    missing["objects"]["a"]["finish"] = Value::Null;
+    s.observe_json("scope-partial", missing).unwrap();
+    assert_eq!(
+        s.ask("scope-partial", q1).unwrap()["status"],
+        "unknown_observation"
+    );
+    let mut unbounded = test_world(9);
+    unbounded["complete_objects"] = json!(false);
+    s.observe_json("scope-incomplete", unbounded).unwrap();
+    assert_eq!(
+        s.ask("scope-incomplete", q1).unwrap()["status"],
+        "incomplete_entity_inventory"
+    );
+    assert_eq!(
+        s.ask("split", "Is every green pyramid transparent or light?")
+            .unwrap()["status"],
+        "unknown_or_ambiguous_lexical_grounding"
+    );
+    assert!(
+        s.explain("scope-program:or:00000000").unwrap()["record"]["links"]["USES_OPERATOR"]
+            == "revision:or:00000000"
+    );
+    s.close().unwrap();
+    let s = Store::open(&db).unwrap();
+    assert_eq!(s.ask("split", q1).unwrap()["answer"], true);
+    assert_eq!(s.ask("split", q2).unwrap()["answer"], false);
+    s.close().unwrap();
+    // An independently contradictory answer to a remaining experiment
+    // invalidates the previously activated grammar policy.
+    let mut s = Store::open(&db).unwrap();
+    let evidence = s
+        .explain("scope-inquiry:scope-or:experiment:single-00")
+        .unwrap();
+    assert!(evidence["record"]["value"]["objects"].is_object());
+    assert_eq!(
+        s.scope_feedback("scope-or", "single-00", true).unwrap()["status"],
+        "contradicted"
+    );
+    assert_eq!(
+        s.ask("split", q1).unwrap()["status"],
+        "scope_program_challenged_or_stale"
+    );
+    s.close().unwrap();
+}
