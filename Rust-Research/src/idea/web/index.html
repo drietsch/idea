@@ -47,7 +47,7 @@
   </section>
   <section id="read-panel" class="panel">
     <div class="panel-head"><div><h2>Read a passage</h2><p>Use executable event questions and independently checked passage witnesses. The reader is bounded; unsupported text stays unknown.</p></div></div>
-    <form id="read-form" class="observe-form"><label>Passage<textarea id="read-context" rows="8" maxlength="16000" required placeholder="Paste an English passage…"></textarea></label><label>Question<input id="read-question" maxlength="1000" required placeholder="What does the passage establish?"></label><button class="primary" type="submit" value="a9">Check passage evidence</button><button class="outline" type="submit" value="candidate">Propose a retrieval span (experimental)</button></form>
+    <form id="read-form" class="observe-form"><label>Passage<textarea id="read-context" rows="8" maxlength="262144" required placeholder="Paste an English passage…"></textarea></label><label>Question<input id="read-question" maxlength="1000" required placeholder="What does the passage establish?"></label><button class="primary" type="submit" value="a9">Check passage evidence</button><button class="outline" type="submit" value="windows">Read long passage in local windows</button><button class="outline" type="submit" value="candidate">Propose a retrieval span (experimental)</button></form>
     <div id="read-result" class="teach-state" aria-live="polite"><div class="empty">Exact source spans and typed evidence appear here. Unconfirmed references are not answers.</div></div>
   </section>
   <section id="logic-panel" class="panel">
@@ -69,6 +69,31 @@
     </form>
     <div id="logic-typed-result" class="teach-state" aria-live="polite"><div class="empty">Typed models and proof certificates are verified independently of the solver.</div></div>
     <div class="observe-form feedback-buttons"><button id="logic-typed-replay" class="outline" type="button" data-locked="true" disabled>Replay last typed receipt</button></div>
+    <div class="divider"></div>
+    <div class="panel-head"><div><h2>Discover a quantifier program</h2><p>Learn a finite operational rule from distinguishing set-world measurements. The candidate family is explicit and closed; human language meaning remains unestablished.</p></div></div>
+    <form class="observe-form" id="quantifier-form">
+      <label>Persistent inquiry ID<input id="quantifier-id" maxlength="64" required placeholder="quantifier-01"></label>
+      <label>Opaque operator symbol<input id="quantifier-symbol" maxlength="64" required placeholder="operator-01"></label>
+      <label class="check"><input type="checkbox" id="quantifier-closed" required>I assume the supplied closed candidate domain and hypothetical complete membership worlds.</label>
+      <button class="primary" type="submit" value="start">Start a new inquiry</button>
+      <details class="advanced"><summary>Controlled simulator (development)</summary><label>Authored operational label source<select id="quantifier-profile"><option>all_pass</option><option>any_pass</option><option>no_overlap</option><option>has_failed_member</option><option>all_nonempty</option><option>exactly_one_pass</option></select></label><button class="outline" type="submit" value="simulate">Run labelled controlled learning</button><p class="hint">A simulator supplies operational measurements, not real-world or human-language truth.</p></details>
+    </form>
+    <div class="observe-form feedback-buttons"><button id="quantifier-status" class="outline" type="button">View inquiry</button><button id="quantifier-next" class="outline" type="button">Next distinguishing world</button><button id="quantifier-activate" class="outline" type="button">Activate unique program</button></div>
+    <div id="quantifier-result" class="teach-state" aria-live="polite"><div class="empty">Remaining hypotheses and active measurement evidence will appear here.</div></div>
+    <div class="observe-form">
+      <label>Measurement ID<input id="quantifier-measurement" maxlength="64" placeholder="Your measurement identifier"></label>
+      <p class="hint">For the displayed exact world, attest the operational outcome. An unknown outcome is not falsehood.</p>
+      <div class="feedback-buttons"><button id="quantifier-true" class="outline" type="button" disabled data-locked="true">True</button><button id="quantifier-false" class="outline" type="button" disabled data-locked="true">False</button><button id="quantifier-unknown" class="outline" type="button" disabled data-locked="true">Unknown</button></div>
+    </div>
+    <form class="observe-form" id="quantifier-apply-form">
+      <label>Complete finite set world (JSON)<textarea id="quantifier-world" rows="4" maxlength="8000" required placeholder='{"universe":["a","b"],"restrictor":["a"],"scope":["a"],"complete_membership":true}'></textarea></label>
+      <button class="primary" type="submit">Apply activated operational program</button>
+      <div class="feedback-buttons"><button id="quantifier-verify" class="outline" type="button" disabled data-locked="true">Replay last operational receipt</button></div>
+    </form>
+    <div id="quantifier-apply-result" class="teach-state" aria-live="polite"><div class="empty">Only an active, unchallenged program can predict.</div></div>
+    <form class="observe-form" id="quantifier-challenge-form">
+      <details class="advanced"><summary>Advanced: challenge or correct a measurement</summary><label>Exact challenge record (JSON)<textarea id="quantifier-challenge-json" rows="4" maxlength="10000" placeholder="World, truth, source and optional supersedes…"></textarea></label><button class="outline" type="submit">Append evidence challenge</button><p class="hint">Historical versions remain; challenged programs cannot be used until evidence supports reactivation.</p></details>
+    </form>
   </section>
   <section id="meaning-panel" class="panel">
     <div class="panel-head"><div><h2>Executable meaning</h2><p>Inspect a learned grammatical reading and its logical consequences. A parsed assertion is not a verified world fact.</p></div></div>

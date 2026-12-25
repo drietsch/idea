@@ -88,6 +88,15 @@ function showMessage(q,a){
 }
 $('ask-form').onsubmit=e=>{e.preventDefault();const q=$('question').value.trim();const world=$('ask-world').value;if(!world&&!/^(what does |what is |define )/i.test(q)){status('Observe a world first.',true);return}if(!q)return;run(async()=>{const a=await api('ask',{world,question:q});showMessage(q,a);$('question').value=''})};
 $('read-form').onsubmit=e=>{e.preventDefault();const mode=e.submitter?.value||'a9';run(async()=>{
+ if(mode==='windows'){
+   const r=await api('a9-read-evidence-windows',{passage:$('read-context').value,question:$('read-question').value});
+   const n=$('read-result');n.replaceChildren();const card=el('div','question-card');card.append(el('div','learn-label',String(r.status).replaceAll('_',' ')));
+   card.append(el('p','hint',`${r.planned_window_count||0} local windows; ${r.unresolved_window_count||0} unresolved; ${r.withheld_block_count||0} withheld blocks. No cross-window identity or document-global proof.`));
+   for(const a of r.local_evidence_candidates||[]){for(const sp of a.answer_spans||[])card.append(el('h3',null,sp.text||sp.surface),el('p','hint',`Original source bytes ${sp.start_byte}–${sp.end_byte} · local window candidate`));for(const w of (a.witnesses||[]).slice(0,8))if(w.whole)card.append(el('p',null,'Window witness: '+(w.whole.text||w.whole.surface)));}
+   if(!r.local_evidence_candidates?.length)card.append(el('h3',null,'No supported local candidate established'));
+   card.append(el('p','hint','A local checked passage witness does not establish a world fact, cross-window identity, or a complete answer.'));
+   const d=el('details');d.append(el('summary',null,'Window boundaries, source evidence and original local receipts'),el('pre','explain-data',JSON.stringify(r,null,2)));card.append(d);n.append(card);return;
+ }
  if(mode!=='candidate'){
    const r=await api('a9-read-evidence',{passage:$('read-context').value,question:$('read-question').value});
    const n=$('read-result');n.replaceChildren();const card=el('div','question-card');
@@ -161,6 +170,34 @@ $('logic-typed-replay').onclick=()=>run(async()=>{
  if(!lastTypedLogic)return;const r=await api('a9e-logic-verify',lastTypedLogic);
  const x=el('div','question-card');x.append(el('h3',null,'Formal receipt independently verified'),el('pre','explain-data',JSON.stringify(r,null,2)));$('logic-typed-result').append(x)
 });
+let quantifierExperiment=null,lastQuantifierReceipt=null;
+function quantifierId(){const id=$('quantifier-id').value.trim();if(!id)throw Error('Enter an inquiry ID first.');return id}
+function quantifierSpec(){if(!$('quantifier-closed').checked)throw Error('Confirm the closed operational candidate domain.');return {schema:'idea-a9h-quantifier-spec-v1',operator_symbol:$('quantifier-symbol').value.trim(),closed_hypothesis_domain_attested:true,operational_domain:'finite_complete_set_world_v1'}}
+function quantifierButtons(enabled){for(const id of ['quantifier-true','quantifier-false','quantifier-unknown']){const b=$(id);b.dataset.locked=String(!enabled);b.disabled=busy||!enabled}}
+function quantifierResult(result){
+ const n=$('quantifier-result');n.replaceChildren();const card=el('div','question-card');const r=typeof result.status==='object'?result.status:result;
+ card.append(el('div','learn-label',String(r.status||'inquiry').replaceAll('_',' ')));
+ if(Number.isInteger(r.survivor_count))card.append(el('h3',null,r.survivor_count+' remaining programs'));
+ const survivors=r.surviving_programs||[];if(survivors.length)card.append(el('p',null,survivors.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' · ')));
+ if(r.active_policy)card.append(el('p','hint','Active version '+r.active_policy.version+'; exact operational evidence, not language truth.'));
+ const selection=r.selection;
+ if(selection?.experiment){quantifierExperiment={id:quantifierId(),experiment:selection.experiment};card.append(el('h3',null,'Distinguishing world'),el('pre','explain-data',JSON.stringify(selection.experiment.world,null,2)),el('p','hint','Minimum eliminated alternatives after a resolved true/false label: '+String(selection.guaranteed_elimination??'not stated')));quantifierButtons(true)}
+ else{quantifierExperiment=null;quantifierButtons(false)}
+ const d=el('details');d.append(el('summary',null,'Exact acquisition and evidence receipts'),el('pre','explain-data',JSON.stringify(result,null,2)));card.append(d);n.append(card)
+}
+$('quantifier-form').onsubmit=e=>{e.preventDefault();const mode=e.submitter?.value||'start';run(async()=>{
+ const id=quantifierId(),spec=quantifierSpec();
+ const r=await api(mode==='simulate'?'quantifier-simulate':'quantifier-start',{id,spec,profile:$('quantifier-profile').value});
+ quantifierResult(r);await refresh()
+})};
+$('quantifier-status').onclick=()=>run(async()=>quantifierResult(await api('quantifier-status',{id:quantifierId()})));
+$('quantifier-next').onclick=()=>run(async()=>quantifierResult(await api('quantifier-next',{id:quantifierId()})));
+$('quantifier-activate').onclick=()=>run(async()=>{quantifierResult(await api('quantifier-activate',{id:quantifierId()}));await refresh()});
+async function quantifierFeedback(truth){if(!quantifierExperiment||quantifierExperiment.id!==quantifierId())throw Error('Load the current distinguishing world first.');const measurement_id=$('quantifier-measurement').value.trim();if(!measurement_id)throw Error('Enter a unique caller-attested measurement ID.');const r=await api('quantifier-feedback',{id:quantifierExperiment.id,feedback:{experiment_id:quantifierExperiment.experiment.id,truth,source:{kind:'caller_attested',measurement_id,complete_world_attested:true}}});quantifierResult(r);$('quantifier-measurement').value='';await refresh()}
+$('quantifier-true').onclick=()=>run(()=>quantifierFeedback(true));$('quantifier-false').onclick=()=>run(()=>quantifierFeedback(false));$('quantifier-unknown').onclick=()=>run(()=>quantifierFeedback(null));
+$('quantifier-apply-form').onsubmit=e=>{e.preventDefault();run(async()=>{const id=quantifierId(),world=JSON.parse($('quantifier-world').value),r=await api('quantifier-apply',{id,world});lastQuantifierReceipt={id,world,receipt:r};semanticResult('quantifier-apply-result',r);enableReplay('quantifier-verify',lastQuantifierReceipt)})};
+$('quantifier-verify').onclick=()=>run(async()=>{if(!lastQuantifierReceipt)return;const r=await api('quantifier-verify',lastQuantifierReceipt);const card=el('div','question-card');card.append(el('h3',null,'Current operational receipt verified'),el('pre','explain-data',JSON.stringify(r,null,2)));$('quantifier-apply-result').append(card)});
+$('quantifier-challenge-form').onsubmit=e=>{e.preventDefault();run(async()=>{const r=await api('quantifier-challenge',{id:quantifierId(),feedback:JSON.parse($('quantifier-challenge-json').value)});quantifierResult(r);await refresh()})};
 function semanticResult(id,result){
  const n=$(id);n.replaceChildren();const card=el('div','question-card');
  const state=result.status||result.formal_candidate_entailment||(Number.isInteger(result.accepted)?'document recorded':'candidate');
