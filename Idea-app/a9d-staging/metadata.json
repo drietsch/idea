@@ -1,0 +1,18 @@
+{
+  "source": "ServiceNow/repliqa",
+  "commit": "bc880adc948fd3a70d5f8b2b3a1d1ee90d820dbd",
+  "license": "CC-BY-4.0",
+  "official_metadata": "https://huggingface.co/api/datasets/ServiceNow/repliqa",
+  "official_schema": "https://github.com/ServiceNow/repliqa",
+  "paper": "https://proceedings.neurips.cc/paper_files/paper/2024/hash/2b23626015b6311369e95a70735cbb72-Abstract-Datasets_and_Benchmarks_Track.html",
+  "split": "repliqa_4",
+  "asset": "data/repliqa_4-00000-of-00001.parquet",
+  "asset_bytes": 20866527,
+  "asset_sha256": "888bf29ee9ccdaff0a621f1bed382d8ab7fcdab54d3a4ee1a9faf6d1546f4e96",
+  "git_lfs_pointer_blob": "9ac12ca2158256946d703889dbd9dc08793ea87e",
+  "expected_rows": 17950,
+  "expected_documents": 3590,
+  "fields": ["document_id","document_topic","document_path","document_extracted","question_id","question","answer","long_answer"],
+  "unanswerable": "UNANSWERABLE",
+  "no_long_answer": "NA"
+}

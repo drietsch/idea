@@ -1,0 +1,89 @@
+"""Authored fake rows only. Never open benchmark source."""
+import unittest
+from repliqa_gate import *
+DOC='Véruq placed a tin compass beside the orchid. The rain began at seven.'
+QUESTIONS=[
+('What was placed beside the orchid?','a tin compass','Véruq placed a tin compass beside the orchid.'),
+('When did the rain begin?','seven','The rain began at seven.'),
+('Where did the compass lie?','beside the orchid','Véruq placed a tin compass beside the orchid.'),
+('Which violin did Véruq tune?','UNANSWERABLE','NA'),
+('What was the price of the compass?','UNANSWERABLE','NA')]
+def fixture(doc='authored-vq-00',text=DOC):
+    return [{'document_id':doc,'document_topic':'authored fictional test','document_path':doc+'.pdf','document_extracted':text,
+             'question_id':doc+'-'+str(i),'question':q,'answer':a,'long_answer':e} for i,(q,a,e) in enumerate(QUESTIONS)]
+
+class GateTest(unittest.TestCase):
+    def test_group_split_and_utf8(self):
+        i,g,s,d=screen(fixture(),set(),set())
+        self.assertEqual(len(i),5); self.assertEqual(s['answerable'],3); self.assertEqual(s['unanswerable'],2)
+        self.assertEqual(i[0]['answers'],[]); self.assertEqual(set(i[0]),{'id','context','question','answers'})
+        self.assertEqual(s['unique_exact_evidence'],3); self.assertFalse(eligible(s))
+        self.assertTrue(norm(DOC)<=set(d['text_sha256']))
+        p=g[0]['gold_evidence_spans'][0]
+        self.assertEqual(DOC.encode()[p[0]:p[1]].decode(),QUESTIONS[0][2])
+    def test_any_prior_hit_excludes_whole_document(self):
+        for t,ids in [(norm(QUESTIONS[4][0]),set()),(set(),{h('authored-vq-00-2')}),(norm(DOC),set())]:
+            i,g,s,_=screen(fixture(),t,ids)
+            self.assertEqual((len(i),len(g),s['excluded_documents']),(0,0,1))
+    def test_substantive_document_fragment_and_generic_alias(self):
+        text='Introduction\n\n'+DOC+'\n\nConclusion'
+        rows=fixture(text=text)
+        for t,ids in [(norm('Introduction'),set()),(set(),{h('generic-head')})]:
+            i,g,s,d=screen(rows,t,ids)
+            self.assertEqual(len(i),5)
+        i,g,s,d=screen(rows,norm('Introduction'),set())
+        self.assertEqual(s['diagnostic_short_document_fragment_hit_documents'],1)
+        self.assertTrue(norm('Introduction')<=set(d['text_sha256']))
+        i,g,s,d=screen(rows,norm(QUESTIONS[0][2]),set())
+        self.assertEqual(s['excluded_prior_document_or_substantive_fragment'],1)
+        # Exact full short document still excludes regardless of floor.
+        i,g,s,d=screen(fixture(text='Introduction'),norm('Introduction'),set())
+        self.assertEqual(s['excluded_prior_document_or_substantive_fragment'],1)
+        for r in rows:r['document_path']='some/subdir/generic-head.pdf'
+        i,g,s,d=screen(rows,set(),{h('generic-head')})
+        self.assertEqual(len(i),5);self.assertEqual(s['diagnostic_generic_alias_hit_documents'],1)
+        i,g,s,d=screen(rows,set(),{h('ServiceNow/repliqa:generic-head')})
+        self.assertEqual(s['excluded_prior_id'],1)
+    def test_duplicate_doc_and_invalid_group(self):
+        i,g,s,_=screen(fixture()+fixture('authored-vq-01'),set(),set())
+        self.assertEqual(s['excluded_within_split_duplicate_document'],2)
+        with self.assertRaises(ValueError):screen(fixture()[:-1],set(),set())
+        with self.assertRaises(ValueError):screen(fixture()+fixture(),set(),set())
+    def test_group_sample_is_deterministic_and_gold_free(self):
+        rows=fixture(text=DOC+' Alpha.')+fixture('authored-vq-01',text=DOC+' Beta.')+fixture('authored-vq-02',text=DOC+' Gamma.')
+        i,g,_,_=screen(rows,set(),set())
+        first=sample_groups(i,g,2);second=sample_groups(list(reversed(i)),list(reversed(g)),2)
+        self.assertEqual(first,second); self.assertEqual(len(first[0]),10)
+        modified=[dict(r,answerable=not r['answerable']) for r in g]
+        changed=sample_groups(i,modified,2)
+        self.assertEqual(first[2],changed[2])
+        self.assertFalse(sample_eligible(first[3]))
+    def test_exact_retrieval_scoring_and_abstention(self):
+        i,g,_,_=screen(fixture(),set(),set())
+        inp={r['id']:r for r in i}; gold={r['id']:r for r in g}; pred={}
+        for r in g:
+            if r['answerable']:
+                a=exact_spans(DOC,r['answer'])[0]; e=r['gold_evidence_spans'][0]
+                pred[r['id']]={'answer':r['answer'],'span':{'start':a[0],'end':a[1],'sentence_start':e[0],'sentence_end':e[1]}}
+            else:pred[r['id']]={'answer':'','span':None}
+        out=score(inp,gold,pred)
+        self.assertEqual(out['metrics']['answerable_EM'],1)
+        self.assertEqual(out['metrics']['evidence_contained_recall_unique_gold'],1)
+        self.assertEqual(out['metrics']['unanswerable_abstention_rate'],1)
+        self.assertEqual(out['metrics']['selective_strict_EM'],1)
+        # Invalid offset, extra unsupported answer, and a missing row are distinct.
+        bad=next(r for r in g if r['answerable']); pred[bad['id']]['span']['start']=2
+        no=next(r for r in g if not r['answerable'])
+        pred[no['id']]={'answer':'tin compass','span':{'start':exact_spans(DOC,'tin compass')[0][0],
+            'end':exact_spans(DOC,'tin compass')[0][1],'sentence_start':0,'sentence_end':exact_spans(DOC,QUESTIONS[0][2])[0][1]}}
+        missing=next(r for r in g if r['id'] not in (bad['id'],no['id']))
+        pred.pop(missing['id'])
+        out=score(inp,gold,pred)
+        self.assertEqual(out['counts']['invalid'],1);self.assertEqual(out['counts']['missing'],1)
+        self.assertEqual(out['counts']['unsafe_unanswerable_proposals'],1)
+    def test_evidence_gold_absent_or_ambiguous_stays_denominator(self):
+        rr=fixture(); rr[0]['long_answer']='A nonmatching paraphrase.'
+        i,g,s,_=screen(rr,set(),set()); self.assertEqual(len(i),5)
+        self.assertEqual(s['unique_exact_evidence'],2)
+        self.assertEqual(exact_spans('éé','é'),[[0,2],[2,4]])
+if __name__=='__main__':unittest.main()
