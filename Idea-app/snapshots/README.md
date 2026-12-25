@@ -1,24 +1,28 @@
 # IDEA graph snapshots
 
-**Latest reviewed fast-start version: [v7h-public](v7h-public/README.md)**. The [verified direct ZIP](https://github.com/drietsch/idea/releases/download/graph-v7h-public/idea-graph-v7h-public.zip) is a 39.7 MiB seed with 2,293 committed root records, preserving every v7g record and adding four learned opaque operational quantifier procedures. All 41 cold checks passed. The manifest pins the exact compatible Rust source commit separately from the transport tag. Earlier v7d, v7f and v7g releases remain unchanged.
+**Latest reviewed fast-start version: [v7j-public](v7j-public/README.md)**. The [verified direct ZIP](https://github.com/drietsch/idea/releases/download/graph-v7j-public/idea-graph-v7j-public.zip) is a 41.6 MB seed with 2,329 committed root records, preserving every v7h record and adding two controlled procedures, 29 simulator observations, two verified policies and three reusable typed definitions. All 66 cold checks passed, and the actual GitHub release ZIP was downloaded and restored to the exact logical graph. The manifest pins exact compatible Rust source separately from the transport tag. Earlier v7d, v7f, v7g and v7h releases remain unchanged.
 
-The public fast-start snapshot **v7d-public** is a versioned set of native Grafeo files. It avoids retraining or reimporting the language priors. Both the single ZIP and its checked repository transport parts represent exactly the same bytes. This is a public seed, not the complete private laboratory/evaluation archive.
+Each public fast-start snapshot is a versioned set of native Grafeo files. It avoids retraining or reimporting the language priors. Both the single ZIP and its checked repository transport parts represent exactly the same bytes. This is a public seed, not the complete private laboratory/evaluation archive.
 
 ## Restore directly from a checkout
 
 From the repository root, using Python 3 simply as the unpacker:
 
 ```sh
-python3 Idea-app/snapshots/restore.py Idea-app/snapshots/v7d-public/manifest.json ./idea-data
-cargo build --manifest-path Rust-Research/Cargo.toml --bin idea --locked
-Rust-Research/target/debug/idea ./idea-data/idea.grafeo web 8765
+git worktree add --detach ../idea-v7j-source fa2929b607c3284bd076beb9cb012167861fb60c
+python3 Idea-app/snapshots/restore.py Idea-app/snapshots/v7j-public/manifest.json ./idea-data
+cargo build --manifest-path ../idea-v7j-source/Rust-Research/Cargo.toml --bin idea --locked
+../idea-v7j-source/Rust-Research/target/debug/idea ./idea-data/idea.grafeo web 8765
 ```
 
 Open http://127.0.0.1:8765. The restore helper supports the versioned ZIP or the five binary transport parts included in Git. It validates the full ZIP SHA-256, all part hashes, exact file inventory, every extracted file and safe relative paths. It refuses to overwrite an existing data directory. No model, source corpus or network access is needed for restore or runtime. The Rust build can download crate dependencies if not cached.
 
-If the [single ZIP release](https://github.com/drietsch/idea/releases/tag/graph-v7d-public) is available, download its ZIP and manifest together and run the same restore helper against that manifest. The checked-in parts are always the fallback, so the clone-and-restore path does not depend on a release or CI.
+For the [single ZIP release](https://github.com/drietsch/idea/releases/tag/graph-v7j-public), download its ZIP and manifest together and run the same restore helper against that manifest. The checked-in parts are always the fallback, so the clone-and-restore path does not depend on a release or CI.
 
-## Snapshot inventory
+## Original v7d snapshot inventory
+
+For the current inventory, see the [v7j manifest](v7j-public/manifest.json) and [release notes](v7j-public/README.md). The following describes the earlier v7d baseline.
+
 
 - Grafeo 0.6.4; Rust 1.101.0 tested.
 - 38,461,859 bytes compressed (36.7 MiB), 123,705,494 bytes restored (118.0 MiB), 17 files.
