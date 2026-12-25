@@ -20,6 +20,19 @@ source-only import. Refer to experiment protocols for data sources,
 licenses, and the required inputs.
 
 ## Current milestone
+Phase 44 extends the typed compiler to real-world named-object graphs
+on GQA generated questions. All five preregistered gates passed:
+13,431 fresh held-out questions, 4,720/4,833 exact answers
+(97.66% precision, 35.98% coverage). Discrete acquired graph knowledge
+contributes 1,094 extra correct answers over no learning, including 165
+provisional category edges and two new surface traversal bindings.
+Independent AST execution and 72 Rust tests pass; 42/49 controlled
+interventions including all four expected ambiguity abstentions.
+Grounded labels and bounded grammar are supplied; no claim of general
+English or human-written language generalization. See
+[Phase44 report](Phase44-preflight/REPORT.md).
+
+## Earlier milestones
 Phase 43 transfers the learned clause-binding policy and executable
 spatial procedures into human-written questions over supplied CLEVR
 scene graphs. Fourteen discrete lexical meanings were acquired from
