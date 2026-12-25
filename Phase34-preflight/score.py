@@ -1,0 +1,6 @@
+import json,pathlib
+D=pathlib.Path(__file__).parent;m=json.load(open(D/'test-meta.json'));r=json.load(open(D/'test-report.json'));eligible=m['counts']['eligible'];out={}
+for k,s in r['metrics'].items():
+ assert s['n']==eligible
+ out[k]={'n':eligible,'correct':s['correct'],'answered':s['answered'],'exact_all':s['correct']/eligible,'coverage':s['answered']/eligible,'accuracy_answered':s['correct']/max(s['answered'],1),'true_correct':s['true_correct'],'false_correct':s['false_correct']}
+p=out['graph_strict'];b=out['direct_strict'];f=out['graph_forced'];c=out['context_overlap'];g={'fresh':eligible>=750,'inventory':r['sense_inventory_coverage']/eligible>=.90,'selective':p['accuracy_answered']>=.60 and p['coverage']>=.30,'forced_gain':f['exact_all']>=.55 and f['exact_all']-c['exact_all']>=.03,'graph_increment':(p['accuracy_answered']>=b['accuracy_answered']-.02 and p['coverage']-b['coverage']>=.10) or (p['accuracy_answered']>=b['accuracy_answered']+.05 and p['coverage']>=b['coverage']-.05)};z={'metrics':out,'gates':g,'passed':sum(g.values()),'inventory_coverage':r['sense_inventory_coverage'],'polysemous_pairs':r['polysemous_pairs']};(D/'score.json').write_text(json.dumps(z,indent=2));print(json.dumps(z,indent=2))
