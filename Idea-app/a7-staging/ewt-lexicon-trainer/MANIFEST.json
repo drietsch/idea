@@ -1,0 +1,36 @@
+{
+  "asserted_facts": 0,
+  "authored_exposure_delta": {
+    "count": 17,
+    "id_count": 5,
+    "normalization": "existing ledger Unicode casefold + whitespace removal OR alphanumeric-only; raw ID SHA256"
+  },
+  "cold_rebuild_byte_equal": true,
+  "commit": "b7711cce01cdd4f5fcc0a8199b8a50d951b16c0c",
+  "license": "CC BY-SA 4.0 annotations and database rights; separate underlying text rights; see ../EWT-LICENSE.txt. No new source acquired. Detailed derived annotation inventory private.",
+  "license_sha256": "b3d1b0f4c6ae151f7eb78738f46ebd5ee140f8a7f76501ba26af123140d35ae7",
+  "no_dev_or_test_access": true,
+  "prior_manifest": "../EWT-SOURCE-MANIFEST.json",
+  "prior_manifest_sha256": "5af26dc252db34771302d3f63f1b0807140574adee83fd37d375c02a06695be9",
+  "private_artifacts": {
+    "authored-exposure-delta.json.gz": "e2ccae29c4c55ef3de3fce165682f0aa9a7349a24f5772592ba9cad32695a34a",
+    "lookup.json": "0a17afe50847dcfa597081c2812352a9f8f6cb17e3bf68979ff94576a7ae08c6",
+    "memory.json": "e0609918743f9bfa7ef50a0e45afa95cd59290fa74d6ea9ec34df8b98cd4d199",
+    "rebuild.json": "e0609918743f9bfa7ef50a0e45afa95cd59290fa74d6ea9ec34df8b98cd4d199"
+  },
+  "schema": "idea-a7b-ewt-lexicon-manifest-v1",
+  "source_files": {
+    "Cargo.lock": "ef9f5a3d88ce54608da51619545637042619a018e36c27c4f32fc05445f47931",
+    "Cargo.toml": "317e668f28b4fa378affdda0d0a50b5e7a3ad74fb1a44ba82c696e18f8d84626",
+    "TRAINING-SUMMARY.json": "396b18e9faec7a80228e184a689496e6b8bccfb012065de1efc2d1395de55ec1",
+    "src/main.rs": "f8483a6c15b46a437fac7e9c027075b80626263b4e04294475a8649d7e74ce3f"
+  },
+  "source_repo": "https://github.com/UniversalDependencies/UD_English-EWT",
+  "source_sha256": "d68e06122a702464c613076523d56740f047e5bbe89dd90ec32737e04d952143",
+  "split": "train",
+  "unit_tests": {
+    "failed": 0,
+    "passed": 3
+  },
+  "wrong_digest_rejected": true
+}
