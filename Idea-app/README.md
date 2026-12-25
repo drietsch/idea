@@ -62,4 +62,8 @@ Write one JSON request per line; each response is one JSON object. The process h
 - **A5: independently evaluated broader English**. Frozen held-out human language, semantic/grounding and abstention metrics, regression gates, no substitution of LLM weights for executable learning. Expand what actually works rather than claim universal comprehension.
 - **A6: verification and operations**. Keal extraction for new Rust invariants (development toolchain separately identified); independent Rust proof checking; migration, recovery, resource budgets and tests before release. Franken Lean remains excluded absent suitable permission.
 
+### Rust as the second language
+
+Once the English foundation is independently evaluated, IDEA will learn executable Rust semantics and code synthesis using the compiler, tests, counterexamples and formal checks as feedback, without a conventional LLM. [Rust learning and coding roadmap](RUST-LEARNING.md).
+
 The prototype runs without any classical LLM, learned neural weights or theorem prover at runtime. The finite grammar, equality primitive and program hypothesis language are supplied. Ambiguous meanings, broader grammar, real-world observation acquisition, automatic grounded experiments beyond the current finite domain, and robust production deployment remain open.
