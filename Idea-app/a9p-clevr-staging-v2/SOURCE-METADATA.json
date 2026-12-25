@@ -1,0 +1,126 @@
+{
+  "central_metadata_inventory_sha256": "618678868f4b0774c7684b9cd1cfe6cd8e5eb447d093d23600000d33a520bc3b",
+  "declared_literal_domains": {
+    "colors": [
+      "blue",
+      "brown",
+      "cyan",
+      "gray",
+      "green",
+      "purple",
+      "red",
+      "yellow"
+    ],
+    "materials": [
+      "metal",
+      "rubber"
+    ],
+    "shapes": [
+      "cube",
+      "cylinder",
+      "sphere"
+    ],
+    "sizes": [
+      "large",
+      "small"
+    ]
+  },
+  "declared_scene_object_bound": {
+    "maximum": 10,
+    "minimum": 3,
+    "source": "official generator defaults, must verify all released train scenes before using"
+  },
+  "initial_transport_blocker_sha256": "efd53f5094d9fde6ccdad93b539fa4d8cdb34b14d441f0c25e3a2211fa02a649",
+  "known_prior_exposure_ledger_sha256": "81cded60d1ddae6fd10ecd97c8b79b51e41b960b711a76b94632ac4aa1f98f5e",
+  "license": "CC-BY-4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "official_metadata_source": {
+    "https://raw.githubusercontent.com/facebookresearch/clevr-dataset-gen/main/image_generation/data/properties.json": {
+      "bytes": 472,
+      "final_url": "https://raw.githubusercontent.com/facebookresearch/clevr-dataset-gen/main/image_generation/data/properties.json",
+      "sha256": "d72145e4bdd9dca8d85b49d98beb212d86cb4620c2001a507d9b3a4d6544e959"
+    },
+    "https://raw.githubusercontent.com/facebookresearch/clevr-dataset-gen/main/image_generation/render_images.py": {
+      "bytes": 24034,
+      "final_url": "https://raw.githubusercontent.com/facebookresearch/clevr-dataset-gen/main/image_generation/render_images.py",
+      "sha256": "5546821312249a754f976817e1164efe2981b563fdcb5a19af3ee425c2987e6f"
+    },
+    "https://raw.githubusercontent.com/facebookresearch/clevr-iep/main/TRAINING.md": {
+      "bytes": 10136,
+      "final_url": "https://raw.githubusercontent.com/facebookresearch/clevr-iep/main/TRAINING.md",
+      "sha256": "c2872ab739eca9b6704061e12355390d41d63967328c8974d63316c466da129c"
+    },
+    "https://raw.githubusercontent.com/facebookresearch/clevr-iep/main/scripts/preprocess_questions.py": {
+      "bytes": 5823,
+      "final_url": "https://raw.githubusercontent.com/facebookresearch/clevr-iep/main/scripts/preprocess_questions.py",
+      "sha256": "93753f8291705c0ae983ae421e692f6b61dc414c8317017ec715f7dce1c2d421"
+    }
+  },
+  "path_remediation_metadata_only": true,
+  "projects": {
+    "https://cs.stanford.edu/people/jcjohns/clevr/": {
+      "bytes": 12778,
+      "final_url": "https://cs.stanford.edu/people/jcjohns/clevr/",
+      "sha256": "242e393a82b537b199e0488c312b92e00e70bf9c25488b6ea079db6d794aeabb"
+    },
+    "https://cs.stanford.edu/people/jcjohns/iep/": {
+      "bytes": 8722,
+      "final_url": "https://cs.stanford.edu/people/jcjohns/iep/",
+      "sha256": "e7b16147e293623ebff069af501ffcf42a76d53ddda889321ae8d75dad3afe8a"
+    }
+  },
+  "raw_dataset_body_fetched": false,
+  "retrieval_kind": "public project pages and official source metadata plus HTTP HEAD only",
+  "schema": "idea-a9p-clevr-source-metadata-v2-exact-central-paths",
+  "source_only_prior_freeze_archive_sha256": "d325c9338c21dce5086a2e758b7505dc75ba25e3e8520aa013f0204807a9deb6",
+  "train_question_count": 17817,
+  "train_scene_count": 70000,
+  "transport": {
+    "human_train": {
+      "accept_ranges": "bytes",
+      "allowed_train_member_paths": [
+        "CLEVR-Humans/CLEVR-Humans-train.json"
+      ],
+      "content_length": 601217,
+      "content_type": "application/zip",
+      "etag": "\"92c81-59c252c915bc0\"",
+      "expected_central_directory_sha256": "6777c8466feedc26994c554b1acff62f6dcf059bfc829a09f9f9ca965d0daf84",
+      "expected_eocd_sha256": "4d4768b446fec63820d02fc46a4e863535bd443428202c9d4250ad01e8eb1e03",
+      "expected_train_central_entry": {
+        "compressed_bytes": 342235,
+        "crc32": 2730331204,
+        "flags": 0,
+        "local_header_offset": 124173,
+        "method": 8,
+        "name": "CLEVR-Humans/CLEVR-Humans-train.json",
+        "name_length": 36,
+        "uncompressed_bytes": 2913089
+      },
+      "last_modified": "Wed, 15 Jan 2020 03:19:19 GMT",
+      "url": "https://cs.stanford.edu/people/jcjohns/iep/CLEVR-Humans.zip"
+    },
+    "scene_train": {
+      "accept_ranges": "bytes",
+      "allowed_train_member_paths": [
+        "CLEVR_v1.0/scenes/CLEVR_train_scenes.json"
+      ],
+      "content_length": 89363837,
+      "content_type": "application/zip",
+      "etag": "\"3fdac7d8fb7aff710dd69a98a06dd739-6\"",
+      "expected_central_directory_sha256": "5db08f6b5bbca25ed78216678c3248a6872ba3c05d1483376ea7da757e8ded5a",
+      "expected_eocd_sha256": "200275dcf4d0246e14c86fee5147da0b4bee52139097ab584077051ba77fc462",
+      "expected_train_central_entry": {
+        "compressed_bytes": 29227327,
+        "crc32": 1033905500,
+        "flags": 0,
+        "local_header_offset": 6245541,
+        "method": 8,
+        "name": "CLEVR_v1.0/scenes/CLEVR_train_scenes.json",
+        "name_length": 41,
+        "uncompressed_bytes": 158989265
+      },
+      "last_modified": "Tue, 15 Jan 2019 16:03:25 GMT",
+      "url": "https://dl.fbaipublicfiles.com/clevr/CLEVR_v1.0_no_images.zip"
+    }
+  }
+}

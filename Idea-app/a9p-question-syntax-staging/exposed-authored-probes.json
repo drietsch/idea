@@ -1,0 +1,18 @@
+{
+  "scope": "authored development questions only; no external corpus rows or human labels",
+  "questions": [
+    "How many red cubes are there?",
+    "How many objects are there?",
+    "How many blue spheres are there?",
+    "How many green cylinders are there?",
+    "How many red circles are there?",
+    "How many books are there?",
+    "How many things are there?",
+    "How many items are there?",
+    "How many blue things are there?",
+    "How many red items are there?",
+    "How many red cubes are there?",
+    "How many objects are there",
+    "How many objects are there in a box?"
+  ]
+}

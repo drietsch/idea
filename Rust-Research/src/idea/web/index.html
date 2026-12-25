@@ -195,6 +195,25 @@
       <div class="feedback-buttons"><button type="button" class="primary" id="nat-count-project">Verify full count projection</button><button type="button" class="outline" id="nat-count-project-replay" disabled data-locked="true">Replay exact projection receipt</button></div>
       <div id="nat-count-scene-result" class="teach-state" aria-live="polite"><div class="empty">No count world projected.</div></div>
     </details>
+    <details class="advanced observe-form"><summary>Plan contrasting count observations (A9p)</summary>
+      <p class="hint">The planner compares surviving executable behaviors and identifies a missing distinguishing count. A proposed scene is not an answer, and synthetic scenes never become human annotations.</p>
+      <label>Existing inquiry ID<input id="nat-feasibility-id" type="text" maxlength="192" placeholder="natg-… or authored inquiry" /></label>
+      <label>Exact availability request (JSON)<textarea id="nat-feasibility-request" rows="4" maxlength="500000" placeholder='{"mode":"authored_conditional","acquisition_groups":[],"reserve_groups":[]}'></textarea></label>
+      <div class="feedback-buttons"><button type="button" class="primary" id="nat-feasibility-run">Find missing contrasting count</button><button type="button" class="outline" id="nat-feasibility-replay" disabled data-locked="true">Replay exact plan</button></div>
+      <div id="nat-feasibility-result" class="teach-state" aria-live="polite"><div class="empty">No availability certificate.</div></div>
+      <label>Authored intervention request (JSON)<textarea id="nat-intervention-request" rows="5" maxlength="12000" placeholder='{"sentence":"…","candidate_id":"natc-…","construction_id":"natc-scope-…","scope":"whole_scene","requested_count":0,"seed_sha256":"…","count_witness_sha256":"…"}'></textarea></label>
+      <div class="feedback-buttons"><button type="button" class="primary" id="nat-intervention-run">Generate verified authored scenes</button><button type="button" class="outline" id="nat-intervention-replay" disabled data-locked="true">Replay exact generated scenes</button></div>
+      <div id="nat-intervention-result" class="teach-state" aria-live="polite"><div class="empty">No authored intervention scenes generated; judgment is separate.</div></div>
+    </details>
+    <details class="advanced observe-form"><summary>Inspect a cardinality question (A9p)</summary>
+      <p class="hint">Unlike a yes/no statement, this question asks for an answer token. The token stays opaque, and the complete-scene membership contract is conditional.</p>
+      <label>Exact question<textarea id="nat-question-text" rows="2" maxlength="1024" placeholder="How many objects are there?"></textarea></label>
+      <div class="feedback-buttons"><button type="button" class="outline" id="nat-question-propose">Find exact question construction</button></div>
+      <div id="nat-question-result" class="teach-state" aria-live="polite"><div class="empty">No cardinality question selected.</div></div>
+      <label>Attested authored scene (JSON)<textarea id="nat-question-scene-request" rows="5" maxlength="100000" placeholder='{"question":"…","candidate_id":"natq-…","objects":[],"source":{…}}'></textarea></label>
+      <div class="feedback-buttons"><button type="button" class="primary" id="nat-question-project">Project exact question count</button><button type="button" class="outline" id="nat-question-replay" disabled data-locked="true">Replay projection</button></div>
+      <div id="nat-question-scene-result" class="teach-state" aria-live="polite"><div class="empty">No complete object world projected.</div></div>
+    </details>
     <div class="observe-form" id="grounded-operator-selection"><p class="hint">No reading selected.</p></div>
     <div class="observe-form">
       <label class="check"><input type="checkbox" id="grounded-start-consent">Allow a persistent construction inquiry and assume the complete finite grammar and 1–4 entity worlds. This does not assume the operator's meaning.</label>
