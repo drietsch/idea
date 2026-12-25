@@ -1,5 +1,7 @@
 //! Command-line and local JSON-lines interfaces for the reusable IDEA engine.
 use research_engine::idea::{Res, Store};
+#[path = "../idea/web.rs"]
+mod web;
 use serde_json::{Value, json};
 use std::{
     fs,
@@ -9,7 +11,7 @@ use std::{
 fn read<T: serde::de::DeserializeOwned>(p: &str) -> Res<T> {
     Ok(serde_json::from_slice(&fs::read(p)?)?)
 }
-const USAGE: &str = "idea DB init|import COORD_MEMORY GRAPH_MEMORY|observe ID WORLD_JSON|ask ID QUESTION|inspect|explain KEY|start ID CONNECTOR POOL_JSON|invent ID CONNECTOR ATTR1 ATTR2|next ID|feedback ID EXPERIMENT true/false|activate ID|scope-invent ID CONNECTOR|scope-next ID|scope-feedback ID EXPERIMENT true/false|scope-activate ID|concept-start ID LABEL WORLD|concept-next ID|concept-passive ID|concept-feedback ID WORLD ENTITY true/false|concept-activate ID|concept-member WORLD ENTITY LABEL|concept-relation CHILD PARENT|wordnet-register DIR|wordnet-candidates DIR LEFT RIGHT|serve";
+const USAGE: &str = "idea DB init|import COORD_MEMORY GRAPH_MEMORY|observe ID WORLD_JSON|ask ID QUESTION|inspect|explain KEY|start ID CONNECTOR POOL_JSON|invent ID CONNECTOR ATTR1 ATTR2|next ID|feedback ID EXPERIMENT true/false|activate ID|scope-invent ID CONNECTOR|scope-next ID|scope-feedback ID EXPERIMENT true/false|scope-activate ID|concept-start ID LABEL WORLD|concept-next ID|concept-passive ID|concept-feedback ID WORLD ENTITY true/false|concept-activate ID|concept-member WORLD ENTITY LABEL|concept-relation CHILD PARENT|wordnet-register DIR|wordnet-preteach DIR|define WORD|wordnet-candidates DIR LEFT RIGHT|web [PORT]|serve";
 fn dispatch(store: &mut Store, request: &Value) -> Res<Value> {
     let get = |key: &str| -> Res<&str> {
         request[key]
@@ -18,6 +20,8 @@ fn dispatch(store: &mut Store, request: &Value) -> Res<Value> {
     };
     Ok(match get("op")? {
         "inspect" => store.inspect(),
+        "overview" => store.workspace_view()?,
+        "world" => store.observation_view(get("id")?)?,
         "explain" => store.explain(get("key")?)?,
         "observe" => store.observe_json(get("id")?, request["world"].clone())?,
         "ask" => store.ask(get("world")?, get("question")?)?,
@@ -63,6 +67,7 @@ fn dispatch(store: &mut Store, request: &Value) -> Res<Value> {
         "concept-member" => store.concept_member(get("world")?, get("entity")?, get("label")?)?,
         "concept-relation" => store.concept_relation(get("child")?, get("parent")?)?,
         "wordnet-register" => store.wordnet_register(Path::new(get("dir")?))?,
+        "define" => store.define(get("word")?)?,
         "wordnet-candidates" => {
             store.wordnet_candidates(Path::new(get("dir")?), get("left")?, get("right")?)?
         }
@@ -109,12 +114,20 @@ fn main() -> Res<()> {
     }
     let path = PathBuf::from(get(0)?);
     let cmd = get(1)?;
+    if cmd == "web" {
+        return web::serve_web(
+            &path,
+            args.get(2).map(|p| p.parse()).transpose()?.unwrap_or(8765),
+        );
+    }
     if cmd == "serve" {
         return serve(&path);
     }
     let mut store = Store::open(&path)?;
     let out = match cmd {
         "init" | "inspect" => store.inspect(),
+        "overview" => store.workspace_view()?,
+        "world" => store.observation_view(get(2)?)?,
         "import" => store.import(Path::new(get(2)?), Path::new(get(3)?))?,
         "observe" => store.observe_json(get(2)?, read(get(3)?)?)?,
         "explain" => store.explain(get(2)?)?,
@@ -138,6 +151,8 @@ fn main() -> Res<()> {
         "concept-member" => store.concept_member(get(2)?, get(3)?, get(4)?)?,
         "concept-relation" => store.concept_relation(get(2)?, get(3)?)?,
         "wordnet-register" => store.wordnet_register(Path::new(get(2)?))?,
+        "wordnet-preteach" => store.wordnet_preteach(Path::new(get(2)?))?,
+        "define" => store.define(get(2)?)?,
         "wordnet-candidates" => store.wordnet_candidates(Path::new(get(2)?), get(3)?, get(4)?)?,
         _ => return Err(USAGE.into()),
     };

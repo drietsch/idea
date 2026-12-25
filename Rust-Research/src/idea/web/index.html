@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="idea-session" content="__IDEA_TOKEN__">
+  <title>IDEA · Learning workspace</title>
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brandmark" aria-hidden="true"><span></span><i></i><b></b></div><div><strong>IDEA<span class="period">.</span></strong><small>Executable world model</small></div></div>
+  <div class="top-info"><span class="live"><i></i> Local engine</span><span class="tag">No LLM weights</span></div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+  <div class="section-label">WORLD MEMORY <button id="refresh" class="icon" aria-label="Refresh workspace">↻</button></div>
+  <div id="world-list" class="list"></div>
+  <button class="outline" id="new-world">＋ Observe a world</button>
+  <div class="divider"></div>
+  <div class="section-label">LEARNING</div>
+  <div id="lesson-list" class="list lesson-list"></div>
+  <div class="metrics"><div><strong id="records">—</strong><small>Graph records</small></div><div><strong id="programs">—</strong><small>Concept programs</small></div><div><strong id="evidence">—</strong><small>Concept feedback</small></div></div>
+  <div id="prior" class="prior-note"></div>
+</aside>
+<main class="workspace">
+  <div class="eyebrow">LEARNING WORKSPACE</div>
+  <h1>Think with <em>evidence.</em></h1>
+  <p class="intro">Ask what IDEA knows, show it something new, or teach it a concept. Every answer is grounded in an executable definition, observed facts, or an explicit unknown.</p>
+  <nav class="tabs" aria-label="Workspace mode">
+    <button class="tab selected" data-tab="ask" aria-selected="true">Ask <span>↗</span></button>
+    <button class="tab" data-tab="teach" aria-selected="false">Teach <span>✦</span></button>
+    <button class="tab" data-tab="observe" aria-selected="false">Observe <span>＋</span></button>
+  </nav>
+  <section id="ask-panel" class="panel shown">
+    <div class="panel-head"><div><h2>Conversation</h2><p>Choose the observed world for your question.</p></div><label class="world-select">World <select id="ask-world"></select></label></div>
+    <div id="conversation" class="conversation" aria-live="polite">
+      <div class="welcome-message"><span class="mini-mark">◉</span><div><strong>What would you like to find out?</strong><p>Try a question about an observed entity or a possible relationship between concepts.</p></div></div>
+    </div>
+    <div id="suggestions" class="suggestions"></div>
+    <form id="ask-form" class="composer"><label class="sr-only" for="question">Question</label><input id="question" placeholder="Ask a question about this world…" autocomplete="off" required><button class="primary" type="submit">Ask <span>↗</span></button></form>
+    <div class="hint">A learned model is conditional knowledge, not a guarantee about the real world.</div>
+  </section>
+  <section id="teach-panel" class="panel">
+    <div class="panel-head"><div><h2>Teach a concept</h2><p>Evidence, not memorized answers, guides the next question.</p></div></div>
+    <form id="teach-form" class="teach-form"><label>Concept name<input id="concept-name" placeholder="e.g. dwelling" required></label><label>Observed world<select id="teach-world"></select></label><button class="primary" type="submit">Start lesson</button></form>
+    <div class="teach-state" id="teach-state" aria-live="polite"><div class="empty">Start with a concept you want IDEA to understand. It will ask about the most informative observed entity.</div></div>
+    <div class="resume"><label>Resume a lesson <select id="resume-lesson"></select></label><button id="resume" class="outline">Resume</button></div>
+  </section>
+  <section id="observe-panel" class="panel">
+    <div class="panel-head"><div><h2>Observe a world</h2><p>Record named entities and measured properties. Use null for missing information.</p></div></div>
+    <form id="observe-form" class="observe-form"><label>World ID<input id="world-id" placeholder="e.g. neighbourhood" required></label><label class="check"><input type="checkbox" id="complete"> The entity inventory is complete</label><div class="entity-tools"><strong>Entities</strong><button type="button" class="outline" id="add-entity">＋ Add entity</button></div><div id="entity-editor"></div>
+      <details class="advanced"><summary>Import JSON instead</summary><label class="sr-only" for="world-json">World JSON</label><textarea id="world-json" rows="7" placeholder='{"objects":{"example":{"color":"red"}},"complete_objects":true}'></textarea><p>When filled in, this JSON takes precedence over the form.</p></details>
+      <button class="primary" type="submit">Save immutable observation</button>
+    </form>
+  </section>
+  <details id="world-detail" class="world-detail"><summary>Inspect selected world</summary><div id="fact-table"></div></details>
+  <div id="status" role="status" class="status"></div>
+</main>
+<aside class="graph">
+  <div class="section-label">KNOWLEDGE GRAPH <span class="indicator">●</span></div>
+  <div class="graph-title"><h2>Learned concepts</h2><p>Conditional implications from currently active definitions.</p></div>
+  <div id="graph-area" class="graph-area"><div class="empty">No learned concepts yet.</div></div>
+  <div id="edge-list" class="edge-list"></div>
+  <div id="concept-detail" class="concept-detail"><div class="hint">Select a concept to inspect its definition and evidence.</div></div>
+</aside>
+</div>
+<footer>IDEA <span>·</span> Learning from observations <span>·</span> Rust + Grafeo <span>·</span> Local workspace</footer>
+</body></html>

@@ -1,4 +1,4 @@
-# IDEA application — milestones A1–A3
+# IDEA application — milestones A1–A4
 
 **A persistent Rust world-model application, not an LLM.** This is the first integrated product vertical slice, not a claim of general English comprehension. Prior research remains available as regression binaries. The application shares the actual Phase 44 and Phase 45 implementations rather than copying learned answers into new source.
 
@@ -58,7 +58,7 @@ Write one JSON request per line; each response is one JSON object. The process h
 - **A1: vertical slice**. Reusable Rust library, Grafeo persistent graph, verified-source importer, English query compiler, active experimental acquisition, feedback and explicit revision, CLI and local protocol. Graph records are immutable and content-addressed. Physical provenance edges and every committed batch digest are verified on cold open. A commit marker exposes the completed batch; orphaned partial batches are not logically visible. This is not a production crash-durability or hostile-input security certification.
 - **A2: compositional scope and grammar**. First universal quantifier scope policy acquired through contrasts and integrated into the same application API. [A2 verification and examples](A2-SCOPE.md). Further quantifier types and unrestricted grammar remain open.
 - **A3: child-like concept learning (first controlled gate verified)**. Seven executable class/size definitions acquired through active observations; conditional implication certificates, counterevidence and revisions, plus a separate verified WordNet lexical prior. [A3 report and quickstart](A3-CONCEPTS.md). Richer exceptions and unrestricted semantic grounding remain open.
-- **A4: user experience**. Local browser/chat interface, world and provenance graph explorer, active teaching/feedback, visible experiments and revisions, safe durable single-writer service.
+- **A4: user experience and full WordNet pre-teaching verified**. Local Rust-backed browser teaching, observation, English questions and evidence graph; complete separately attributed lexical sense/gloss/pointer graph, no conventional weights. [A4 quickstart and verification](A4-WORKSPACE.md).
 - **A5: independently evaluated broader English**. Frozen held-out human language, semantic/grounding and abstention metrics, regression gates, no substitution of LLM weights for executable learning. Expand what actually works rather than claim universal comprehension.
 - **A6: verification and operations**. Keal extraction for new Rust invariants (development toolchain separately identified); independent Rust proof checking; migration, recovery, resource budgets and tests before release. Franken Lean remains excluded absent suitable permission.
 

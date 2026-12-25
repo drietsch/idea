@@ -82,7 +82,9 @@ fn hypotheses(objects: &BTreeMap<String, Facts>) -> Res<Vec<Definition>> {
     let mut groups = Vec::new();
     for (field, values) in columns {
         if values.len() > 32 {
-            return Err("concept lesson supports at most 32 distinct known values per field".into());
+            return Err(
+                "concept lesson supports at most 32 distinct known values per field".into(),
+            );
         }
         let numeric: Option<BTreeSet<i64>> = values.iter().map(|v| v.parse::<i64>().ok()).collect();
         let atoms = if let Some(n) = numeric {
@@ -518,5 +520,81 @@ impl Store {
             }
         }
         Ok(None)
+    }
+}
+
+impl Store {
+    /// Bounded, live display projection. Provisional lexical relations
+    /// and stale certificates never become active graph arrows.
+    pub fn workspace_view(&self) -> Res<Value> {
+        let mut worlds = Vec::new();
+        let mut counts = BTreeMap::<String, usize>::new();
+        let mut concept_labels = BTreeSet::new();
+        let mut lessons = Vec::new();
+        for r in self.book.values() {
+            if r.kind == "IdeaEntity" {
+                if let Some(w) = r.links.get("OBSERVED_IN") {
+                    *counts.entry(w.clone()).or_default() += 1
+                }
+            }
+            if r.kind == "IdeaConceptProgram" {
+                if let Some(l) = r.value["label"].as_str() {
+                    concept_labels.insert(l.to_owned());
+                }
+            }
+        }
+        for (k, r) in &self.book {
+            if r.kind == "IdeaWorld" {
+                worlds.push(json!({"id":r.value["id"],"entities":counts.get(k).copied().unwrap_or(0),"complete_objects":r.value["complete_objects"].as_bool().unwrap_or(false),"key":k}));
+            }
+            if r.kind == "IdeaConceptInquiry" {
+                let id = k.strip_prefix("concept-inquiry:").ok_or("lesson key")?;
+                let feedback = self
+                    .book
+                    .values()
+                    .filter(|x| {
+                        x.kind == "IdeaConceptFeedback"
+                            && x.links.get("IN_CONCEPT_INQUIRY") == Some(k)
+                    })
+                    .count();
+                let activated = self
+                    .book
+                    .values()
+                    .any(|x| x.kind == "IdeaConceptProgram" && x.value["inquiry"] == id);
+                lessons.push(json!({"id":id,"label":r.value["label"],"world":r.value["world"],"feedback_count":feedback,"activated":activated}));
+            }
+        }
+        let mut concepts = Vec::new();
+        let mut active = BTreeMap::new();
+        for label in concept_labels {
+            if let Some((key, a)) = self.resolved_concept(&label)? {
+                active.insert(key.clone(), a.clone());
+                concepts.push(json!({"label":a.label,"key":key,"definition":a.definition,"inquiry":a.inquiry,"version":a.version,"status":"active"}));
+            } else if let Some((k, r)) = self.latest_concept(&label) {
+                concepts.push(json!({"label":label,"key":k,"definition":r.value["definition"],"status":"challenged"}));
+            }
+        }
+        let mut edges = Vec::new();
+        for (k, r) in &self.book {
+            if r.kind != "IdeaConceptImplication" {
+                continue;
+            }
+            let Some(c) = r.links.get("CHILD_PROGRAM").and_then(|k| active.get(k)) else {
+                continue;
+            };
+            let Some(p) = r.links.get("PARENT_PROGRAM").and_then(|k| active.get(k)) else {
+                continue;
+            };
+            let Some(cert) = certificate(&c.definition, &p.definition) else {
+                return Err("invalid active hierarchy certificate".into());
+            };
+            if r.value["certificate"] != json!(cert) {
+                return Err("hierarchy certificate mismatch".into());
+            }
+            edges.push(json!({"child":c.label,"parent":p.label,"key":k,"conditional":true}));
+        }
+        Ok(
+            json!({"memory":self.inspect(),"worlds":worlds,"concepts":concepts,"edges":edges,"lessons":lessons,"lexical_corpus":self.book.get("source:wordnet3.0-full").map(|r|&r.value),"lexical_prior":self.book.get("source:wordnet3.0").map(|r|&r.value)}),
+        )
     }
 }

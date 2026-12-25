@@ -8,6 +8,7 @@ mod coordination;
 #[path = "../bin/phase44_gqa.rs"]
 mod grounded;
 mod lexical;
+mod preteach;
 mod scope;
 use grafeo::{GrafeoDB, NodeId, Value as V};
 use serde::{Deserialize, Serialize};
@@ -16,7 +17,7 @@ use sha2::{Digest, Sha256};
 use std::{
     collections::{BTreeMap, BTreeSet},
     fs,
-    path::Path,
+    path::{Path, PathBuf},
 };
 pub type Res<T> = Result<T, Box<dyn std::error::Error>>;
 type Book = BTreeMap<String, Record>;
@@ -65,12 +66,28 @@ pub struct Store {
     db: GrafeoDB,
     book: Book,
     ids: BTreeMap<String, NodeId>,
+    _write_lock: fs::File,
+    db_path: PathBuf,
 }
 impl Store {
     pub fn open(path: &Path) -> Res<Self> {
         if let Some(parent) = path.parent() {
             fs::create_dir_all(parent)?;
         }
+        // Cooperating local CLI, protocol and web clients serialize
+        // access to the same persistent database. Keep the lock inode
+        // after close so another process cannot race file removal.
+        let mut lock_path = path.as_os_str().to_os_string();
+        lock_path.push(".idea.lock");
+        let write_lock = fs::OpenOptions::new()
+            .create(true)
+            .read(true)
+            .write(true)
+            .truncate(false)
+            .open(lock_path)?;
+        write_lock
+            .try_lock()
+            .map_err(|e| format!("IDEA database is busy: {e}"))?;
         let db = GrafeoDB::open(path)?;
         let mut batches: BTreeMap<String, Book> = BTreeMap::new();
         let mut ids = BTreeMap::new();
@@ -127,7 +144,13 @@ impl Store {
         if actual != expected {
             return Err("committed physical graph links do not match provenance".into());
         }
-        Ok(Self { db, book, ids })
+        Ok(Self {
+            db,
+            book,
+            ids,
+            _write_lock: write_lock,
+            db_path: path.to_owned(),
+        })
     }
     fn append(&mut self, mut b: Book) -> Res<usize> {
         for (k, r) in &b {
@@ -621,6 +644,9 @@ impl Store {
         Ok(json!({"activated":k,"revision":previous,"rule":r}))
     }
     pub fn ask(&self, id: &str, q: &str) -> Res<Value> {
+        if let Some(answer) = self.lexical_question(q)? {
+            return Ok(answer);
+        }
         let w = self.world(id)?;
         if let Some(answer) = self.concept_ask(id, q)? {
             return Ok(answer);
@@ -675,6 +701,12 @@ impl Store {
             }
         }
         Ok(json!({"answer":null,"status":"unsupported_or_incomplete_scene"}))
+    }
+    pub fn observation_view(&self, id: &str) -> Res<Value> {
+        let w = self.world(id)?;
+        Ok(
+            json!({"id":id,"objects":w.objects,"scene":w.scene,"complete_objects":w.complete_objects,"complete_scene":w.complete_scene}),
+        )
     }
     /// Return the actual committed node's content and typed provenance links.
     pub fn explain(&self, key: &str) -> Res<Value> {

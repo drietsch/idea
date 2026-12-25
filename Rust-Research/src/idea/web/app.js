@@ -1,0 +1,166 @@
+'use strict';
+const $=id=>document.getElementById(id);
+const marker=document.querySelector('meta[name=idea-session]').content;
+let model={worlds:[],concepts:[],edges:[],lessons:[]},selectedWorld='',lessonId='',lastNode='',busy=false;
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
+const svg=(tag,attrs={})=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));return n};
+const status=(text,error=false)=>{$('status').textContent=text;$('status').classList.toggle('error',error)};
+async function api(op,args={}){
+ const res=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json','X-IDEA-Token':marker},body:JSON.stringify({op,...args})});
+ const data=await res.json();if(!res.ok||!data.ok)throw Error(data.error||'Request failed');return data.result;
+}
+async function run(fn){
+ if(busy)return;busy=true;status('Working with the local graph…');
+ document.querySelectorAll('button[type=submit],.feedback-buttons button').forEach(b=>b.disabled=true);
+ try{await fn();status('Ready · changes are committed locally.')}catch(e){status(e.message,true)}
+ finally{busy=false;document.querySelectorAll('button[type=submit],.feedback-buttons button').forEach(b=>b.disabled=b.dataset.locked==='true')}
+}
+function switchTab(name){
+ document.querySelectorAll('.tab').forEach(b=>{const active=b.dataset.tab===name;b.classList.toggle('selected',active);b.setAttribute('aria-selected',active)});
+ document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('shown',p.id===name+'-panel'));
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+$('new-world').onclick=()=>switchTab('observe');
+$('refresh').onclick=()=>run(refresh);
+function options(select,items,value){
+ select.replaceChildren();
+ if(!items.length){select.append(el('option',null,'No observations yet'));select.disabled=true;return}
+ select.disabled=false;
+ for(const x of items){const option=el('option',null,x.label);option.value=x.value;select.append(option)}
+ select.value=items.some(x=>x.value===value)?value:items[0].value;
+}
+function worldSelect(id){
+ selectedWorld=id;for(const k of ['ask-world','teach-world'])$(k).value=id;
+ document.querySelectorAll('#world-list button').forEach(b=>b.classList.toggle('selected',b.dataset.world===id));
+ suggestions();
+ if($('world-detail').open)run(loadWorld);
+}
+function suggestions(){
+ const n=$('suggestions');n.replaceChildren();
+ const picks=[];
+ for(const e of model.edges.slice(0,3))picks.push('Is every '+e.child+' a '+e.parent+'?');
+ if(model.lexical_corpus)picks.push('What does cabin mean?');if(!picks.length)picks.push('What does this world contain?');
+ for(const q of picks){const b=el('button',null,q);b.onclick=()=>{$('question').value=q;$('question').focus()};n.append(b)}
+}
+function formatAtom(atom){
+ const [kind,p]=Object.entries(atom)[0];
+ return p.field+' '+(kind==='Eq'?'=':kind==='AtMost'?'≤':'>')+' '+(kind==='Eq'?p.value:p.bound);
+}
+function definitionView(def){
+ const ul=el('ul','definition');if(!def.length)ul.append(el('li',null,'Unrestricted conjunction (all entities)'));
+ for(const a of def)ul.append(el('li',null,formatAtom(a)));return ul;
+}
+async function refresh(){
+ model=await api('overview');
+ $('records').textContent=model.memory.records.toLocaleString();
+ $('programs').textContent=(model.memory.types.IdeaConceptProgram||0).toLocaleString();
+ $('evidence').textContent=(model.memory.types.IdeaConceptFeedback||0).toLocaleString();
+ $('prior').textContent=model.lexical_corpus?('Pre-taught WordNet · '+model.lexical_corpus.lexemes.toLocaleString()+' lexemes and '+model.lexical_corpus.synsets.toLocaleString()+' dictionary senses. Grounding remains evidence-based.'):model.lexical_prior?'Separate WordNet lexical prior · '+model.lexical_prior.synsets.toLocaleString()+' senses. Not asserted as grounded knowledge.':'No separate lexical prior registered.';
+ if(!model.worlds.some(w=>w.id===selectedWorld))selectedWorld=model.worlds.find(w=>w.id==='a3-unavailable')?.id||model.worlds[0]?.id||'';
+ const wList=$('world-list');wList.replaceChildren();
+ for(const w of model.worlds){const b=el('button',w.id===selectedWorld?'selected':'');b.dataset.world=w.id;b.append(el('strong',null,w.id),el('small',null,w.entities+' entities'+(w.complete_objects?' · complete':'')));b.onclick=()=>worldSelect(w.id);wList.append(b)}
+ if(!model.worlds.length)wList.append(el('div','empty','Start by observing a world.'));
+ const ws=model.worlds.map(w=>({label:w.id,value:w.id}));
+ options($('ask-world'),ws,selectedWorld);options($('teach-world'),ws,selectedWorld);
+ const lessons=$('lesson-list');lessons.replaceChildren();
+ const recent=model.lessons.slice().reverse();
+ for(const l of recent.slice(0,12)){const b=el('button',l.id===lessonId?'selected':'');b.append(el('strong',null,l.label),el('small',null,l.feedback_count+' labels · '+(l.activated?'activated':'lesson')));b.onclick=()=>run(async()=>{lessonId=l.id;switchTab('teach');renderLesson(await api('concept-next',{id:l.id}));$('resume-lesson').value=l.id});lessons.append(b)}
+ if(!recent.length)lessons.append(el('div','empty','No lessons yet.'));
+ options($('resume-lesson'),recent.map(l=>({label:l.label+' · '+l.id,value:l.id})),lessonId);
+ drawGraph();
+ suggestions();
+}
+$('ask-world').onchange=e=>worldSelect(e.target.value);
+$('teach-world').onchange=e=>worldSelect(e.target.value);
+function showMessage(q,a){
+ const list=$('conversation');list.append(el('div','message user',q));
+ const item=el('div','message idea');item.append(el('div','answer-status','IDEA · '+(a.status||'result').replaceAll('_',' ')));
+ const answer=a.senses&&a.sense_count>0?a.sense_count+' dictionary sense'+(a.sense_count===1?'':'s'):(a.answer===null||a.answer===undefined?'Unknown / not established':typeof a.answer==='boolean'?(a.answer?'Yes':'No'):String(a.answer));
+ item.append(el('div','answer-title'+(a.answer==null?' unknown':''),answer));
+ if(a.senses&&a.senses.length){item.append(el('p',null,'WordNet lexical candidates; context and observations must justify a meaning.'));for(const sense of a.senses.slice(0,12)){const box=el('div','sense-card');box.append(el('strong',null,sense.lemmas.map(x=>x[0].replaceAll('_',' ')).join(', ')+' · '+sense.part_of_speech),el('p',null,sense.gloss));item.append(box)}}
+ if(a.conditional)item.append(el('p',null,'Conditional on the current learned model, not an unrestricted real-world assertion.'));
+ if(a.definition)item.append(definitionView(a.definition));
+ const d=el('details');d.append(el('summary',null,'Executable reading and evidence'));const pre=el('pre','explain-data',JSON.stringify(a,null,2));d.append(pre);item.append(d);
+ if(typeof a.provenance==='string'&&!a.provenance.includes(';')){
+   const b=el('button','outline provenance','Inspect provenance');b.onclick=()=>run(async()=>{const r=await api('explain',{key:a.provenance});pre.textContent=JSON.stringify(r,null,2);d.open=true});item.append(b)
+ }
+ list.append(item);list.scrollTop=list.scrollHeight;
+}
+$('ask-form').onsubmit=e=>{e.preventDefault();const q=$('question').value.trim();const world=$('ask-world').value;if(!world&&!/^(what does |what is |define )/i.test(q)){status('Observe a world first.',true);return}if(!q)return;run(async()=>{const a=await api('ask',{world,question:q});showMessage(q,a);$('question').value=''})};
+function factView(f){
+ const box=el('div','facts');for(const[k,v]of Object.entries(f||{})){const item=el('div');item.append(el('span',null,k),el('strong',null,v===null?'unknown':String(v)));box.append(item)}return box;
+}
+function renderLesson(r){
+ const n=$('teach-state');n.replaceChildren();const card=el('div','question-card');
+ card.append(el('div','learn-label',r.label+' · '+r.status.replaceAll('_',' ')));
+ const counts=el('p',null,r.candidate_count+' of '+r.initial_candidates+' executable hypotheses remain · '+r.feedback_count+' observations labelled');
+ if(r.status==='ask'&&r.experiment){
+  const x=r.experiment;card.append(el('h3',null,'Is '+x.entity+' a '+r.label+'?'),counts,factView(x.facts));
+  const split=el('div','split');for(const [name,k]of [['Predict yes','candidate_true'],['Predict no','candidate_false'],['Unknown','candidate_unknown']]){const v=el('div');v.append(el('strong',null,String(x[k])),el('span',null,name));split.append(v)}card.append(split);
+  const buttons=el('div','feedback-buttons');for(const [label,answer,cls]of [['Yes',true,'primary'],['No',false,'negative']]){const b=el('button',cls,label);b.onclick=()=>run(async()=>{const next=await api('concept-feedback',{id:lessonId,world:x.world,entity:x.entity,answer});renderLesson(next);await refresh()});buttons.append(b)}card.append(buttons);
+ }else if(r.status==='learned'){
+  card.append(el('h3',null,'One definition survives.'),counts,definitionView(r.definition));
+  const activated=model.lessons.some(l=>l.id===lessonId&&l.activated);
+  const buttons=el('div','feedback-buttons');const b=el('button','primary',activated?'Already activated':'Activate learned definition');b.disabled=activated;if(activated)b.dataset.locked='true';
+  if(!activated)b.onclick=()=>run(async()=>{const activated=await api('concept-activate',{id:lessonId});card.append(el('p',null,'Committed '+activated.new_conditional_edges+' conditional hierarchy edges.'));b.textContent='Activated';b.disabled=true;b.dataset.locked='true';await refresh()});buttons.append(b);card.append(buttons)
+ }else{card.append(el('h3',null,r.status==='contradicted'?'The evidence contradicts the candidates.':'A unique definition is not established.'),counts,el('p',null,'IDEA will not activate a concept until external evidence identifies a unique executable definition.'))}
+ n.append(card);
+}
+$('teach-form').onsubmit=e=>{e.preventDefault();const label=$('concept-name').value.trim(),world=$('teach-world').value;if(!world||!label){status('Choose a world and a concept.',true);return}run(async()=>{lessonId='lesson-'+Date.now();const r=await api('concept-start',{id:lessonId,label,world});await refresh();renderLesson(r)})};
+$('resume').onclick=()=>{const id=$('resume-lesson').value;if(id)run(async()=>{lessonId=id;renderLesson(await api('concept-next',{id}));await refresh()})};
+function addAttr(container,k='',v=''){
+ const row=el('div','attribute-row');const key=el('input');key.placeholder='Attribute';key.value=k;key.className='attribute-key';key.setAttribute('aria-label','Attribute name');
+ const value=el('input');value.placeholder='Value';value.value=v;value.className='attribute-value';value.setAttribute('aria-label','Attribute value');
+ const unknown=el('label','check');const c=el('input');c.type='checkbox';c.className='attribute-unknown';c.onchange=()=>value.disabled=c.checked;unknown.append(c,document.createTextNode('Unknown'));
+ const remove=el('button',null,'×');remove.type='button';remove.setAttribute('aria-label','Remove property');remove.onclick=()=>row.remove();row.append(key,value,unknown,remove);container.append(row);
+}
+function addEntity(name='',pairs=[]){
+ const card=el('div','entity-card');const head=el('div','entity-head');const input=el('input');input.className='entity-name';input.value=name;input.placeholder='Entity name';input.setAttribute('aria-label','Entity name');
+ const remove=el('button',null,'×');remove.type='button';remove.setAttribute('aria-label','Remove entity');remove.onclick=()=>card.remove();head.append(input,remove);card.append(head);
+ const attrs=el('div');card.append(attrs);for(const[k,v]of pairs)addAttr(attrs,k,v);if(!pairs.length)addAttr(attrs);
+ const plus=el('button','outline','＋ Add property');plus.type='button';plus.onclick=()=>addAttr(attrs);card.append(plus);$('entity-editor').append(card)
+}
+$('add-entity').onclick=()=>addEntity();
+addEntity('cabin-one',[['enclosure','yes'],['purpose','home'],['material','timber'],['area','45']]);
+$('observe-form').onsubmit=e=>{e.preventDefault();run(async()=>{
+ const id=$('world-id').value.trim();let world;
+ if($('world-json').value.trim()){world=JSON.parse($('world-json').value)}
+ else{const objects=Object.create(null);for(const c of document.querySelectorAll('.entity-card')){
+  const name=c.querySelector('.entity-name').value.trim();if(!name)continue;const f=Object.create(null);
+  for(const row of c.querySelectorAll('.attribute-row')){const k=row.querySelector('.attribute-key').value.trim();if(!k)continue;f[k]=row.querySelector('.attribute-unknown').checked?null:row.querySelector('.attribute-value').value}
+  if(Object.hasOwn(objects,name))throw Error('Entity names must be distinct');objects[name]=f
+ }world={objects,complete_objects:$('complete').checked}}
+ await api('observe',{id,world});selectedWorld=id;await refresh();switchTab('ask');$('world-id').value='';
+})};
+async function loadWorld(){
+ const n=$('fact-table');n.replaceChildren();if(!selectedWorld){n.append(el('p','empty','No world selected.'));return}
+ const w=await api('world',{id:selectedWorld});
+ for(const[name,f]of Object.entries(w.objects)){
+  const v=el('div','fact-object');v.append(el('strong',null,name),factView(f));n.append(v)
+ }
+ if(!Object.keys(w.objects).length)n.append(el('p','empty','No named attribute observations in this world.'));
+}
+$('world-detail').addEventListener('toggle',()=>{if($('world-detail').open)run(loadWorld)});
+function drawGraph(){
+ const n=$('graph-area');n.replaceChildren();$('edge-list').replaceChildren();
+ const concepts=model.concepts.slice(0,20);
+ if(!concepts.length){n.append(el('div','empty','No acquired concepts yet. Start a teaching lesson.'));return}
+ const names=new Set(concepts.map(c=>c.label));const edges=model.edges.filter(e=>names.has(e.child)&&names.has(e.parent)&&e.child!==e.parent);
+ const pair=(a,b)=>edges.some(e=>e.child===a&&e.parent===b);const immediate=edges.filter(e=>!edges.some(m=>m.child===e.child&&m.parent!==e.parent&&pair(m.parent,e.parent)&&!pair(m.parent,e.child)&&!pair(e.parent,m.parent)));
+ const parents=new Map(concepts.map(c=>[c.label,immediate.filter(e=>e.child===c.label).map(e=>e.parent)]));
+ let depths=new Map(concepts.map(c=>[c.label,0]));for(let i=0;i<5;i++){const snapshot=new Map(depths);for(const c of concepts)depths.set(c.label,Math.min(5,Math.max(0,...parents.get(c.label).map(p=>1+snapshot.get(p)))))}
+ const levels=new Map();for(const c of concepts){const d=depths.get(c.label);if(!levels.has(d))levels.set(d,[]);levels.get(d).push(c)}
+ const xy=new Map();let y=27;const width=280,nodeW=123,nodeH=28;
+ for(const level of [...levels.keys()].sort((a,b)=>a-b)){const group=levels.get(level).sort((a,b)=>a.label.localeCompare(b.label));for(let i=0;i<group.length;i++){let x=group.length===1?width/2:i%2===0?73:207;xy.set(group[i].label,{x,y:y+Math.floor(i/2)*43})}y+=Math.ceil(group.length/2)*43+21}
+ const graph=svg('svg',{viewBox:'0 0 '+width+' '+Math.max(y,245),role:'img','aria-label':'Conditional graph derived from active executable concepts'});
+ const defs=svg('defs');const m=svg('marker',{id:'arrow',markerWidth:6,markerHeight:6,refX:4,refY:3,orient:'auto',markerUnits:'strokeWidth'});m.append(svg('path',{d:'M0 0 L6 3 L0 6 Z',fill:'#84a88d'}));defs.append(m);graph.append(defs);
+ for(const e of immediate){const c=xy.get(e.child),p=xy.get(e.parent),sy=c.y-nodeH/2,ty=p.y+nodeH/2;graph.append(svg('path',{class:'edge',d:'M'+c.x+' '+sy+' C'+c.x+' '+((sy+ty)/2)+' '+p.x+' '+((sy+ty)/2)+' '+p.x+' '+ty,'marker-end':'url(#arrow)'}));}
+ for(const c of concepts){const pos=xy.get(c.label);const g=svg('g',{class:'node '+(c.status==='challenged'?'challenged ':'')+(c.label===lastNode?'active':''),tabindex:0,role:'button','aria-label':'Inspect '+c.label});g.append(svg('rect',{x:pos.x-nodeW/2,y:pos.y-nodeH/2,width:nodeW,height:nodeH,rx:11}));const t=svg('text',{x:pos.x,y:pos.y+3.4,'text-anchor':'middle'});t.textContent=c.label.length>20?c.label.slice(0,18)+'…':c.label;g.append(t);const choose=()=>{lastNode=c.label;showConcept(c);drawGraph()};g.addEventListener('click',choose);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}});graph.append(g)}
+ n.append(graph);
+ for(const e of edges.slice(0,80)){const b=el('button',null,e.child+' → '+e.parent);b.onclick=()=>run(async()=>{const r=await api('concept-relation',{child:e.child,parent:e.parent});const detail=$('concept-detail');detail.replaceChildren(el('h3',null,e.child+' → '+e.parent),el('p','hint','Conditional implication, supported by active definitions.'),el('pre','explain-data',JSON.stringify(r,null,2)))});$('edge-list').append(b)}
+}
+function showConcept(c){
+ const d=$('concept-detail');d.replaceChildren(el('h3',null,c.label),el('p','hint',c.status==='active'?'Active executable definition':'Challenged definition — inference disabled'),definitionView(c.definition));
+ const b=el('button','outline','Inspect evidence');b.onclick=()=>run(async()=>{const evidence=await api('explain',{key:c.key});d.append(el('pre','explain-data',JSON.stringify(evidence,null,2)))});d.append(b);
+}
+run(refresh);

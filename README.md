@@ -19,13 +19,15 @@ ledger, and generated binaries are deliberately not included in this
 source-only import. Refer to experiment protocols for data sources,
 licenses, and the required inputs.
 
-## Current application milestones (A1–A3)
+## Current application milestones (A1–A4)
 
 IDEA is now a persistent Rust application, with a reusable engine library, CLI, local JSON-lines protocol and unified Grafeo memory. It imports the actual prior learned programs and provenance, observes worlds, asks bounded English questions, proposes experiments, learns from feedback, and revises executable meanings. 82 ordinary tests and the optional 1,137-case prior regression passed. [Application quickstart and roadmap](Idea-app/README.md) · [Verification report](Idea-app/REPORT.md).
 
 A2 learns the scope of two universal sentence frames from discriminating counterfactuals using an already-acquired connective (2 active versus 14 ordered passive inquiries), and verifies 32 novel compositional truth/AST cases. The scope programs and evidence persist in the same graph. [A2 verification and examples](Idea-app/A2-SCOPE.md).
 
 A3 acquires seven grounded toy-domain concept definitions from independent feedback (65 active versus 649 ordered passive inquiries), derives versioned conditional hierarchy certificates, and distinguishes contextual size thresholds. All 672 novel compositional membership outcomes, 89 Rust tests and 1,137 prior regressions passed. Separately registered WordNet remains only a lexical candidate prior. [A3 report and quickstart](Idea-app/A3-CONCEPTS.md). The [Rust-learning roadmap](Idea-app/RUST-LEARNING.md) follows the English foundation.
+
+A4 delivers the local Rust-backed interactive teaching workspace and an independently source-verified full WordNet 3.0 lexical seed (147,806 lexemes, 117,659 definitions, 377,592 typed pointers), separately attributed from learned concepts. 91 Rust tests and 1,137 prior regressions passed, with real Chromium desktop and phone-width workflows. [Local workspace and lexical pre-teaching](Idea-app/A4-WORKSPACE.md).
 
 ## Phase 45 research milestone
 Phase 45 learns two reusable coordination productions from external
