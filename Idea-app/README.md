@@ -102,3 +102,7 @@ The prototype runs without any classical LLM, learned neural weights or theorem 
 
 See [A9q results](A9Q-APPLICATION-RESULTS.md). The [reviewed EWT structural aggregate and exact import instructions](a9q-source-evidence/NOTICE.md) can be used to rebuild the new local syntax prior, independently of the public v7j fast-start archive. The v7j snapshot is the latest reviewed full public graph; newer private development snapshots are not automatically published. These are bounded syntactic candidates, not general English understanding.
 
+
+## A9s: exact syntactic classes and faster authenticated private catalogue
+
+See [A9s application results](A9S-APPLICATION-RESULTS.md). The actual private indexed catalogue retained all 43,352 source fragment bodies and matched full offline replay. Exact class partitioning removed duplicate syntactic interpretations without losing source members; the eight authored developmental questions still yielded zero admitted syntax candidates. The reviewed public v7j fast-start remains separate from the exact private graph and index.

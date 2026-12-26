@@ -588,6 +588,20 @@ fn source_record()->Record{
  }),&[])
 }
 pub(crate) struct CatalogCache { catalog:FragmentCatalog }
+
+/// Non-deserializable trusted A9s capability. Only this validator module can
+/// mint it after actual full R1 source/witness/support replay. A generic
+/// FragmentCatalog, caller request, or typed index cannot manufacture it.
+pub(crate) struct A9sFullReplay {
+    source_record_sha256:String,
+    catalogue:FragmentCatalog,
+}
+impl A9sFullReplay {
+    pub(crate) fn into_verified_parts(self)->(String,FragmentCatalog){
+        (self.source_record_sha256,self.catalogue)
+    }
+}
+
 fn create_private_dir(path:&Path)->Res<()>{
  let mut b=fs::DirBuilder::new();
  #[cfg(unix)] {b.mode(0o700);}
@@ -608,6 +622,21 @@ impl Store{
  fn a9r_catalog_dir(&self)->PathBuf{
    let mut p=self.db_path.as_os_str().to_os_string();p.push(".a9r-fragments-private");PathBuf::from(p)
  }
+ /// Private source-registry binding for A9s; it supplies no admission by
+ /// itself. The indexed loader must verify all six current byte identities.
+ pub(crate) fn a9r_catalog_index_context(&self)->Res<Option<(String,PathBuf)>>{
+    let Some(record)=self.book.get(KEY)else{return Ok(None)};
+    check(record==&source_record(),"stored immutable fragment source registry mismatch")?;
+    Ok(Some((canonical(record)?,self.a9r_catalog_dir())))
+ }
+ /// Separate actual full replay, never reuses a cached or indexed catalogue.
+ /// The original source corpus remains outside the application.
+ pub(crate) fn a9r_catalog_full_replay_for_index(&self)->Res<Option<A9sFullReplay>>{
+    let Some((source_record_sha256,dir))=self.a9r_catalog_index_context()? else{return Ok(None)};
+    let catalogue=checked_catalog(&dir)?;
+    Ok(Some(A9sFullReplay{source_record_sha256,catalogue}))
+ }
+
  /// Register only the immutable, exact source-custodian artefacts. A
  /// caller-created catalogue, even if internally consistent, is not EWT.
  /// No recorded sidecar paths or witness IDs are returned from this route.

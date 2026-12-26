@@ -47,6 +47,14 @@ mod a9r_lattice;
 mod a9r_compose;
 mod a9r_verify;
 mod a9r_application;
+mod a9s_catalog_index;
+mod a9s_lattice;
+mod a9s_compose;
+mod a9s_verify;
+mod a9s_application;
+mod a9s_scope_evidence;
+#[cfg(test)]
+mod a9s_authored_quotient_test;
 #[cfg(test)]
 mod a9r_authored_oracle_test;
 mod a9_reader_windows;

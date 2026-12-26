@@ -1,0 +1,56 @@
+# A9s — scope-neutral raw scene evidence adapter
+
+Implemented as a new isolated source module, Rust-Research/src/idea/a9s_scope_evidence.rs. This is the first actual Store-facing R5 evidence layer, not a scope learner, syntax decoder, existing A9n/A9p target binding, or human-language measurement.
+
+## Why this is a separate API
+
+A9n nat_count_scene_project/verify and A9p nat_count_question_scene_project/verify require a source-backed construction with an explicitly stipulated whole_scene scope. Those receipts cannot be used to acquire the unresolved scope of that same construction. A9s does **not** call either target projector or reinterpret a restricted world as whole_scene. It uses their exact raw object schema and canonical source identity conventions directly, and ties observations to actual current A8 Store witness records/artifacts. The target expression, semantic scope, construction, parsed tree, teacher judgment, and answer are absent from this API.
+
+A8 evidence_view performs cold replay of committed source/observation/artifact/supersession records; evidence_assess independently reports current positive/negative occurrence evidence for an exact typed event. A8 source registration is caller-attested. A9s checks those actual Store witnesses, artifact payload bytes and immutable lineage; it does **not** independently authenticate a sensor, custodian, upstream claimed dataset, or source completeness. This is a conditional, source-attested observation adapter, not external truth certification. An actual source custodian must validate independently grounded observations before recording them with A8.
+
+## Read-only request (strict, no unknown fields)
+
+Store::scope_neutral_scene_project(request:Value) -> Res<Value>
+Store::scope_neutral_scene_verify(request:Value,receipt:Value) -> Res<Value>
+
+Request fields:
+
+- ledger: dedicated A8 ledger ID starting a9s-scope- (no corpus/passage or hypothesis records in that ledger).
+- world, scene_id, observer_id, time_id: exact bounded source-context IDs. No interpretation inferred from these IDs.
+- context_sha256: exact independent observer/context/frame identity; raw_scene_sha256: exact source-neutral raw layout identity.
+- literal: {shape: string or null,color:string or null}, caller-supplied literal field predicate, exact byte values. Null operand is omitted, not a lexical or semantic inference. Both null means all witnessed present identities; no count returned.
+
+The module builds the exact A8 event:
+
+- world = world, predicate = "a9s-scope-neutral-scene-observation", agent = scene_id, theme = "context-" + context_sha256, time = time_id, recipient = observer_id.
+- Current positive occurrence observations must use artifact = "idea-a9s-scope-neutral-observation-packet-v1", extent = WitnessedOccurrence, locator = "a9s-scope-row-" + packet.lineage.row_sha256. Actual artifact payload is the exact strict Packet JSON text stored by A8, independently rehashed and matched to observation.artifact_digest. The source must correspond to the registered A8 source/world; record ordinal plus source record hash, observation hash, artifact hash and source lineage are preserved.
+- Use evidence_apply only from the independently authorized observation custodian (or explicit authored developmental test). This adapter does not generate, register, append or alter any observation or attestation. A negative event is refutation of an observation occurrence, **not** proof that an object is absent. Unknown/conflicting/negative event returns an explicit refusal with no projection or answer.
+- The adapter enumerates ALL current active positive observations for the exact event, not a caller-subset. It independently reconstructs activation/supersession from the cold view and compares to evidence_assess, exact indices, revision and digest. An incompatible raw layout/context/lineage or duplicate active upstream artifact/row fails closed. Conflicting field values from multiple active packets are retained and block every candidate readiness. Corrections can only occur through the preexisting A8 explicit supersession semantics; new current ledger revision invalidates old receipts.
+
+## Strict witnessed Packet payload
+
+Packet fields: schema equal to the packet artifact string above; world,scene_id,observer_id,time_id,context_sha256,raw_scene_sha256 exact same as request; lineage; layout; inventory; objects; groups; complete_box_catalog; box_reference; group_reference. Missing optional observations represented by null or omitted optional fields; empty vector is no supplied observations. No target operator or label. The actual Rust serde contract rejects unknown fields, malformed identities and unexpected values.
+
+Lineage = {source_id,source_kind,artifact_sha256,license_sha256,row_sha256,group_sha256,authority_receipt_sha256}. Source kind only authored_development_control or caller_attested_operational_observation. The upstream digests and authority receipt are caller-pinned, not authenticated. Same artifact+row cannot be counted twice, source groups are exact artifact+group pairs. Mixed authored/operational packets for one event withhold the projection; authored data cannot silently fill operational gaps.
+
+Layout contracts (exact independently witnessed raw scene representation, not a target-specific projected scope):
+
+- NlvrBoxPosition, kind "nlvr_box_position": structured_rep is the original three-box array of strict objects {"type": circle|square|triangle, "color": Black|Yellow|#0099ff, "size":10|20|30, "x_loc":integer, "y_loc":integer}. Bounds/unique positions match prior A9n raw source rule. Exact canonical A9n source scene hash is SHA256 of serde_json::to_value(structured_rep). IDs are box-B-object-I, raw box IDs box-0/box-1/box-2. Literal values and box assignments are derived from raw source rows; they do not prove complete presence, visibility, group, reference, or target scope. A9n whole_scene projector is not called.
+- ClevrFlatPosition, kind "clevr_flat_position": original flat objects [{"shape": cube|sphere|cylinder,"color":exact supported raw CLEVR color,"size":small|large,"material":rubber|metal}]. Exact canonical A9p objects hash is SHA256 of serde_json::to_value(objects). IDs object-II (two digits). No box or group inferred from flat layout; any box sidecar must carry separately witnessed assignments/catalog.
+- ExplicitIdentities, kind "explicit_identities": object_ids and box_ids arrays of exact identities. Raw hash of canonical value {"object_ids":...,"box_ids":...}; box list is declared IDs, not complete inventory/catalog. Literal attributes and box/visibility/group observations must be explicitly witnessed. No text parsing.
+
+Per-packet source evidence:
+
+- inventory: null or {complete:bool,present_ids:[known object IDs]}. Complete is explicit independently supplied inventory coverage, not a visible detection-list default. Complete sets induce known absence for other tracked identities; partial sets yield only positive existence. Incompatible complete inventory sets or contradictory explicit existence claims block. An absent tracked explicit-layout identity may retain catalog attributes or negative visibility; it is not entered in hidden_present_ids. An object known absent but positively visible or assigned a present box, or an absent NLVR/CLEVR raw object row, is contradictory.
+- objects: [{object_id,exists:bool|null,shape:string|null,color:string|null,visible:bool|null,box_assignment:null|{kind:"box",id:...}|{kind:"outside_known_boxes"}}]. Every value is itself a field observation supported by the exact A8 artifact. Raw layout fields add support, never missing visibility/existence defaults. The selected literal is an exact conjunction over supplied fields, using independent direct and set/index reconstruction; a witnessed false conjunct can exclude membership even when another operand is unknown. Unresolved presence is not counted as either member or nonmember.
+- groups: [{group_id,complete_member_ids:null|[exact IDs],memberships:[{object_id,member:bool}]}]. Complete list supplies exact positives/negatives in declared identity universe; partial memberships cannot establish a complete group. Absent IDs claimed as current group members conflict, unknown existence blocks readiness. Group membership does not imply box membership.
+- complete_box_catalog: null or exact complete box list. Raw NLVR layout independently attests its three box IDs; explicit or CLEVR sidecar requires complete catalog evidence. Values outside conflicting complete catalog withhold.
+- box_reference/group_reference: null or {complete:bool,candidates:[exact IDs]}. Candidate set must be independently supplied in the same source observer/context. A singleton complete consistent candidate set is reported as unique attested candidate, not an inferred semantic reference. Multiple candidates remain ambiguous even when two groups have identical member sets. Partial/missing candidate sets remain unresolved. Unknown candidate group/catalog detail cannot authorize candidate evaluation.
+
+Identity membership is exact, not count-only. Source rows/geometry are raw field evidence, not visual detection or human semantics authenticated by A9s. The whole literal partition requires a complete attested existence inventory and known matching/nonmatching assignments for all present identities. The returned readiness flags indicate which **candidate selectors could be evaluated from this source evidence**, not which scope the target expression means. Missing visibility only blocks visible candidates, missing box/reference evidence blocks box candidates, missing group/reference evidence blocks group candidates. Any conflict blocks all. No count or answer is produced, no stale promotion, no graph change. Receipt binds exact current ledger revision, full active observation indices, source lineage, raw layout/source identity, field-support alternatives and independent literal set replay; verifier recomputes exact current receipt and compares all fields. A refusal is not false.
+
+## Bounds and next implementation
+
+Request ≤16KiB; dedicated ≤512 A8 rows, ≤4MiB aggregate artifact bytes, no passage/hypothesis records; ≤32 active observations, ≤128KiB each and ≤2MiB current packet bytes; raw object identities ≤24, aggregate groups ≤16, boxes ≤24; output/verify receipt ≤2MiB. Exact source layout and raw IDs are retained, no truncation under a cap. Malformed/tampered packets and cap failures are errors rather than semantic negatives. All declared readiness statuses are conditional.
+
+Next stage would connect this **scope-neutral evidence** receipt to the separate finite R5 authored scope controller and later authenticated operational/human feedback. Scope policy would pin current evidence and syntax/protected-cue version, numeric program/domain and exact group/reference/observer evidence. The target remains opaque; experiment selection operates on candidate behavior classes; human semantic admission requires a separate prospective independent gate. Existing A9n/A9p whole_scene target APIs and graph data remain unchanged. The upstream A8 source authority is still caller-attested; do not claim independent source authentication or treat source fields as externally verified human judgments.
