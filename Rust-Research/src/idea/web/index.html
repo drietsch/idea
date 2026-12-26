@@ -227,6 +227,12 @@
       <div id="a9q-bridge-result" class="teach-state" aria-live="polite"><div class="empty">No composed question candidate.</div></div>
       <div id="a9q-local-result" class="teach-state" aria-live="polite"><div class="empty">No partial local syntax evidence inspected.</div></div>
     </details>
+    <details class="observe-form" id="a9r-compose-workspace"><summary>Proof-carrying compositional syntax</summary>
+      <p class="hint">Compose raw text from registered source fragments, retain competing readings and validate a complete tree with a separate checker. This is a conditional syntax proposal, never a selected human meaning, scope or answer.</p>
+      <label>Exact raw text<textarea id="a9r-compose-text" rows="2" maxlength="1024" placeholder="How many blue spheres are there?"></textarea></label>
+      <div class="feedback-buttons"><button type="button" class="outline" id="a9r-catalog-status">Inspect registered fragment evidence</button><button type="button" class="primary" id="a9r-compose-propose">Compose and independently check syntax</button><button type="button" class="outline" id="a9r-compose-replay" disabled data-locked="true">Replay exact syntax receipt</button></div>
+      <div id="a9r-compose-result" class="teach-state" aria-live="polite"><div class="empty">No compositional syntax proof inspected.</div></div>
+    </details>
     <div class="observe-form" id="grounded-operator-selection"><p class="hint">No reading selected.</p></div>
     <div class="observe-form">
       <label class="check"><input type="checkbox" id="grounded-start-consent">Allow a persistent construction inquiry and assume the complete finite grammar and 1–4 entity worlds. This does not assume the operator's meaning.</label>

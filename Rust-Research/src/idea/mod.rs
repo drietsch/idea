@@ -42,6 +42,13 @@ mod a9q_morphology;
 mod a9q_question_candidate;
 mod a9q_question_grammar;
 mod a9q_local_question_prior;
+mod a9r_catalog;
+mod a9r_lattice;
+mod a9r_compose;
+mod a9r_verify;
+mod a9r_application;
+#[cfg(test)]
+mod a9r_authored_oracle_test;
 mod a9_reader_windows;
 mod a9_window_attention;
 mod a7c_negation;
@@ -133,6 +140,7 @@ pub struct Store {
     ewt_syntax_cache: std::cell::OnceCell<syntax::SyntaxCache>,
     a7b_syntax_cache: std::cell::OnceCell<a7b_decoder::A7bSyntaxIndex>,
     a7h_scope_cache: std::cell::OnceCell<a7h_raw_scope::GrammarIndex>,
+    a9r_catalog_cache: std::cell::OnceCell<a9r_catalog::CatalogCache>,
 }
 impl Store {
     pub fn open(path: &Path) -> Res<Self> {
@@ -222,6 +230,7 @@ impl Store {
             ewt_syntax_cache: std::cell::OnceCell::new(),
             a7b_syntax_cache: std::cell::OnceCell::new(),
             a7h_scope_cache: std::cell::OnceCell::new(),
+            a9r_catalog_cache: std::cell::OnceCell::new(),
         })
     }
     fn append(&mut self, mut b: Book) -> Res<usize> {
