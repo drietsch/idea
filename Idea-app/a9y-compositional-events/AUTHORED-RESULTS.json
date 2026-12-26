@@ -1,0 +1,171 @@
+{
+  "acquired_model_freeze": "5324af7d3b2f5e257b1f3bcf8e87049613bd91e30afdd126894d6df244d4cdfc",
+  "actual_store": false,
+  "authored_refusal_controls": 9,
+  "extended_models_retained": 4,
+  "grounded_sample_design": {
+    "count": 20,
+    "digest": "a42f8158bab6fb8886d63b45415d916c4f6a3de753efed32441ee137f2bd3095",
+    "indices": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        0,
+        3531
+      ],
+      [
+        0,
+        3545
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        3476
+      ],
+      [
+        1,
+        3545
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        2,
+        3540
+      ],
+      [
+        2,
+        3545
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        3,
+        3540
+      ],
+      [
+        3,
+        3545
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        4,
+        3510
+      ],
+      [
+        4,
+        3545
+      ]
+    ],
+    "per_polarity": 10,
+    "selection_rule": "first and last teacher-true and teacher-false signatures per frozen frame in size4 ordered pool"
+  },
+  "heldout_frames": [
+    {
+      "answered": 3546,
+      "correct": 3546,
+      "denominator": 3546,
+      "digest": "6cfc32b8f0f2345944782f30f8bd2ed808c70265498ebc2ab167c64d8d6ab7c2",
+      "negative": 3161,
+      "positive": 385,
+      "raw": "Did each silver tile enter the north bay?"
+    },
+    {
+      "answered": 3546,
+      "correct": 3546,
+      "denominator": 3546,
+      "digest": "55c95cb3faead69d6461ecb89ec55f5fa332c852d4efb19c125e3f7abcebdbc3",
+      "negative": 3161,
+      "positive": 385,
+      "raw": "Did each silver tile leave the north bay?"
+    },
+    {
+      "answered": 3546,
+      "correct": 3546,
+      "denominator": 3546,
+      "digest": "32b5f0d4e52b27aa4b90c8d89fc47b6fcd419f3b8b8283511a3b839c4e08f69a",
+      "negative": 2730,
+      "positive": 816,
+      "raw": "Did any silver tile return to the north bay?"
+    },
+    {
+      "answered": 3546,
+      "correct": 3546,
+      "denominator": 3546,
+      "digest": "7d0538d322c606803f6e50b60bdefa8f22e19adf21a7f27e1063c78cb60a8e6b",
+      "negative": 1496,
+      "positive": 2050,
+      "raw": "Did no silver tile enter the north bay?"
+    },
+    {
+      "answered": 3546,
+      "correct": 3546,
+      "denominator": 3546,
+      "digest": "e61ddf78cbd049eae5ffcec34acf8f973e3835d3f2485814772ee330a2fa8bb8",
+      "negative": 1496,
+      "positive": 2050,
+      "raw": "Did no silver tile leave the north bay?"
+    }
+  ],
+  "heldout_pool_sha256": "29a5c6b6a26cd989744750b1a700931baf96bb23d4d74e420e951040ccfbdbc5",
+  "independent_human_test": false,
+  "independent_structural_inventory_exact": true,
+  "new_factor_active_labels": 2,
+  "new_factor_raw_candidates": 24,
+  "prior": [
+    {
+      "active_labels": 12,
+      "digest": "86f0325bf1c33a5fdb2b107d7c2db281e97b5793b65e5fb71c9e076036194ca8",
+      "raw": "Did each moss token return to the yard?",
+      "survivors": 1
+    },
+    {
+      "active_labels": 7,
+      "digest": "61e97e30ae94d74db27d4474ef6dab8c979a7b3b468d59258b616c741f4a9558",
+      "raw": "Did any moss token enter the yard?",
+      "survivors": 1
+    },
+    {
+      "active_labels": 7,
+      "digest": "46b797d28fc596e3e25b7f35bb97c84d5f6296c1dde1040c77b8010a060543ec",
+      "raw": "Did any moss token leave the yard?",
+      "survivors": 1
+    }
+  ],
+  "schema": "a9y-authored-composition-feasibility-v1",
+  "simulator_only": true,
+  "structural_model_product": 8,
+  "structural_models_retained": 4,
+  "training_pool_sha256": "460f20272d151d10ac1780d2416517c482ce645e152d829c802505a0031508b4"
+}

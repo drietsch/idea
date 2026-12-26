@@ -175,6 +175,30 @@ impl Store{
         self.append(extra)?;
         self.evidence_view(id)
     }
+    /// Bounded instrument-only batch through the same actual A8 ledger,
+    /// artifact and typed record validators as single-event evidence_apply.
+    /// No graph write occurs until every mutation has been validated.
+    pub(super) fn evidence_ingest_batch(&mut self,id:&str,requests:Vec<Value>)->Res<Value>{
+        if requests.is_empty()||requests.len()>128{return Err("invalid evidence ingestion batch size".into())}
+        let b=base(id)?;let mut l=self.evidence_cold(id)?;
+        let original=l.records().len();
+        let mut extra=Book::new();
+        for request in requests{
+            match serde_json::from_value::<Mutation>(request)?{
+                Mutation::Source{source}=>{valid_id(&source.id)?;l.source(source)?;}
+                Mutation::Observe{observation,artifact}=>{
+                    if artifact.digest!=observation.artifact_digest{return Err("artifact observation digest mismatch".into())}
+                    super::insert(&mut extra,artifact_key(&b,&artifact.digest),artifact_record(&b,&artifact)?)?;
+                    l.observe(observation)?;
+                }
+                _=>return Err("only source and observations permitted in instrument batch".into())
+            }
+        }
+        for i in original..l.records().len(){
+            super::insert(&mut extra,key(&b,i),record_for(&b,i,&l.records()[i],&l.records()[..i])?)?;
+        }
+        self.append(extra)?;self.evidence_view(id)
+    }
     pub fn evidence_assess(&self,id:&str,event:Value)->Res<Value>{
         let l=self.evidence_cold(id)?;
         let event:Event=serde_json::from_value(event)?;
@@ -232,6 +256,26 @@ mod tests{
         let artifact=json!({"payload":payload,"digest":d});
         match old{None=>json!({"op":"observe","observation":observation,"artifact":artifact}),
             Some(i)=>json!({"op":"correct","old":i,"replacement":observation,"artifact":artifact,"reason":"documented source correction"})}
+    }
+    #[test]
+    fn instrument_batch_exact_single_record_semantics_and_atomic_refusal(){
+        let tmp=Temp::new();let path=tmp.0.join("idea.grafeo");let mut s=Store::open(&path).unwrap();
+        s.evidence_init("single").unwrap();s.evidence_init("batch").unwrap();s.evidence_init("bad").unwrap();
+        let source=json!({"op":"source","source":{"id":"a","world":"fixture","attestation":"authored instrument"}});
+        let t=event("mira","tuesday");let w=event("lena","wednesday");
+        let ms=vec![source,mutation(&t,"a",Truth::Positive,"positive",None),mutation(&w,"a",Truth::Negative,"negative",None)];
+        for m in &ms{s.evidence_apply("single",m.clone()).unwrap();}
+        assert_eq!(s.evidence_ingest_batch("batch",ms.clone()).unwrap(),s.evidence_view("single").unwrap());
+        for e in [t,w]{
+            assert_eq!(s.evidence_assess("batch",json!(e)).unwrap(),s.evidence_assess("single",json!(e)).unwrap());
+        }
+        let mut bad=ms;bad[2]["artifact"]["payload"]=json!("tampered");
+        let before=s.evidence_view("bad").unwrap();assert!(s.evidence_ingest_batch("bad",bad).is_err());
+        assert_eq!(s.evidence_view("bad").unwrap(),before);
+        s.close().unwrap();
+        let s=Store::open(&path).unwrap();
+        assert_eq!(s.evidence_view("batch").unwrap(),s.evidence_view("single").unwrap());
+        s.close().unwrap();
     }
     #[test]
     fn actual_grafeo_evidence_conflict_correction_hypotheses_cold_and_bad_edge(){

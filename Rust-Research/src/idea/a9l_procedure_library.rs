@@ -845,3 +845,28 @@ mod tests{
         assert_eq!(s.procedure_apply(&q_id,w4()).unwrap()["answer"],Value::Null);s.close().unwrap();
     }
 }
+
+// A9x: use the actual current proof-linked definition and exact direct
+// substitution / independently expanded mask execution on every world.
+impl Store {
+    pub(super) fn a9x_replay_a9l_table(&self,id:&str)->Res<(String,Vec<(usize,usize,bool)>)>{
+        let p=pool()?;let d=domain(self,&p)?;let loaded=load(self,id,&d,&p)?;
+        let l=loaded.get(id).ok_or("A9x missing procedure")?;
+        let def=&l.definition;let c=&def.core;
+        if !l.valid()||c.signature.return_type!=Ty::Bool{return Err("A9x requires current valid Boolean procedure".into())}
+        let refs=loaded.iter().filter(|(k,_)|k.as_str()!=id).map(|(k,l)|(k.clone(),l.definition.core.compact_ast.clone())).collect::<BTreeMap<_,_>>();
+        let mut rows=Vec::with_capacity(POOL_COUNT);let mut exact=Vec::with_capacity(POOL_COUNT);
+        for e in &p{
+            let w=&e.world;let mut direct=0;let mut independent=0;
+            let a=eval_direct(&c.compact_ast,w,&refs,&mut direct)?;
+            let b=mask_value(eval_mask(&c.expanded_ast,w.masks()?,&mut independent)?,w);
+            if a!=b{return Err("A9x A9l independent execution mismatch".into())}
+            let answer=bool_value(a)?;let [u,r,s]=w.masks()?;
+            let sig=[(u&!(r|s)).count_ones(),(r&!s).count_ones(),(s&!r).count_ones(),(r&s).count_ones()];
+            rows.push((r.count_ones()as usize,(r&s).count_ones()as usize,answer));
+            exact.push((e.id.clone(),sig,answer));
+        }
+        if rows.len()!=POOL_COUNT{return Err("A9x A9l incomplete finite world inventory".into())}
+        Ok((sha(&json!({"kind":"a9x_a9l_exact_current_table_v1","id":id,"domain":d,"definition":def,"all_worlds":exact}))?,rows))
+    }
+}

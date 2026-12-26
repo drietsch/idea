@@ -1264,3 +1264,25 @@ mod tests{
         s.close().unwrap();
     }
 }
+
+// A9x: exact full finite-domain table from the same current policy and both
+// existing operational checkers. Load/replay once per invocation only; no
+// cached membership or activation across Store revisions.
+impl Store {
+    pub(super) fn a9x_replay_a9j_table(&self,id:&str)->Res<(String,Vec<(usize,usize,bool)>)>{
+        let c=catalog()?;let l=self.procedural_load(id,c)?;let a=checked_analysis(c,&l.entries)?;
+        let p=l.current_policy().ok_or("A9x A9j policy not active")?;
+        let mut rows=Vec::with_capacity(WORLDS);let mut exact=Vec::with_capacity(WORLDS);
+        for e in &c.pool{
+            let w=&e.world;
+            if apply_status(&l,&a,w)!="conditional_bounded_operational_prediction"{return Err("A9x A9j domain replay has a withheld world".into())}
+            let x=independent_calculation(c,p,w)?;
+            if program_mask(&p.candidate.representative_ast,w.masks()?)!=x.answer{return Err("A9x A9j exact independent execution mismatch".into())}
+            let signature=w.signature()?;
+            rows.push(((signature[1]+signature[3])as usize,signature[3]as usize,x.answer));
+            exact.push((e.id.clone(),signature,x.answer));
+        }
+        if rows.len()!=WORLDS{return Err("A9x A9j incomplete finite world inventory".into())}
+        Ok((sha(&json!({"kind":"a9x_a9j_exact_current_table_v1","id":id,"catalog":c.catalog_sha256,"policy":p,"all_worlds":exact}))?,rows))
+    }
+}

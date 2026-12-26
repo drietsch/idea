@@ -122,3 +122,7 @@ See [A9v results](A9V-APPLICATION-RESULTS.md). Complete independent source repla
 ## A9w: independently checked full-directory relevance diagnostic
 
 See [A9w results](A9W-APPLICATION-RESULTS.md). The complete directory preserves all 63,252 structural predicates and 67,130 witnesses, with exact posting/index and independently derived path-complement checks. The new read-only diagnostic has distinct prospective resource bounds and a 50,000 all-path relevance-union cap; the old A9v admission cap remains unchanged. Anchor relevance does not admit placements or semantics. [A9x grounded temporal-language acquisition](a9x-grounded-events/PROSPECTIVE-PLAN.md) is the next proposed application direction, not yet integrated. Public v7j fast-start graph stays separate.
+
+## A9x: conditional temporal-language learning from evidence
+
+[A9x actual application results](A9X-APPLICATION-RESULTS.md). A9x binds raw class/place alias covers to independently attested A8 observation snapshots, acquires an executable temporal/aggregate behavior by exact active measurements over the current proof-linked A9j/A9l procedure inventory, and retains ambiguity and revision provenance. This bounded conditional route is independent of broader syntax admission and is not human-language competence. The actual heldout finite signature denominator and separately observed A8 scene cases are reported distinctly.
