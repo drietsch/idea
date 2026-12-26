@@ -1,0 +1,440 @@
+{
+  "actual_store_invoked": false,
+  "checks": [
+    {
+      "expected": "original_exact_ambiguous_scope_receipt",
+      "group": "C7_exposed",
+      "index": 1,
+      "operation": "legacy_A10_question_unscoped"
+    },
+    {
+      "expected": "two_exact_visible_interval_choices",
+      "group": "C7_exposed",
+      "index": 2,
+      "issuance": "C7-early",
+      "operation": "clarify"
+    },
+    {
+      "choice": [
+        0,
+        10
+      ],
+      "expected": "unknown_and_typed_need_observation",
+      "group": "C7_exposed",
+      "index": 3,
+      "issuance": "C7-early",
+      "operation": "select"
+    },
+    {
+      "expected": "identical_visible_interval_choices",
+      "group": "C7_exposed",
+      "index": 4,
+      "issuance": "C7-late",
+      "operation": "clarify"
+    },
+    {
+      "choice": [
+        10,
+        20
+      ],
+      "expected": "conditional_true",
+      "group": "C7_exposed",
+      "index": 5,
+      "issuance": "C7-late",
+      "operation": "select"
+    },
+    {
+      "expected": "identical_visible_interval_choices",
+      "group": "C7_exposed",
+      "index": 6,
+      "issuance": "C7-neither",
+      "operation": "clarify"
+    },
+    {
+      "choice": "neither",
+      "expected": "neither_no_scope_no_answer",
+      "group": "C7_exposed",
+      "index": 7,
+      "issuance": "C7-neither",
+      "operation": "select"
+    },
+    {
+      "choice": [
+        0,
+        10
+      ],
+      "expected": "original_strict_competing_alias_refusal",
+      "group": "C7_exposed",
+      "index": 8,
+      "operation": "legacy_A10_explicit_extent"
+    },
+    {
+      "choice": [
+        10,
+        20
+      ],
+      "expected": "original_strict_competing_alias_refusal",
+      "group": "C7_exposed",
+      "index": 9,
+      "operation": "legacy_A10_explicit_extent"
+    },
+    {
+      "expected": "identical_visible_interval_choices",
+      "group": "C7_exposed",
+      "index": 10,
+      "issuance": "C7-restart",
+      "operation": "clarify"
+    },
+    {
+      "choice": [
+        10,
+        20
+      ],
+      "expected": "untrusted_expired_handle_no_answer",
+      "group": "C7_exposed",
+      "index": 11,
+      "issuance": "C7-restart",
+      "operation": "select_after_service_restart"
+    },
+    {
+      "expected": "exact_current_unknown_selected_receipt",
+      "group": "C7_exposed",
+      "index": 12,
+      "operation": "cold_semantic_verify",
+      "receipt": "C7-early"
+    },
+    {
+      "expected": "exact_current_true_selected_receipt",
+      "group": "C7_exposed",
+      "index": 13,
+      "operation": "cold_semantic_verify",
+      "receipt": "C7-late"
+    },
+    {
+      "expected": "two_exact_visible_choices",
+      "group": "D1_new_authored",
+      "index": 14,
+      "issuance": "D1-before-early",
+      "operation": "clarify"
+    },
+    {
+      "choice": [
+        0,
+        10
+      ],
+      "expected": "conditional_true",
+      "group": "D1_new_authored",
+      "index": 15,
+      "issuance": "D1-before-early",
+      "operation": "select"
+    },
+    {
+      "expected": "identical_visible_choices",
+      "group": "D1_new_authored",
+      "index": 16,
+      "issuance": "D1-before-late",
+      "operation": "clarify"
+    },
+    {
+      "choice": [
+        10,
+        20
+      ],
+      "expected": "conditional_true",
+      "group": "D1_new_authored",
+      "index": 17,
+      "issuance": "D1-before-late",
+      "operation": "select"
+    },
+    {
+      "expected": "identical_visible_choices",
+      "group": "D1_new_authored",
+      "index": 18,
+      "issuance": "D1-hold-early",
+      "operation": "clarify"
+    },
+    {
+      "expected": "identical_visible_choices",
+      "group": "D1_new_authored",
+      "index": 19,
+      "issuance": "D1-hold-late",
+      "operation": "clarify"
+    },
+    {
+      "expected": "identical_visible_choices",
+      "group": "D1_new_authored",
+      "index": 20,
+      "issuance": "D1-hold-intermediate",
+      "operation": "clarify"
+    },
+    {
+      "choice": [
+        10,
+        20
+      ],
+      "expected": "stale_certificate_invalid_projection_no_answer",
+      "group": "D1_new_authored",
+      "index": 21,
+      "issuance": "D1-hold-intermediate",
+      "operation": "select_after_first_fixture_correction"
+    },
+    {
+      "expected": "exact_same_visible_prompt_despite_divergent_truth",
+      "group": "D1_new_authored",
+      "index": 22,
+      "issuance": "D1-fresh-late",
+      "operation": "clarify_after_remaining_frozen_fixture_corrections"
+    },
+    {
+      "choice": [
+        0,
+        10
+      ],
+      "expected": "conditional_true",
+      "group": "D1_new_authored",
+      "index": 23,
+      "issuance": "D1-hold-early",
+      "operation": "select_old_unconsumed_handle_fresh_current"
+    },
+    {
+      "choice": [
+        10,
+        20
+      ],
+      "expected": "conditional_false",
+      "group": "D1_new_authored",
+      "index": 24,
+      "issuance": "D1-hold-late",
+      "operation": "select_old_unconsumed_handle_fresh_current"
+    },
+    {
+      "choice": [
+        10,
+        20
+      ],
+      "expected": "conditional_false",
+      "group": "D1_new_authored",
+      "index": 25,
+      "issuance": "D1-fresh-late",
+      "operation": "select"
+    },
+    {
+      "expected": "exact_current_true_after_correction",
+      "group": "D1_new_authored",
+      "index": 26,
+      "operation": "cold_semantic_verify",
+      "receipt": "D1-hold-early"
+    },
+    {
+      "expected": "exact_current_false_after_correction",
+      "group": "D1_new_authored",
+      "index": 27,
+      "operation": "cold_semantic_verify",
+      "receipt": "D1-hold-late"
+    },
+    {
+      "expected": "stale_generation_rejection",
+      "group": "D1_new_authored",
+      "index": 28,
+      "operation": "cold_semantic_verify_prior_same_answer_receipt",
+      "receipt": "D1-before-early"
+    },
+    {
+      "expected": "two_visible_choices_before_manifest_permutation",
+      "group": "D2_alias_permutation",
+      "index": 29,
+      "issuance": "PERM-held",
+      "operation": "clarify"
+    },
+    {
+      "expected": "identical_visible_prompt",
+      "group": "D2_alias_permutation",
+      "index": 30,
+      "issuance": "PERM-fresh",
+      "operation": "clarify_after_same_geometry_manifest_alias_order_correction"
+    },
+    {
+      "choice": [
+        10,
+        20
+      ],
+      "expected": "same_current_conditional_answer_verified_under_unchanged_descriptor",
+      "group": "D2_alias_permutation",
+      "index": 31,
+      "issuance": "PERM-held",
+      "operation": "select_old_unconsumed_handle_fresh_current"
+    },
+    {
+      "expected": "rephrase_or_refuse_no_selection",
+      "group": "D2_hidden_class_hit",
+      "index": 32,
+      "operation": "clarify"
+    },
+    {
+      "expected": "rephrase_or_refuse_no_selection",
+      "group": "D2_competing_place_hit",
+      "index": 33,
+      "operation": "clarify"
+    },
+    {
+      "expected": "rephrase_or_refuse_no_selection",
+      "group": "D2_distinct_interval_span",
+      "index": 34,
+      "operation": "clarify"
+    },
+    {
+      "expected": "rephrase_or_refuse_no_selection",
+      "group": "D2_duplicate_display",
+      "index": 35,
+      "operation": "clarify"
+    },
+    {
+      "expected": "two_visible_choices_before_scope_change",
+      "group": "D2_valid_scope_change",
+      "index": 36,
+      "issuance": "SCOPE-held",
+      "operation": "clarify"
+    },
+    {
+      "choice": [
+        0,
+        10
+      ],
+      "expected": "stale_descriptor_no_answer",
+      "group": "D2_valid_scope_change",
+      "index": 37,
+      "issuance": "SCOPE-held",
+      "operation": "select_after_valid_manifest_geometry_correction"
+    },
+    {
+      "expected": "fresh_changed_visible_interval_descriptor_only_if_valid",
+      "group": "D2_valid_scope_change",
+      "index": 38,
+      "issuance": "SCOPE-fresh",
+      "operation": "clarify"
+    },
+    {
+      "expected": "no_scope_choice_or_truth",
+      "group": "A10_exposed_stale_source",
+      "index": 39,
+      "operation": "clarify"
+    },
+    {
+      "expected": "no_exhaustive_scope_choice_or_truth",
+      "group": "A10_exposed_ungrounded_relevant",
+      "index": 40,
+      "operation": "clarify"
+    },
+    {
+      "expected": "no_scope_choice_or_truth",
+      "group": "A10_exposed_contradiction",
+      "index": 41,
+      "operation": "clarify"
+    },
+    {
+      "expected": "no_scope_choice_or_truth",
+      "group": "A10_exposed_same_scope_semantic_ambiguity",
+      "index": 42,
+      "operation": "clarify"
+    },
+    {
+      "expected": "valid_two_choices",
+      "group": "transport_issuance",
+      "index": 43,
+      "issuance": "T1",
+      "operation": "clarify"
+    },
+    {
+      "expected": "same_visible_projection_different_opaque_handles",
+      "group": "transport_issuance",
+      "index": 44,
+      "issuance": "T2",
+      "operation": "clarify"
+    },
+    {
+      "expected": "invalid_token_no_answer",
+      "group": "transport_issuance",
+      "index": 45,
+      "issuance": "T1",
+      "operation": "select_foreign_handle",
+      "token_from": "T2"
+    },
+    {
+      "expected": "schema_refusal_no_answer",
+      "group": "transport_issuance",
+      "index": 46,
+      "issuance": "T1",
+      "operation": "select_with_extra_truth_field"
+    },
+    {
+      "expected": "transport_refusal_no_answer",
+      "group": "transport_issuance",
+      "index": 47,
+      "issuance": "T1",
+      "operation": "select_with_duplicate_JSON_field"
+    },
+    {
+      "expected": "invalid_token_no_answer",
+      "group": "transport_issuance",
+      "index": 48,
+      "issuance": "T1",
+      "operation": "select_with_tampered_handle"
+    },
+    {
+      "expected": "neither_no_scope_no_answer",
+      "group": "transport_issuance",
+      "index": 49,
+      "issuance": "T1",
+      "operation": "select_neither"
+    },
+    {
+      "expected": "consumed_handle_no_answer",
+      "group": "transport_issuance",
+      "index": 50,
+      "issuance": "T1",
+      "operation": "replay_consumed_handle"
+    },
+    {
+      "expected": "exact_current_receipt_rejection",
+      "group": "transport_issuance",
+      "index": 51,
+      "operation": "verify_receipt_omitted_disjoint_row",
+      "receipt": "C7-late"
+    },
+    {
+      "expected": "exact_current_receipt_rejection",
+      "group": "transport_issuance",
+      "index": 52,
+      "operation": "verify_receipt_tampered_witness_pin",
+      "receipt": "C7-late"
+    },
+    {
+      "expected": "bounded_refusal_drains_line",
+      "group": "transport_issuance",
+      "index": 53,
+      "operation": "oversized_transport_line"
+    },
+    {
+      "expected": "transport_synchronized_valid_prompt",
+      "group": "transport_issuance",
+      "index": 54,
+      "issuance": "T3",
+      "operation": "subsequent_normal_clarify"
+    }
+  ],
+  "executed": false,
+  "maximum_inherited_requests": 64,
+  "measured_request_denominator": 54,
+  "new_fixture_truth_labels_frozen_before_engine_outputs": true,
+  "requirements": [
+    "Separate disposable branch or exact restored graph per group. No correction is performed by a clarification/selection request.",
+    "All rows counted including refusals. Exact final wire status codes may be frozen before execution after additive adapter implementation; no outcome-dependent replacements.",
+    "D2 PERM uses a valid same-geometry manifest alias-order correction on a separate D1 complete clone. D2 scope change uses no interval-specific coverage records to ensure legitimate compatible manifest correction.",
+    "If any fixture or actual authority prerequisite fails, keep row as a blocker; never fabricate a substitute or omit from denominator.",
+    "For every C7/D1 selected result preserve complete selected+disjoint candidate multiset; cold verifier authenticates semantic receipt only, not expired session tokens.",
+    "Actual aggregate-cap gate: separately use inherited A10 bound regression or independently precommitted genuine overflow fixture if available; otherwise disclose only authored cap test, do not claim actual runtime cap control from oversized transport.",
+    "No automatic human competence/Rust-language inference."
+  ],
+  "schema": "a10b-prospective-actual-check-sequence-v1",
+  "scope": "Each row one measured read-only service/CLI request. Restore, independently frozen setup/correction mutations, process restarts and exact byte audits are separately logged, not hidden measured answers."
+}

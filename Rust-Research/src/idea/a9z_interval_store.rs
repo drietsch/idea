@@ -720,3 +720,123 @@ impl Store {
   Ok(a10_z_result(disposition,reason,s,rows,authority))
  }
 }
+
+// A10b is an additive user-confirmed same-span interval partition. This is
+// deliberately separate from a10_probe_z and legacy exact_binding, which
+// still refuse conflicting raw alias covers. Caller supplies a trusted,
+// freshly replayed unscoped probe from the SAME active read-only generation;
+// we rederive the entire raw inventory and selected physical evaluation here.
+impl Store {
+ pub(super) fn a10b_confirm_interval_probe(&self,id:&str,question:&str,ledger:&str,world:&str,
+    extent:&Value,selected_scope:&Value,original:&Value,probe_index:usize)->Res<Value>{
+  if !super::a10_work::is_active()||!self.read_only||
+     original["disposition"]!="unresolved"||original["reason"]!="ambiguous_missing_or_extra_interval_alias_cover"{
+   return Err("A10b expected fresh current ambiguous interval probe and read-only meter".into())
+  }
+  let a0=&original["authority"];
+  // Complete original live source/proof/history already independently replayed
+  // by A10. Recheck actual exact loader, root and active policy here, with
+  // generation-local proof/vector caches, never cached final answers.
+  let l=self.a9z_load(id)?;let active=self.a9z_active(&l)?;
+  let key=root_key(id);let record=self.book.get(&key).ok_or("A10b missing current interval root")?;
+  let ak=activation_key(id,active.version);let ar=self.book.get(&ak).ok_or("A10b missing active interval record")?;
+  let expected_activation=json!({"key":ak,"activation":active,"record_sha256":sha(ar)?});
+  if a0["root_key"]!=key||a0["root_record"]!=serde_json::to_value(record)?||
+     a0["root_record_sha256"]!=sha(record)?||a0["active_activation"]!=expected_activation||
+     a0["active_raw_hypotheses"]!=serde_json::to_value(&active.learning.alive)?||
+     a0["current_proof_validity_claimed"]!=true{
+   return Err("A10b fresh full authority differs from actual current interval policy".into())
+  }
+  let scene=self.a9z_scene_at(ledger,world,None)?;
+  if a0["query_scene"]!=serde_json::to_value(ScenePin::new(&scene)?)?{
+   return Err("A10b fresh full query scene differs from current verified scene".into())
+  }
+  let(inventory,parts)=a10_z_inventory(&scene,question,&l,&active.learning.alive)
+      .map_err(|e|e.diagnostic())?;
+  if a0["binding_inventory"]!=serde_json::to_value(&inventory)?{
+   return Err("A10b exact complete raw alias inventory mismatch".into())
+  }
+  let n=inventory.bindings.len();
+  if !(2..=8).contains(&n)||inventory.hits.len()!=n+2||inventory.refusal.as_deref()!=Some("ambiguous_missing_or_extra_alias_cover"){
+   return Err("A10b nonselectable alias product".into())
+  }
+  let ch=inventory.hits.iter().filter(|h|h.alias.kind==core::AnchorKind::Class).collect::<Vec<_>>();
+  let ph=inventory.hits.iter().filter(|h|h.alias.kind==core::AnchorKind::Place).collect::<Vec<_>>();
+  let ih=inventory.hits.iter().filter(|h|h.alias.kind==core::AnchorKind::Interval).collect::<Vec<_>>();
+  if ch.len()!=1||ph.len()!=1||ih.len()!=n{return Err("A10b hidden hit or competing class/place".into())}
+  let h0=ih[0];let b0=&inventory.bindings[0];
+  if ih.iter().any(|h|h.token_span!=h0.token_span||h.byte_span!=h0.byte_span||h.alias.phrase!=h0.alias.phrase)||
+     ih.iter().map(|h|&h.alias.identity).collect::<BTreeSet<_>>().len()!=n||
+     inventory.bindings.iter().any(|b|b.class_alias!=b0.class_alias||b.place_alias!=b0.place_alias||
+       b.before_class!=b0.before_class||b.between_class_place!=b0.between_class_place||b.tail!=b0.tail||
+       b.interval_alias.phrase!=h0.alias.phrase||ih.iter().filter(|h|h.alias==b.interval_alias).count()!=1){
+   return Err("A10b different lexical spans, referents or factor residuals".into())
+  }
+  let p0=parts.first().and_then(|p|p.first()).ok_or("A10b missing active interpretation")?;
+  if parts.len()!=n||parts.iter().any(|p|p!=&parts[0]||p.iter().any(|i|!a10_z_compatible(i)||
+       i.operator_id!=p0.operator_id||i.operator_evidence_id!=p0.operator_evidence_id||i.hypothesis.program!=p0.hypothesis.program)){
+   return Err("A10b competing executable meaning or incomplete model bijection".into())
+  }
+  let chosen=inventory.bindings.iter().enumerate().filter(|(_,b)|a10_z_interval_matches(Some(extent),b)).collect::<Vec<_>>();
+  if chosen.len()!=1{return Err("A10b selected extent not exactly one complete raw cover".into())}
+  let(bi,b)=chosen[0];let physical=a10_z_physical(ledger,world,b);
+  if &physical!=selected_scope{return Err("A10b selected descriptor physical scope mismatch".into())}
+  let grounds=a0["groundings"].as_array().ok_or("A10b missing complete full groundings")?;
+  let rows=original["rows"].as_array().ok_or("A10b missing complete full raw rows")?;
+  let hyps=active.learning.alive.len();
+  if grounds.len()!=n||rows.len()!=n.checked_mul(hyps).ok_or("A10b row product overflow")?{
+   return Err("A10b incomplete prior raw row product".into())
+  }
+  let mut selected_row_indices=vec![];let mut disjoint_row_indices=vec![];
+  for (j,(bound,part))in inventory.bindings.iter().zip(&parts).enumerate(){
+   let g=&grounds[j];let s=a10_z_physical(ledger,world,bound);
+   if g["binding_index"]!=j||g["interpretation_inventory"]!=serde_json::to_value(part)?||
+      !g["refusal"].is_null()||!g["scope"].is_object(){
+    return Err("A10b full grounding identity or validity mismatch".into())
+   }
+   let ev=g["evaluation"]["interpretation_evaluations"].as_array().ok_or("A10b missing full evaluated model rows")?;
+   if ev.len()!=hyps{return Err("A10b incomplete evaluated model rows".into())}
+   for (hi,i) in part.iter().enumerate(){
+    if ev[hi]["interpretation"]!=serde_json::to_value(i)?{return Err("A10b changed raw model interpretation".into())}
+    let answer:Option<bool>=serde_json::from_value(ev[hi]["answer"].clone())?;
+    let row_index=j*hyps+hi;
+    if rows[row_index]!=a10_z_row(id,j,hi,i,s.clone(),answer){return Err("A10b old current row identity/evaluation mismatch".into())}
+    if j==bi{selected_row_indices.push(row_index)}else{
+     if a10_z_interval_matches(Some(extent),bound){return Err("A10b disjoint row still matches selected extent".into())}
+     disjoint_row_indices.push(row_index);
+    }
+   }
+  }
+  if selected_row_indices.len()!=hyps||selected_row_indices.len()+disjoint_row_indices.len()!=rows.len(){
+   return Err("A10b complete disjoint partition cardinality mismatch".into())
+  }
+  // Re-evaluate the exact selected current scope, including positive
+  // transition witnesses, explicit negative completeness and count completion.
+  // This is a new evaluator invocation; original diagnostics alone do not
+  // grant authority, and all other original rows stay visible in the receipt.
+  let scope=scope(&scene,b)?;
+  let evaluation=core::evaluate_scope(&l.root.models,&active.learning.alive,b,&l.root.operators,&scope)?;
+  let selected_grounding=Grounding{binding_index:bi,scope:Some(scope),interpretation_inventory:parts[bi].clone(),evaluation:Some(evaluation.clone()),refusal:None};
+  let selected_grounding=serde_json::to_value(&selected_grounding)?;
+  if selected_grounding!=grounds[bi]{return Err("A10b fresh selected evaluation differs from exact current scope".into())}
+  let selected_rows=parts[bi].iter().enumerate().map(|(hi,i)|a10_z_row(id,bi,hi,i,physical.clone(),evaluation.interpretation_evaluations[hi].answer)).collect::<Vec<_>>();
+  if selected_rows.iter().zip(&selected_row_indices).any(|(row,j)|row!=&rows[*j]){
+   return Err("A10b selected raw row recomputation mismatch".into())
+  }
+  let partition=json!({"root_key":key,"original_probe_index":probe_index,"selected_binding_index":bi,
+   "selected_scope":physical,"selected_grounding":selected_grounding,"selected_rows":selected_rows,
+   "selected_row_indices":selected_row_indices,"disjoint_row_indices":disjoint_row_indices,
+   "raw_row_count":rows.len(),"selected_extent":extent,
+   "disjoint_reason":"excluded_by_user_selected_extent","full_raw_rows_path":format!("current_authority.probes[{probe_index}].probe.rows"),
+   "full_alias_inventory_path":format!("current_authority.probes[{probe_index}].probe.authority.binding_inventory"),
+   "all_raw_rows_retained":true,"selected_scope_freshly_evaluated":true,
+   "same_span_and_meaning_replayed":true});
+  let authority=json!({"kind":"a10b_selected_interval_authority","original_probe_index":probe_index,
+   "original_authority_sha256":sha(a0)?,"selected_binding_index":bi,
+   "selected_grounding_sha256":sha(&partition["selected_grounding"])?,
+   "selected_row_indices":partition["selected_row_indices"],"disjoint_row_indices":partition["disjoint_row_indices"],
+   "full_raw_rows_retained_in_current_authority":true,"selected_physical_evaluation_replayed":true});
+  let probe=a10_z_result("candidate","current_user_selected_interval_models",physical,selected_rows,authority);
+  Ok(json!({"partition":partition,"probe":probe}))
+ }
+}

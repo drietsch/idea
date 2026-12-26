@@ -61,8 +61,8 @@ fn has_manifest(view:&Value,world:&str,predicate:&str)->Option<bool>{
 impl Store{
  pub fn question_open_read_only_locked(path:&Path)->Res<Self>{Self::open_read_only_locked(path)}
  pub fn question_parse_strict(bytes:&[u8])->Res<Value>{Ok(core::parse_strict_json(bytes)?)}
- fn question_require_readonly(&self)->Res<()>{if !self.read_only{return Err("A10 requires a physically read-only committed generation".into())}Ok(())}
- fn question_book_digest(&self)->Res<(String,usize)>{
+ pub(super) fn question_require_readonly(&self)->Res<()>{if !self.read_only{return Err("A10 requires a physically read-only committed generation".into())}Ok(())}
+ pub(super) fn question_book_digest(&self)->Res<(String,usize)>{
   let mut sink=BookDigest{bytes:0,hash:Sha256::new()};serde_json::to_writer(&mut sink,&self.book)?;Ok((format!("{:x}",sink.hash.finalize()),sink.bytes))
  }
  // Dedicated local export for independent audit only. Not allowlisted on
@@ -75,9 +75,19 @@ impl Store{
   Ok(json!({"schema":"idea-a10-root-census-v1","logical_sha256":d,"record_count":self.book.len(),"book_bytes":n,"roots":records}))
  }
  pub fn question(&self,request:Value)->Res<Value>{
+  self.question_impl(request,None)
+ }
+ // Only A10b's fresh read-only selection owns a meter over both the complete
+ // unscoped reconstruction and its explicit user-selected partition. The
+ // ordinary question entry continues to start its own meter and exact wire.
+ pub(super) fn a10b_question_under_current_meter(&self,request:Value,generation:String,book_bytes:usize)->Res<Value>{
+  self.question_impl(request,Some((generation,book_bytes)))
+ }
+ fn question_impl(&self,request:Value,borrowed:Option<(String,usize)>)->Res<Value>{
   self.question_require_readonly()?;
   let r=core::question_request(request)?;
-  let (generation, book_bytes)=self.question_book_digest()?;
+  let uses_borrowed=borrowed.is_some();
+  let (generation, book_bytes)=match borrowed{Some((g,n))=>{a10_work::require_generation(&g,&r.scope.ledger,&r.scope.world)?;(g,n)},None=>self.question_book_digest()?};
   let mut work=core::WorkTotals{book_records:self.book.len(),authority_record_bytes:book_bytes,..Default::default()};
   let (roots,census_error)=match full_census(&self.book){Ok(v)=>(v,None),Err(e)=>{work.inventory_complete=false;(vec![],Some(e.to_string()))}};
   if census_error.is_some(){let inventory=json!({"roots":roots,"record_count":self.book.len(),"logical_sha256":generation,"manifest_catalogue":{"status":"not_dispatched"},"operator_inventory":{"status":"not_dispatched"}});
@@ -87,7 +97,7 @@ impl Store{
   // source-level initialization independent of request and Book. Its fixed
   // original work report is included separately, cold runtime still measured.
   let static_catalogue=self.procedural_catalog_summary()?;
-  let _guard=a10_work::begin(&generation,&r.scope.ledger,&r.scope.world)?;
+  let _guard=if uses_borrowed{None}else{Some(a10_work::begin(&generation,&r.scope.ledger,&r.scope.world)?)};
   let eview=self.evidence_view(&r.scope.ledger).ok();
   let point_present=eview.as_ref().and_then(|v|has_manifest(v,&r.scope.world,"a9x-manifest"));
   let interval_present=eview.as_ref().and_then(|v|has_manifest(v,&r.scope.world,"a9z-interval-manifest"));

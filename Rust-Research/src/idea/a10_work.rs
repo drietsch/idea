@@ -16,6 +16,14 @@ impl Drop for Guard{fn drop(&mut self){ACTIVE.with(|c|{c.borrow_mut().take();});
 pub(super) fn begin(generation:&str,ledger:&str,world:&str)->Result<Guard,String>{
  ACTIVE.with(|c|{let mut b=c.borrow_mut();if b.is_some(){return Err("nested A10 work generation".into())}*b=Some(Work{generation:generation.into(),ledger:ledger.into(),world:world.into(),s:Snapshot::default(),visited:BTreeSet::new(),cache:BTreeMap::new()});Ok(Guard)})
 }
+// A10b can borrow only the same active immutable generation and exact
+// query locator. Never silently reset or borrow a different request budget.
+pub(super) fn require_generation(generation:&str,ledger:&str,world:&str)->Result<(),String>{
+ ACTIVE.with(|c|{let c=c.borrow();match c.as_ref(){
+  Some(w) if !w.s.blocked&&w.generation==generation&&w.ledger==ledger&&w.world==world=>Ok(()),
+  _=>Err("A10b missing exact current shared query meter".into()),
+ }})
+}
 pub(super) fn snapshot()->Snapshot{ACTIVE.with(|c|c.borrow().as_ref().map(|w|w.s).unwrap_or_default())}
 pub(super) fn is_active()->bool{ACTIVE.with(|c|c.borrow().is_some())}
 fn charge(w:&mut Work,n:usize,cap:usize,which:fn(&mut Snapshot)->&mut usize)->Result<(),String>{

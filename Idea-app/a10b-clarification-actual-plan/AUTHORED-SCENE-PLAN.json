@@ -1,0 +1,51 @@
+{
+  "schema": "a10b-prospective-authored-scene-plan-v1",
+  "actual_store_invoked": false,
+  "candidate_predictions_accessed": false,
+  "independent_human_test": false,
+  "frozen_exposed_c7": {
+    "generation": "807cb2676a57b9c68d2d183c9e0c2a0e6a535ef372709442a593406496f8a1e6",
+    "existing_rpc_sha256": "175413552a03571d3bfe8a575316609e0b8ebddf59354b55b77f2574eb4c6cda",
+    "scope_choices": [[0, 10], [10, 20]],
+    "existing_diagnostic_outcomes_not_new_authority": [null, true],
+    "expected_future_selected_outcomes": [null, true],
+    "expected_selected_raw_rows_each": 4,
+    "expected_disjoint_raw_rows_each": 4,
+    "expected_point_family_roots_to_exclude_after_scope_selection": 4
+  },
+  "new_authored_D1": {
+    "ledger_and_world": "a10b-authored-two-windows",
+    "question": "Did any moss token leave and return to the yard during the window?",
+    "clock": [0, 20],
+    "objects": [{"id":"member-0","member":true}],
+    "class": {"id":"moss-class","alias":"moss token"},
+    "sites": [{"id":"yard-site","alias":"yard"},{"id":"other-site","alias":"shed"}],
+    "intervals": [{"id":"early-window","alias":"window","start":0,"end":10},{"id":"late-window","alias":"window","start":10,"end":20}],
+    "boundary_samples": [[0,"yard-site"],[10,"yard-site"],[20,"yard-site"]],
+    "initial_transitions": [[2,"yard-site","other-site"],[5,"other-site","yard-site"],[12,"yard-site","other-site"],[17,"other-site","yard-site"]],
+    "initial_full_coverage": [{"interval":"early-window","times":[2,5]},{"interval":"late-window","times":[12,17]}],
+    "explicit_correction_recipe": [
+      {"same_event_supersede_positive_to_explicit_absence":[12,"yard-site","other-site"]},
+      {"same_event_supersede_positive_to_explicit_absence":[17,"other-site","yard-site"]},
+      {"same_event_supersede_complete_certificate":{"interval":"late-window","times":[]}}
+    ],
+    "unchanged_boundary_samples": true,
+    "unchanged_early_witnesses": true,
+    "direct_teacher_before": [true,true],
+    "direct_teacher_after": [true,false],
+    "expected_prompt_projection_before_after_equal": true,
+    "expected_private_receipt_generation_changed": true,
+    "no_read_side_writes": true
+  },
+  "new_authored_D2_controls": [
+    {"name":"same_descriptors_permuted_alias_inventory","expected":"same_visible_prompt"},
+    {"name":"extra_class_alias_on_return_word","expected":"rephrase_or_refuse_no_selection"},
+    {"name":"competing_place_alias_same_span","expected":"rephrase_or_refuse_no_selection"},
+    {"name":"distinct_overlapping_interval_alias_span","expected":"rephrase_or_refuse_no_selection"},
+    {"name":"duplicate_visible_interval_label_and_endpoints","expected":"rephrase_or_refuse_no_selection"},
+    {"name":"valid_manifest_scope_change_without_old_coverage_links","expected":"old_handle_stale_no_answer"},
+    {"name":"intermediate_stale_certificate_during_explicit_correction","expected":"invalid_projection_no_answer"}
+  ],
+  "existing_adverse_regressions": ["stale_source","ungrounded_relevant","contradiction","ambiguity"],
+  "transport_and_issuance_controls": ["foreign_handle","token_substitution","extra_truth_field","duplicate_json_key","neither","cold_handle_expired","omitted_disjoint_row","tampered_witness","same_answer_stale_generation","aggregate_cap"]
+}
