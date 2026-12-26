@@ -1,0 +1,12 @@
+{
+  "execution": "not_run",
+  "files": {
+    "README.md": "ef4a216950ce922ed39d98cdbf430bb5a3b254b65784e9b08c51532fed79c49e",
+    "driver.py": "7f5835a2aa18cfb317b13544791541b60a8acc8c33acd596e6a07515e31ce69e",
+    "oracle.py": "5ef24597926d4a75b8c241831926d98c77c170097a6c51262cdf51e5d1257e6b",
+    "recipe.json": "b570f75a1ce6193d4dc722817f2bc8f44b5eab9988ae4c373fb7c0768ce46f24",
+    "teacher.py": "b292a5a1859f11eaeffa84c29a165a65117606bd581901c109fd87e2a34adb21"
+  },
+  "prediction_outputs": 0,
+  "schema": "idea-public-synthetic-g0-g1-staged-freeze-v1"
+}

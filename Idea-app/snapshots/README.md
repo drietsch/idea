@@ -48,3 +48,7 @@ The full archive SHA-256 and exact per-file checks are in [v7d-public/manifest.j
 ## Future releases
 
 Keep a separate working data directory. For a new public version, audit source provenance and data rights, use the offline public export commands against the reviewed logical digest, generate a fresh filtered lexical companion, verify each immutable licensed source, create a fresh DB and cold restore, then publish a new versioned archive. Do not overwrite or implicitly publish private research/checkpoint databases, user content, raw training or held-out corpora.
+
+## Fresh synthetic runtime seed (A10b-compatible)
+
+The separate [fresh synthetic runtime seed](fresh-synthetic-runtime-v1/README.md) contains 1,343 fully reviewed authored-synthetic committed records (431 KB ZIP), with five acquired temporal policy roots and reusable mathematical procedures. [Download the native Grafeo ZIP](fresh-synthetic-runtime-v1/idea-fresh-synthetic-runtime-seed.zip) and follow its pinned source instructions. Exact ZIP SHA-256 `53b281521dafea9aa4bedc3def584930466d7139a3bad5767e1670be8e1f9fdf`. Cold restoration, 3,060 G1 procedure checks, 4,313,088 G2 finite signatures, and 64 G3 actual semantic/read-only requests passed. This is not a newer version of the WordNet/lexical v7j graph; do not merge them. The full private learned graph and all actual test receipts remain separate.

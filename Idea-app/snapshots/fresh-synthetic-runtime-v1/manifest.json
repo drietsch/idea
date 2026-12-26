@@ -1,0 +1,78 @@
+{
+  "compatible_source": {
+    "cargo_lock_sha256": "880ddd65b73d8bf453e2148519ba966ca2a62046780d41ffc59eb698546bf832",
+    "git_commit": "62fc11b403441c09ab1de347d9304f52eb6bdd1e",
+    "rust_source_subset_sha256": "9174c8ebf9995f6840d391e93abf53bd4bb7011b19d0be513a3b2f558866e766",
+    "verified_native_binary_sha256": "280f92789b586d46e3703a5c6d9ee25c3035515b900ea7715cdfccce61475db2"
+  },
+  "files": {
+    "idea.grafeo": {
+      "bytes": 3272704,
+      "mode": "0644",
+      "sha256": "fa77862e59b5051ca850d7a75c29ce466f81cf9bd885928c9035e0265358a5f3"
+    }
+  },
+  "limitations": {
+    "autonomous_rust_coding_demonstrated": false,
+    "bounded_authored_synthetic_runtime_seed_not_entire_private_graph": true,
+    "human_semantics_acquired": false,
+    "not_full_historical_A10b_54_case_repetition": true,
+    "unrestricted_english_understood": false,
+    "v7j_is_separate_do_not_merge": true
+  },
+  "logical_sha256": "dfc75fe2c81d30fa73082d6c2775c1dd93e416cded3d8ade239f43b83fc6b2b3",
+  "name": "fresh-synthetic-runtime-seed",
+  "provenance": {
+    "applicable_raw_count_operators": 7,
+    "current_policy_roots": 5,
+    "exact_evidence_artifacts": 551,
+    "fresh_authored_synthetic_only": true,
+    "g0_procedure_measurements": 104,
+    "g2_current_policy_measurements": 34,
+    "grounded_sensor_or_human_claim": false,
+    "kind_counts": {
+      "IdeaA9xEventFrameActivation": 3,
+      "IdeaA9xEventFrameInquiry": 3,
+      "IdeaA9xEventFrameMeasurement": 29,
+      "IdeaA9yFactorActivation": 1,
+      "IdeaA9yFactorInquiry": 1,
+      "IdeaA9yFactorMeasurement": 2,
+      "IdeaA9zIntervalActivation": 1,
+      "IdeaA9zIntervalInquiry": 1,
+      "IdeaA9zIntervalMeasurement": 3,
+      "IdeaEvidenceArtifact": 551,
+      "IdeaEvidenceLedger": 39,
+      "IdeaEvidenceObservation": 551,
+      "IdeaEvidenceSource": 39,
+      "IdeaProceduralAcquisitionInquiry": 6,
+      "IdeaProceduralAcquisitionObservation": 104,
+      "IdeaProceduralAcquisitionPolicy": 6,
+      "IdeaReusableProcedureDefinition": 3
+    },
+    "neural_weights": false,
+    "participant_data": false,
+    "private_graph_records_imported": false,
+    "raw_external_corpus": false,
+    "total_raw_proof_entries": 9,
+    "training_ledgers": 39,
+    "wordnet_or_lexical_prior": false
+  },
+  "record_count": 1343,
+  "schema": "idea-public-fresh-synthetic-runtime-seed-v1",
+  "verification": {
+    "g0_g1_audit_sha256": "19c491213ebf78c9edaa9c4123eccaabace14967e9a3e018ee2422a082f056b8",
+    "g1_exact_pairs": 3060,
+    "g2_complete_gate_sha256": "20b21a5b47ed0033c3f98991da50ba09a466eb5c991cd572b5a419c6067ae857",
+    "g2_factor_finite_exact": 17730,
+    "g2_independent_closure_sha256": "4bb3c923dd6b245f09f8c0997aef229de24d7560578969755ac000f374d078e2",
+    "g2_interval_finite_exact": 4284720,
+    "g2_point_frame_finite_exact": 10638,
+    "g3_adverse_smoke_controls": 12,
+    "g3_exact_graph_only_restoration": true,
+    "g3_genuine_source_and_query_revision_controls": true,
+    "g3_main_warm_verify_cold_exact_each": 12,
+    "g3_measured_requests": 64,
+    "g3_selected_exact_cold": 2,
+    "g3_summary_sha256": "56bd503e35dee276b06fc9425f85fd0de90399e67265775911d6ecde27cf3357"
+  }
+}

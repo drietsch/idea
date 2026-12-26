@@ -1,0 +1,10 @@
+{
+  "execution": "not_run",
+  "files": {
+    "README.md": "5e85dceecced62ea5721501cf97737ac0a370833e26c05cde9a0f20894215879",
+    "partition.py": "fa74ab837130863ea7bf4da972b40ba6ee1559a0d1ff870574dafd1d94e4d6d0",
+    "recipe.json": "8bd12f4e21497aa6bd0717365c3af8a71be34f0711329817df706a55795cd6a4"
+  },
+  "prediction_outputs": 0,
+  "schema": "idea-public-synthetic-g1-partitioned-staged-freeze-v1"
+}

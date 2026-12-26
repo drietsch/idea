@@ -1,0 +1,21 @@
+# Partitioned, resumable G1 (prospective, not executed)
+
+This distinct runner does not modify the original frozen G0/G1 source, G0 acquisition, prior graph, or canonical Rust. It retains the original exactly 340 labeled complete worlds ×9 program names =3,060 apply+verify pairs, same independent author oracle and exact actual binary, 18 refusal controls, 27 cold repeated pairs, complete seven-applicable/nine-raw inventory, and isolated deliberately wrong label/correction test. Only scheduling and durable receipts change. No partial score and no actual prediction during authoring.
+
+The immutable recipe pins actual G0 freeze SHA 6429a4e4830ea0d93bf5c245c9ee8172f017d9059ae67c09e3f54260d8ed69ba, G0 logical SHA f7d9719853a65169330410f5bcd9cee3403ffae22ce4b13c41bbffa1b1abb379, 119 records, and ten fixed contiguous 34-world shards. Each shard contains all nine programs (306 pairs). Each attempt copies the exact original graph to a new disposable private clone and checks the physical manifest and cold logical census before requesting **only apply/verify**. Actual legacy serve opens a Store per RPC; this is query-only by the operations allowed, not an assertion that the old serve handle itself is OS read-only. Exact clone and original clean physical bytes must remain unchanged, plus cold logical audit before/after completed attempts. Interrupted attempts can retain complete durable pairs if their pre-audit matches and their graph is still byte-identical to frozen G0.
+
+After root authorization, use absolute canonical paths:
+
+    python partition.py freeze G0_ACTUAL_FREEZE.json NEW_G1_OUTPUT_DIR G1_ACTUAL_FREEZE.json
+    python partition.py shard G0_ACTUAL_FREEZE.json NEW_G1_OUTPUT_DIR G1_ACTUAL_FREEZE.json --shard 0 --execute-frozen
+
+Run fixed shard indices 0..9 in any schedule, on separate clones. Do not run two workers for the same shard; worker locks fail immediately on collision. Each pair is only finalized after both actual RPC responses, independently checked against the formula oracle, exact request and full verification wire response, fsync of the raw RPC byte range and atomic exclusive pair receipt publication. On interruption, preserve attempts, logs and validated pair receipts; rerun the same shard with the identical frozen paths. It revalidates existing pairs against raw log byte offsets, skips those already completed, retains incomplete attempts, and starts a new exact clone for the missing pairs. Never overwrite or delete completed receipts. Crash-created dot-pending files are not completed receipts and stay private.
+
+Once all shards are exact and complete:
+
+    python partition.py controls G0_ACTUAL_FREEZE.json NEW_G1_OUTPUT_DIR G1_ACTUAL_FREEZE.json --execute-frozen
+    python partition.py finalize G0_ACTUAL_FREEZE.json NEW_G1_OUTPUT_DIR G1_ACTUAL_FREEZE.json --execute-frozen
+
+Controls repeat each of 27 designated prior pairs in a newly opened process, verify exact previous full receipt equality; 18 invalid-world refusal checks, actual complete inventory in fresh process, and same finite subset correction control using a separate private graph clone, with all correction RPCs retained. If controls interrupted, run same command; preserve any previous attempt. Controls COMPLETE commits all exact pair hashes and independently audited extra controls. Finalize does not execute Store operations: it independently verifies every frozen request/response pair in all ten shards and exact control logs and complete output manifests/denominators and original G0 graph hash; only then writes G1-PASSED.json. No denominator adjustment, no partial score or human-English acquisition claim.
+
+Recovery across cloud reset: archive staged partition directory, untouched original staged fresh directory, original frozen canonical source/binary, G0 actual freeze/acquisition logs/pins and clean graph, new G1 actual freeze, and the full G1 output directory (pair files, attempts' START/END, exact RPC logs and private clones). Restore **identical paths and bytes**. Do not omit a referenced attempt clone; its exact physical equality is part of final audit. Copy is ~same fresh G0 graph size per attempt; avoid uncontrolled parallelism. Never publish this private execution bundle. G1 complete does not constitute a public release or authorize G2 or unrestricted language claims.

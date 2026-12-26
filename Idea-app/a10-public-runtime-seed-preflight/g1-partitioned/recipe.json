@@ -1,0 +1,20 @@
+{
+  "schema":"idea-public-synthetic-g1-partitioned-v1",
+  "g0_freeze_sha256":"6429a4e4830ea0d93bf5c245c9ee8172f017d9059ae67c09e3f54260d8ed69ba",
+  "g0_logical_sha256":"f7d9719853a65169330410f5bcd9cee3403ffae22ce4b13c41bbffa1b1abb379",
+  "g0_records":119,
+  "world_count":340,
+  "program_count":9,
+  "shard_world_ranges":[[0,34],[34,68],[68,102],[102,136],[136,170],[170,204],[204,238],[238,272],[272,306],[306,340]],
+  "prediction_pairs_per_shard":306,
+  "prediction_pairs":3060,
+  "invalid_world_pairs":18,
+  "cold_replay_indices":[0,169,339],
+  "cold_replay_pairs":27,
+  "inventory_count":9,
+  "applicable_operators":7,
+  "correction_control_separate_clone":true,
+  "partial_score_permitted":false,
+  "no_graph_mutation_in_clean_g0":true,
+  "synthetic_only":true
+}
