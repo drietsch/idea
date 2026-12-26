@@ -1,0 +1,21 @@
+# R3 authenticated private replay — prospective reconstructed R1
+
+New source-only reconstruction after cloud reset; NOT byte-identical lost earlier staging/freeze 57eabe49c74f751b450aa08dade9b0b5840e0421095e76d529499d22a4e9ffbd. Previous run was metadata-only, no actual corpus decode/learner/guard. This new revision requires a new root-approved prospective freeze before actual execution. No new corpus fetch, no canonical Rust/source changes, no actual English evaluation, no raw/derived private artifact disclosure.
+
+Original R3 contains 18 confirmed TRAIN-supported whole-frame rules; 1 blocked by applicable counterevidence, 4 conflicting, 272 insufficient. Original preliminary Grammar.predict eligibility bypasses R3 final blocked status. We independently reconstruct entire R2 and R3 exact canonical byte artifacts from existing exact private TRAIN after authorization, enforce complete guarded projection and verify every TRAIN pair through independent all-status reference. Data schema sufficient; no stored private inventory/pair file deserialization, exact byte comparison. All source/rights status private, validation exposure digest set only; label type checked but no label teacher/world fact, conclusion never teacher.
+
+Code: custody_replay reconstructs complete raw custody/schema/blank quartet, privacy/validation group conflicts, independent graph connected components, original premise-only full provenance and full exposure. independent_inventory uses independent scanner/precedence parser, all spelling spans, typed AST/slots, every rule/alternative/status/evidence, cross-group lexical diversity eligibility, BFS all eligible frame × all TRAIN-pair matching, complete lexicon, exact replay, plus independent explicit-stack full guard projection. authenticated_loader hashes opaque exact R2/R3 sealed bytes and source pins, original TRAIN SHA/Git blob and reserved validation hash, source rights aggregate, produces prospective freeze without decoding private source. Only execute after exact approved SHA and explicit flag, compares reconstructed complete custody/pairs/qualification/exposure/R3 artifact bytes, uses exact prior source-only guarded constructor, every authenticated TRAIN pair full guard matching and actual outcome equality, verifies no current source/inputs changed. Only aggregate commitments/counts emitted, no private text/AST/lexical identities. In-process private guard handle, no public API or deployment.
+
+All development tests newly authored, differential historical source invoked only on these fixtures. No actual source data use or runtime guard before new freeze. 19 authored tests target raw custody/pair provenance, partial/blocked/ambiguity refusals, exact parser precedence, lexicon/full TRAIN proof, slot recombination vs unseen frame, correlated identity, explicit fail-closed caps. Retain all exact source caps plus independent 100M option-work cap, runtime 250k aggregate/4,096 rows; atomic refusal on incomplete or unsupported guard, do not bypass by editing data or logic after observation. Unknown lexical shapes or integration failure are blockers, not permission to normalize. Private source-only archive excludes all source data, raw annotations, private rule/lexical inventories, pair files and phrase values from FOLIO. This remains TRAIN verification not independent human accuracy or unrestricted English.
+
+Run authored tests:
+    python3 -B Idea-app/folio-private-preflight/r3-authenticated-replay-staging-r1/test_authored_replay.py
+
+Only after durable private source archive and root review, make metadata-only freeze:
+    R=Idea-app/folio-private-preflight/r3-authenticated-replay-staging-r1/authenticated_loader.py
+    python3 -B "$R" freeze /absolute/private/FREEZE.json
+
+Actual root-approved run after exact freeze:
+    python3 -B "$R" execute /absolute/private/FREEZE.json EXACT_APPROVED_SHA256 /absolute/private/new-replay-result --execute-frozen
+
+Never reuse old lost source hash or run after a reset without exact archived bytes+verified freeze. No network, publication or raw corpus data access in test stage. Report fixed stage failure codes only. No human semantic or world truth claim; independent human evaluation separate.
