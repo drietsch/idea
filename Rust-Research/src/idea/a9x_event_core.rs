@@ -136,12 +136,20 @@ pub(crate) fn pool(sizes:&[usize])->Vec<World>{
  for n in sizes.iter().copied().collect::<BTreeSet<_>>(){if (1..=4).contains(&n){rec(n,0,&mut vec![],&mut out)}}
  out
 }
-fn predict_one(c:&Candidate,op:&Operator,w:&[u8])->CoreResult<bool>{
+fn predict_one_uncounted(c:&Candidate,op:&Operator,w:&[u8])->CoreResult<bool>{
  if c.operator_id!=op.id||c.mask.iter().any(|m|!(-1..=1).contains(m))||!valid_world(w)||op.table.len()!=TABLE_LEN{return Err("invalid world/candidate/operator".into())}
  let r=w.iter().filter(|x|*x&8!=0).count();
  let n=w.iter().filter(|x|*x&8!=0&&c.mask.iter().enumerate().all(|(i,m)|*m==0||(**x&(1<<i)!=0)==(*m==1))).count();
  let index=(r-1)*(r+2)/2+n;
  Ok(op.table[index])
+}
+fn predict_one(c:&Candidate,op:&Operator,w:&[u8])->CoreResult<bool>{
+ super::a10_work::truth(1)?;predict_one_uncounted(c,op,w)
+}
+pub(crate) fn training_vector(c:&Candidate,op:&Operator,worlds:&[World])->CoreResult<Vec<bool>>{
+ super::a10_work::memo("point-training-vector-v1",&(c,op,worlds),||{
+  super::a10_work::truth(worlds.len())?;worlds.iter().map(|w|predict_one_uncounted(c,op,w)).collect()
+ })
 }
 pub(crate) fn predict(operators:&[Operator],candidate:&Candidate,w:&[u8])->CoreResult<bool>{
  let map=operator_map(operators)?;
@@ -174,7 +182,7 @@ fn choose(vectors:&[Vec<bool>],alive:&[usize],seen:&BTreeSet<usize>,size:usize)-
 pub(crate) fn replay(operators:&[Operator],measurements:&[Measurement])->CoreResult<Learning>{
  let c=candidates(operators)?;let map=operator_map(operators)?;
  if measurements.len()>MAX_MEASUREMENTS{return Err("measurement bound".into())}
- let worlds=pool(&[1,2,3]);let vectors=c.iter().map(|x|worlds.iter().map(|w|predict_one(x,map[x.operator_id.as_str()],w)).collect::<CoreResult<Vec<_>>>()).collect::<CoreResult<Vec<_>>>()?;
+ let worlds=pool(&[1,2,3]);let vectors=c.iter().map(|x|training_vector(x,map[x.operator_id.as_str()],&worlds)).collect::<CoreResult<Vec<_>>>()?;
  let mut alive=(0..c.len()).collect::<Vec<_>>();let mut seen=BTreeSet::new();
  for m in measurements{
   let(next,_)=choose(&vectors,&alive,&seen,worlds.len());
@@ -207,7 +215,7 @@ pub(crate) fn replay_active_evidence(operators:&[Operator],measurements:&[Measur
   }
  }
  if grouped.len()>MAX_MEASUREMENTS{return Err("active evidence measured-world bound".into())}
- let vectors=c.iter().map(|x|worlds.iter().map(|w|predict_one(x,map[x.operator_id.as_str()],w)).collect::<CoreResult<Vec<_>>>()).collect::<CoreResult<Vec<_>>>()?;
+ let vectors=c.iter().map(|x|training_vector(x,map[x.operator_id.as_str()],&worlds)).collect::<CoreResult<Vec<_>>>()?;
  let alive=(0..c.len()).filter(|i|grouped.iter().all(|(j,y)|y.is_none_or(|v|vectors[*i][*j]==v))).collect::<Vec<_>>();
  if alive.is_empty(){return Err("all candidates contradicted by active evidence".into())}
  let seen=grouped.keys().copied().collect::<BTreeSet<_>>();

@@ -202,10 +202,14 @@ pub(crate) fn extend(models:&[Model],frame:&[FrameToken],operators:&[Operator])-
 
 fn vectors(extensions:&[Extension],operators:&[Operator])->CoreResult<Vec<Vec<bool>>>{
     if extensions.is_empty()||extensions.len()>MAX_PRODUCT{return Err("A9y expansion inventory bound".into())}
+    // Preserve prior `event::predict` full operator-inventory validation, even
+    // when an extension only references one operator.
+    let _=event::candidates(operators)?;
     let pool=event::pool(&[1,2,3]);let mut unique=BTreeMap::<Candidate,Vec<bool>>::new();
     for x in extensions {
         if !unique.contains_key(&x.program) {
-            unique.insert(x.program.clone(),pool.iter().map(|w|event::predict(operators,&x.program,w)).collect::<CoreResult<_>>()?);
+            let op=operators.iter().find(|o|o.id==x.program.operator_id).ok_or("A9y training operator missing")?;
+            unique.insert(x.program.clone(),event::training_vector(&x.program,op,&pool)?);
         }
     }
     Ok(extensions.iter().map(|x|unique[&x.program].clone()).collect())

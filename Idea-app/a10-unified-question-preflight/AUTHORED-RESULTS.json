@@ -1,0 +1,21 @@
+{
+  "fixture": {
+    "actual_store": false,
+    "cases": 21,
+    "cases_digest": "946d9d3159356e325370c70a75d9c79b0bd1ecb4e993a57edd8a9563a54dd255",
+    "exact_expected": 21,
+    "human_english": false,
+    "positive_authority": 6,
+    "receipts_digest": "0ce2f8e2eeb0fba90b1fde921dffa3086938b763950909b8732a9c05eb5a0cf9",
+    "schema": "a10-authored-authority-reducer-fixture-v1"
+  },
+  "independent_verifier": {
+    "actual_store": false,
+    "cases": 21,
+    "cases_digest": "946d9d3159356e325370c70a75d9c79b0bd1ecb4e993a57edd8a9563a54dd255",
+    "exact": 21,
+    "receipts_digest": "0ce2f8e2eeb0fba90b1fde921dffa3086938b763950909b8732a9c05eb5a0cf9",
+    "schema": "a10-independent-authored-reducer-verifier-v1",
+    "tamper_rejections": 9
+  }
+}

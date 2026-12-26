@@ -452,6 +452,9 @@ fn dep_pin(d:&Definition)->Res<DepPin>{
 }
 fn reference_count(e:&Expr)->usize{usize::from(matches!(e,Expr::Ref{..}))+e.children().iter().map(|x|reference_count(x)).sum::<usize>()}
 fn finite_proof(core:&Core,p:&[Experiment],refs:&BTreeMap<String,Expr>)->Res<Proof>{
+    super::a10_work::memo_res("a9l-finite-proof-v1",&(core,p,refs),||finite_proof_uncached(core,p,refs))
+}
+fn finite_proof_uncached(core:&Core,p:&[Experiment],refs:&BTreeMap<String,Expr>)->Res<Proof>{
     if core.compact_ast.nodes()>MAX_COMPACT_NODES||core.compact_ast.depth()>MAX_COMPACT_DEPTH||
         core.expanded_ast.nodes()>MAX_EXPANDED_NODES||core.expanded_ast.depth()>MAX_EXPANDED_DEPTH||!core.expanded_ast.refs().is_empty(){
         return Err("typed compact/expanded procedure exceeds bounds".into())
@@ -459,6 +462,7 @@ fn finite_proof(core:&Core,p:&[Experiment],refs:&BTreeMap<String,Expr>)->Res<Pro
     if core.domain.experiment_pool_sha256!=sha(&p)?||p.len()!=POOL_COUNT{return Err("proof pool/domain mismatch".into())}
     let mut values=Vec::new();let mut direct_steps=0;let mut independent_steps=0;
     for e in p{
+        super::a10_work::truth(2)?;
         let mut direct=0;let mut independent=0;
         let a=eval_direct(&core.compact_ast,&e.world,refs,&mut direct)?;
         let b=mask_value(eval_mask(&core.expanded_ast,e.world.masks()?,&mut independent)?,&e.world);
@@ -857,6 +861,7 @@ impl Store {
         let refs=loaded.iter().filter(|(k,_)|k.as_str()!=id).map(|(k,l)|(k.clone(),l.definition.core.compact_ast.clone())).collect::<BTreeMap<_,_>>();
         let mut rows=Vec::with_capacity(POOL_COUNT);let mut exact=Vec::with_capacity(POOL_COUNT);
         for e in &p{
+            super::a10_work::truth(2)?;
             let w=&e.world;let mut direct=0;let mut independent=0;
             let a=eval_direct(&c.compact_ast,w,&refs,&mut direct)?;
             let b=mask_value(eval_mask(&c.expanded_ast,w.masks()?,&mut independent)?,w);

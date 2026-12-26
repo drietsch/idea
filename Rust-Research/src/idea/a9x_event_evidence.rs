@@ -150,6 +150,9 @@ impl Store{
     /// Reconstruct the exact scene from the immutable, authenticated A8 prefix,
     /// not from caller-provided historical class/occupancy fields.
     pub(super) fn a9x_scene_at_revision(&self,ledger:&str,world:&str,at:Option<usize>)->Res<GroundedScene>{
+        super::a10_work::memo_res("a9x-projection-v1",&(ledger,world,at),||{super::a10_work::projection(ledger,world,at)?;self.a9x_scene_at_revision_uncached(ledger,world,at)})
+    }
+    fn a9x_scene_at_revision_uncached(&self,ledger:&str,world:&str,at:Option<usize>)->Res<GroundedScene>{
         valid_id(ledger)?;valid_id(world)?;
         let view=self.evidence_view(ledger)?;
         let mut records:Vec<Record>=serde_json::from_value(view["records"].clone())?;

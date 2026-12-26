@@ -69,6 +69,9 @@ mod a9y_factor_store;
 mod a9z_interval_core;
 mod a9z_interval_evidence;
 mod a9z_interval_store;
+mod a10_work;
+mod a10_question_core;
+mod a10_question_store;
 pub use a9w_application::A9wDiagnostic;
 pub use a9v_warm_context::A9vWarmContext;
 mod a9t_scope_controller;
@@ -169,6 +172,7 @@ fn valid_id(id: &str) -> Res<()> {
 /// interrupted append without its final commit edge is invisible to readers.
 /// Historical facts are never silently overwritten.
 pub struct Store {
+    read_only: bool,
     db: GrafeoDB,
     book: Book,
     ids: BTreeMap<String, NodeId>,
@@ -267,6 +271,7 @@ impl Store {
             return Err("committed physical graph links do not match provenance".into());
         }
         Ok(Self {
+            read_only,
             db,
             book,
             ids,

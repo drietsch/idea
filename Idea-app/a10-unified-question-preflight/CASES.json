@@ -1,0 +1,1205 @@
+[
+  {
+    "cap": true,
+    "complete": true,
+    "expected": [
+      "conditional_executable_consensus",
+      true
+    ],
+    "generation": "e151cd83b053c2ba6c9a3539fdaab53415740cf2c469d7ffa984f847822be3d7",
+    "id": "overlap_same_scope",
+    "nonauthority": [],
+    "request": {
+      "question": "authored raw fixture",
+      "scope": {
+        "extent": null,
+        "ledger": "L",
+        "world": "W"
+      }
+    },
+    "roots": [
+      {
+        "candidates": [
+          {
+            "answer": true,
+            "id": "x:root:0",
+            "scope": [
+              "L",
+              "W",
+              "point",
+              "C",
+              "P",
+              [
+                0,
+                10,
+                20
+              ]
+            ]
+          }
+        ],
+        "disposition": "current",
+        "exclusion_proof": null,
+        "id": "x:root",
+        "pin": "8a8148ea94283e0d666b9e01c4532ef07def98305f278fe172f3beb810c818e8"
+      },
+      {
+        "candidates": [
+          {
+            "answer": true,
+            "id": "y:root:0",
+            "scope": [
+              "L",
+              "W",
+              "point",
+              "C",
+              "P",
+              [
+                0,
+                10,
+                20
+              ]
+            ]
+          },
+          {
+            "answer": true,
+            "id": "y:root:1",
+            "scope": [
+              "L",
+              "W",
+              "point",
+              "C",
+              "P",
+              [
+                0,
+                10,
+                20
+              ]
+            ]
+          }
+        ],
+        "disposition": "current",
+        "exclusion_proof": null,
+        "id": "y:root",
+        "pin": "f69d1ee2fc347c9e6f401d84f02279ae817d07705a7a0eb51ec75840804fca59"
+      },
+      {
+        "candidates": [],
+        "disposition": "excluded",
+        "exclusion_proof": "2045a233a4721abd2e007e72391ff1031ac1f6d37398339c8d8be9a73ba5d7f7",
+        "id": "z:root",
+        "pin": "bb81494ae258d5624109c3ccf62fc6be7e7c622808809373c1445b38f8e81703"
+      }
+    ],
+    "valid": true
+  },
+  {
+    "cap": true,
+    "complete": true,
+    "expected": [
+      "conditional_executable_consensus",
+      false
+    ],
+    "generation": "d9ec48b80d49c94062cfbfd32632bfc29c9476c8cc71b91f85d68e5f97a4aa89",
+    "id": "recombined_point_only",
+    "nonauthority": [],
+    "request": {
+      "question": "authored raw fixture",
+      "scope": {
+        "extent": null,
+        "ledger": "L",
+        "world": "W"
+      }
+    },
+    "roots": [
+      {
+        "candidates": [],
+        "disposition": "excluded",
+        "exclusion_proof": "0b5a7fbe1efa56f5803c7004721ef657d6b1d10a15c7e098e56b08f9e4088a39",
+        "id": "x:root",
+        "pin": "65353b3435aa94853da99e7ada32432478a288c0ff3ad8c75e7f27da61a51488"
+      },
+      {
+        "candidates": [
+          {
+            "answer": false,
+            "id": "y:root:0",
+            "scope": [
+              "L",
+              "W",
+              "point",
+              "C",
+              "P",
+              [
+                0,
+                10,
+                20
+              ]
+            ]
+          }
+        ],
+        "disposition": "current",
+        "exclusion_proof": null,
+        "id": "y:root",
+        "pin": "f69d1ee2fc347c9e6f401d84f02279ae817d07705a7a0eb51ec75840804fca59"
+      },
+      {
+        "candidates": [],
+        "disposition": "excluded",
+        "exclusion_proof": "2045a233a4721abd2e007e72391ff1031ac1f6d37398339c8d8be9a73ba5d7f7",
+        "id": "z:root",
+        "pin": "bb81494ae258d5624109c3ccf62fc6be7e7c622808809373c1445b38f8e81703"
+      }
+    ],
+    "valid": true
+  },
+  {
+    "cap": true,
+    "complete": true,
+    "expected": [
+      "conditional_executable_consensus",
+      true
+    ],
+    "generation": "0e28d0125529ac73a858a791ebd85f6389f89a6cba9f7b7efc2fc18bda04df43",
+    "id": "interval_partial_positive",
+    "nonauthority": [],
+    "request": {
+      "question": "authored raw fixture",
+      "scope": {
+        "extent": null,
+        "ledger": "L",
+        "world": "W"
+      }
+    },
+    "roots": [
+      {
+        "candidates": [],
+        "disposition": "excluded",
+        "exclusion_proof": "0b5a7fbe1efa56f5803c7004721ef657d6b1d10a15c7e098e56b08f9e4088a39",
+        "id": "x:root",
+        "pin": "65353b3435aa94853da99e7ada32432478a288c0ff3ad8c75e7f27da61a51488"
+      },
+      {
+        "candidates": [],
+        "disposition": "excluded",
+        "exclusion_proof": "d9ede54f367e6d24b38158d8f1fd590a74e510a1df3ed0e7d2a97a650ed0698d",
+        "id": "y:root",
+        "pin": "70f34386b5b9b9dc95d45c17d956903a8ba910ab0923154f0efc0e7dbce29a3a"
+      },
+      {
+        "candidates": [
+          {
+            "answer": true,
+            "id": "z:root:0",
+            "scope": [
+              "L",
+              "W",
+              "interval",
+              "C",
+              "P",
+              "I",
+              10,
+              20
+            ]
+          }
+        ],
+        "disposition": "current",
+        "exclusion_proof": null,
+        "id": "z:root",
+        "pin": "390ba4616b3ac7f2f5901ac862219bc91718243be9b94a3101e5361c3252a5a2"
+      }
+    ],
+    "valid": true
+  },
+  {
+    "cap": true,
+    "complete": true,
+    "expected": [
+      "abstain_unresolved_evidence",
+      null
+    ],
+    "generation": "9f3cbad8d81cd1a645a72e285fac33345344c53028c89901d9895b5d97847320",
+    "id": "interval_unresolved",
+    "nonauthority": [],
+    "request": {
+      "question": "authored raw fixture",
+      "scope": {
+        "extent": null,
+        "ledger": "L",
+        "world": "W"
+      }
+    },
+    "roots": [
+      {
+        "candidates": [],
+        "disposition": "excluded",
+        "exclusion_proof": "0b5a7fbe1efa56f5803c7004721ef657d6b1d10a15c7e098e56b08f9e4088a39",
+        "id": "x:root",
+        "pin": "65353b3435aa94853da99e7ada32432478a288c0ff3ad8c75e7f27da61a51488"
+      },
+      {
+        "candidates": [],
+        "disposition": "excluded",
+        "exclusion_proof": "d9ede54f367e6d24b38158d8f1fd590a74e510a1df3ed0e7d2a97a650ed0698d",
+        "id": "y:root",
+        "pin": "70f34386b5b9b9dc95d45c17d956903a8ba910ab0923154f0efc0e7dbce29a3a"
+      },
+      {
+        "candidates": [
+          {
+            "answer": null,
+            "id": "z:root:0",
+            "scope": [
+              "L",
+              "W",
+              "interval",
+              "C",
+              "P",
+              "I",
+              10,
+              20
+            ]
+          }
+        ],
+        "disposition": "current",
+        "exclusion_proof": null,
+        "id": "z:root",
+        "pin": "390ba4616b3ac7f2f5901ac862219bc91718243be9b94a3101e5361c3252a5a2"
+      }
+    ],
+    "valid": true
+  },
+  {
+    "cap": true,
+    "complete": true,
+    "expected": [
+      "abstain_conflicting_programs",
+      null
+    ],
+    "generation": "854fec882914f5b5d73fabcbb85861aade59ef5b2448df74c2287f58479963cc",
+    "id": "cross_policy_conflict",
+    "nonauthority": [],
+    "request": {
+      "question": "authored raw fixture",
+      "scope": {
+        "extent": null,
+        "ledger": "L",
+        "world": "W"
+      }
+    },
+    "roots": [
+      {
+        "candidates": [
+          {
+            "answer": true,
+            "id": "x:root:0",
+            "scope": [
+              "L",
+              "W",
+              "point",
+              "C",
+              "P",
+              [
+                0,
+                10,
+                20
+              ]
+            ]
+          }
+        ],
+        "disposition": "current",
+        "exclusion_proof": null,
+        "id": "x:root",
+        "pin": "8a8148ea94283e0d666b9e01c4532ef07def98305f278fe172f3beb810c818e8"
+      },
+      {
+        "candidates": [
+          {
+            "answer": false,
+            "id": "y:root:0",
+            "scope": [
+              "L",
+              "W",
+              "point",
+              "C",
+              "P",
+              [
+                0,
+                10,
+                20
+              ]
+            ]
+          }
+        ],
+        "disposition": "current",
+        "exclusion_proof": null,
+        "id": "y:root",
+        "pin": "f69d1ee2fc347c9e6f401d84f02279ae817d07705a7a0eb51ec75840804fca59"
+      }
+    ],
+    "valid": true
+  },
+  {
+    "cap": true,
+    "complete": true,
+    "expected": [
+      "abstain_ambiguous_scope",
+      null
+    ],
+    "generation": "de86a61fe4bf7e561f9e7b5c5c62c7be299cd132fb8d0ad95757d0d2f6936a2a",
+    "id": "same_boolean_different_extent",
+    "nonauthority": [],
+    "request": {
+      "question": "authored raw fixture",
+      "scope": {
+        "extent": null,
+        "ledger": "L",
+        "world": "W"
+      }
+    },
+    "roots": [
+      {
+        "candidates": [
+          {
+            "answer": true,
+            "id": "z:root:0",
+            "scope": [
+              "L",
+              "W",
+              "interval",
+              "C",
+              "P",
+              "I",
+              10,
+              20
+            ]
+          }
+        ],
+        "disposition": "current",
+        "exclusion_proof": null,
+        "id": "z:root",
+        "pin": "390ba4616b3ac7f2f5901ac862219bc91718243be9b94a3101e5361c3252a5a2"
+      },
+      {
+        "candidates": [
+          {
+            "answer": true,
+            "id": "y:alternative:0",
+            "scope": [
+              "L",
+              "W",
+              "interval",
+              "C",
+              "P",
+              "J",
+              0,
+              20
+            ]
+          }
+        ],
+        "disposition": "current",
+        "exclusion_proof": null,
+        "id": "y:alternative",
+        "pin": "e7812eff544f4a86e512a5284b06ec5da40968171a2c24662435f3948a73192a"
+      }
+    ],
+    "valid": true
+  },
+  {
+    "cap": true,
+    "complete": true,
+    "expected": [
+      "abstain_stale_relevant",
+      null
+    ],
+    "generation": "64ca1bad1d06d666a19af0b1a7e1a4f8185c925e7ff9699a336153c6fb6b84d4",
+    "id": "relevant_stale_blocks",
+    "nonauthority": [],
+    "request": {
+      "question": "authored raw fixture",
+      "scope": {
+        "extent": null,
+        "ledger": "L",
+        "world": "W"
+      }
+    },
+    "roots": [
+      {
+        "candidates": [
+          {
+            "answer": true,
+            "id": "x:root:0",
+            "scope": [
+              "L",
+              "W",
+              "point",
+              "C",
+              "P",
+              [
+                0,
+                10,
+                20
+              ]
+            ]
+          }
+        ],
+        "disposition": "current",
+        "exclusion_proof": null,
+        "id": "x:root",
+        "pin": "8a8148ea94283e0d666b9e01c4532ef07def98305f278fe172f3beb810c818e8"
+      },
+      {
+        "candidates": [],
+        "disposition": "stale",
+        "exclusion_proof": null,
+        "id": "y:root",
+        "pin": "7bb00183c4c59754064e50aa8bbe68e718b7742174e1a20e59724831c96e4da2"
+      }
+    ],
+    "valid": true
+  },
+  {
+    "cap": true,
+    "complete": true,
+    "expected": [
+      "conditional_executable_consensus",
+      false
+    ],
+    "generation": "d0932aff99b80399590261ca5038e4f2778561f9a785b065d97998466fb2f3b3",
+    "id": "certified_excluded_stale_descriptor",
+    "nonauthority": [],
+    "request": {
+      "question": "authored raw fixture",
+      "scope": {
+        "extent": null,
+        "ledger": "L",
+        "world": "W"
+      }
+    },
+    "roots": [
+      {
+        "candidates": [
+          {
+            "answer": false,
+            "id": "x:root:0",
+            "scope": [
+              "L",
+              "W",
+              "point",
+              "C",
+              "P",
+              [
+                0,
+                10,
+                20
+              ]
+            ]
+          }
+        ],
+        "disposition": "current",
+        "exclusion_proof": null,
+        "id": "x:root",
+        "pin": "8a8148ea94283e0d666b9e01c4532ef07def98305f278fe172f3beb810c818e8"
+      },
+      {
+        "candidates": [],
+        "disposition": "excluded",
+        "exclusion_proof": "d9ede54f367e6d24b38158d8f1fd590a74e510a1df3ed0e7d2a97a650ed0698d",
+        "id": "y:root",
+        "pin": "70f34386b5b9b9dc95d45c17d956903a8ba910ab0923154f0efc0e7dbce29a3a"
+      }
+    ],
+    "valid": true
+  },
+  {
+    "cap": true,
+    "complete": true,
+    "expected": [
+      "abstain_incomplete_inventory",
+      null
+    ],
+    "generation": "a38b00bfa5e05048146e59b252b51ae2f665cb206c9ee09bddc06f240213a203",
+    "id": "integrity_incomplete",
+    "nonauthority": [],
+    "request": {
+      "question": "authored raw fixture",
+      "scope": {
+        "extent": null,
+        "ledger": "L",
+        "world": "W"
+      }
+    },
+    "roots": [
+      {
+        "candidates": [
+          {
+            "answer": true,
+            "id": "x:root:0",
+            "scope": [
+              "L",
+              "W",
+              "point",
+              "C",
+              "P",
+              [
+                0,
+                10,
+                20
+              ]
+            ]
+          }
+        ],
+        "disposition": "current",
+        "exclusion_proof": null,
+        "id": "x:root",
+        "pin": "8a8148ea94283e0d666b9e01c4532ef07def98305f278fe172f3beb810c818e8"
+      },
+      {
+        "candidates": [],
+        "disposition": "malformed",
+        "exclusion_proof": null,
+        "id": "y:root",
+        "pin": "eec82b74fc835f8b27d4430032f863df0a86b1af19eea802bd984c2c3d6321c5"
+      }
+    ],
+    "valid": true
+  },
+  {
+    "cap": true,
+    "complete": true,
+    "expected": [
+      "abstain_unresolved_evidence",
+      null
+    ],
+    "generation": "2e7d21772fdde3dd7bb3bdb187664be4bc066a8653131574d84536fcf952059e",
+    "id": "alias_unresolved",
+    "nonauthority": [],
+    "request": {
+      "question": "authored raw fixture",
+      "scope": {
+        "extent": null,
+        "ledger": "L",
+        "world": "W"
+      }
+    },
+    "roots": [
+      {
+        "candidates": [
+          {
+            "answer": true,
+            "id": "x:root:0",
+            "scope": [
+              "L",
+              "W",
+              "point",
+              "C",
+              "P",
+              [
+                0,
+                10,
+                20
+              ]
+            ]
+          }
+        ],
+        "disposition": "current",
+        "exclusion_proof": null,
+        "id": "x:root",
+        "pin": "8a8148ea94283e0d666b9e01c4532ef07def98305f278fe172f3beb810c818e8"
+      },
+      {
+        "candidates": [],
+        "disposition": "unresolved",
+        "exclusion_proof": null,
+        "id": "y:root",
+        "pin": "e6dcf2bb1601acc91e1c64e468b6603d1506388183ffce5520002fb4e38e4b95"
+      }
+    ],
+    "valid": true
+  },
+  {
+    "cap": true,
+    "complete": true,
+    "expected": [
+      "abstain_unresolved_evidence",
+      null
+    ],
+    "generation": "ccce0f0d8bef5bf8a0bb8f3a37eb6e96a3a5287eee2b4582b1132905478ba276",
+    "id": "one_model_unknown",
+    "nonauthority": [],
+    "request": {
+      "question": "authored raw fixture",
+      "scope": {
+        "extent": null,
+        "ledger": "L",
+        "world": "W"
+      }
+    },
+    "roots": [
+      {
+        "candidates": [
+          {
+            "answer": true,
+            "id": "y:root:0",
+            "scope": [
+              "L",
+              "W",
+              "point",
+              "C",
+              "P",
+              [
+                0,
+                10,
+                20
+              ]
+            ]
+          },
+          {
+            "answer": null,
+            "id": "y:root:1",
+            "scope": [
+              "L",
+              "W",
+              "point",
+              "C",
+              "P",
+              [
+                0,
+                10,
+                20
+              ]
+            ]
+          }
+        ],
+        "disposition": "current",
+        "exclusion_proof": null,
+        "id": "y:root",
+        "pin": "f69d1ee2fc347c9e6f401d84f02279ae817d07705a7a0eb51ec75840804fca59"
+      }
+    ],
+    "valid": true
+  },
+  {
+    "cap": true,
+    "complete": true,
+    "expected": [
+      "unsupported",
+      null
+    ],
+    "generation": "3890fc840794253a3fb766816657428948b666bd6c49807a493bc25e78e026ef",
+    "id": "diagnostic_is_not_authority",
+    "nonauthority": [
+      "lexical_definition"
+    ],
+    "request": {
+      "question": "authored raw fixture",
+      "scope": {
+        "extent": null,
+        "ledger": "L",
+        "world": "W"
+      }
+    },
+    "roots": [
+      {
+        "candidates": [],
+        "disposition": "excluded",
+        "exclusion_proof": "0b5a7fbe1efa56f5803c7004721ef657d6b1d10a15c7e098e56b08f9e4088a39",
+        "id": "x:root",
+        "pin": "65353b3435aa94853da99e7ada32432478a288c0ff3ad8c75e7f27da61a51488"
+      },
+      {
+        "candidates": [],
+        "disposition": "inquiry_only",
+        "exclusion_proof": "d9ede54f367e6d24b38158d8f1fd590a74e510a1df3ed0e7d2a97a650ed0698d",
+        "id": "y:root",
+        "pin": "33fb0b9273235088fa158417777d82d897fe2aa19fdcc297a0ce43350a634637"
+      }
+    ],
+    "valid": true
+  },
+  {
+    "cap": true,
+    "complete": true,
+    "expected": [
+      "invalid_request",
+      null
+    ],
+    "generation": "146814dd02e6376aad55313746894698916c17fce150e44f71e2ac8914ea6555",
+    "id": "missing_scope",
+    "nonauthority": [],
+    "request": {
+      "question": "authored raw fixture",
+      "scope": {
+        "extent": null,
+        "ledger": "L",
+        "world": "W"
+      }
+    },
+    "roots": [
+      {
+        "candidates": [
+          {
+            "answer": true,
+            "id": "x:root:0",
+            "scope": [
+              "L",
+              "W",
+              "point",
+              "C",
+              "P",
+              [
+                0,
+                10,
+                20
+              ]
+            ]
+          }
+        ],
+        "disposition": "current",
+        "exclusion_proof": null,
+        "id": "x:root",
+        "pin": "8a8148ea94283e0d666b9e01c4532ef07def98305f278fe172f3beb810c818e8"
+      }
+    ],
+    "valid": false
+  },
+  {
+    "cap": true,
+    "complete": true,
+    "expected": [
+      "abstain_incomplete_inventory",
+      null
+    ],
+    "generation": "af9ae3c9e1b3396233f4940d7ea68bd0dea232054971ec40de61db25594b5cd4",
+    "id": "duplicate_root",
+    "nonauthority": [],
+    "request": {
+      "question": "authored raw fixture",
+      "scope": {
+        "extent": null,
+        "ledger": "L",
+        "world": "W"
+      }
+    },
+    "roots": [
+      {
+        "candidates": [
+          {
+            "answer": true,
+            "id": "x:root:0",
+            "scope": [
+              "L",
+              "W",
+              "point",
+              "C",
+              "P",
+              [
+                0,
+                10,
+                20
+              ]
+            ]
+          }
+        ],
+        "disposition": "current",
+        "exclusion_proof": null,
+        "id": "x:root",
+        "pin": "8a8148ea94283e0d666b9e01c4532ef07def98305f278fe172f3beb810c818e8"
+      },
+      {
+        "candidates": [
+          {
+            "answer": true,
+            "id": "x:root:0",
+            "scope": [
+              "L",
+              "W",
+              "point",
+              "C",
+              "P",
+              [
+                0,
+                10,
+                20
+              ]
+            ]
+          }
+        ],
+        "disposition": "current",
+        "exclusion_proof": null,
+        "id": "x:root",
+        "pin": "8a8148ea94283e0d666b9e01c4532ef07def98305f278fe172f3beb810c818e8"
+      }
+    ],
+    "valid": true
+  },
+  {
+    "cap": true,
+    "complete": true,
+    "expected": [
+      "conditional_executable_consensus",
+      true
+    ],
+    "generation": "bc7c7963ea6d8add7ff2a3516eeb0d7b1ce2bcf7bc6644761fa8a1fd71a73d66",
+    "id": "never_active_is_not_semantics",
+    "nonauthority": [],
+    "request": {
+      "question": "authored raw fixture",
+      "scope": {
+        "extent": null,
+        "ledger": "L",
+        "world": "W"
+      }
+    },
+    "roots": [
+      {
+        "candidates": [
+          {
+            "answer": true,
+            "id": "x:root:0",
+            "scope": [
+              "L",
+              "W",
+              "point",
+              "C",
+              "P",
+              [
+                0,
+                10,
+                20
+              ]
+            ]
+          }
+        ],
+        "disposition": "current",
+        "exclusion_proof": null,
+        "id": "x:root",
+        "pin": "8a8148ea94283e0d666b9e01c4532ef07def98305f278fe172f3beb810c818e8"
+      },
+      {
+        "candidates": [],
+        "disposition": "inquiry_only",
+        "exclusion_proof": "d9ede54f367e6d24b38158d8f1fd590a74e510a1df3ed0e7d2a97a650ed0698d",
+        "id": "y:root",
+        "pin": "33fb0b9273235088fa158417777d82d897fe2aa19fdcc297a0ce43350a634637"
+      }
+    ],
+    "valid": true
+  },
+  {
+    "cap": true,
+    "complete": true,
+    "expected": [
+      "abstain_contradictory_evidence",
+      null
+    ],
+    "generation": "4838b3eef9c43d21f94992d3904344482ac93794c181c9354f0bf7f867f1965f",
+    "id": "contradictory_evidence",
+    "nonauthority": [],
+    "request": {
+      "question": "authored raw fixture",
+      "scope": {
+        "extent": null,
+        "ledger": "L",
+        "world": "W"
+      }
+    },
+    "roots": [
+      {
+        "candidates": [
+          {
+            "answer": true,
+            "id": "x:root:0",
+            "scope": [
+              "L",
+              "W",
+              "point",
+              "C",
+              "P",
+              [
+                0,
+                10,
+                20
+              ]
+            ]
+          }
+        ],
+        "disposition": "current",
+        "exclusion_proof": null,
+        "id": "x:root",
+        "pin": "8a8148ea94283e0d666b9e01c4532ef07def98305f278fe172f3beb810c818e8"
+      },
+      {
+        "candidates": [],
+        "disposition": "contradiction",
+        "exclusion_proof": null,
+        "id": "y:root",
+        "pin": "e8fe5b2a599b6851ba87fd3cf2967dc341d49603d2f90972d3f8d20eb0219c23"
+      }
+    ],
+    "valid": true
+  },
+  {
+    "cap": false,
+    "complete": true,
+    "expected": [
+      "abstain_incomplete_inventory",
+      null
+    ],
+    "generation": "f0e7bbfa2e849dfbaccc6929709ae11f194234358e3d0b2a44b9215d33eebed2",
+    "id": "resource_bound",
+    "nonauthority": [],
+    "request": {
+      "question": "authored raw fixture",
+      "scope": {
+        "extent": null,
+        "ledger": "L",
+        "world": "W"
+      }
+    },
+    "roots": [
+      {
+        "candidates": [
+          {
+            "answer": true,
+            "id": "x:root:0",
+            "scope": [
+              "L",
+              "W",
+              "point",
+              "C",
+              "P",
+              [
+                0,
+                10,
+                20
+              ]
+            ]
+          }
+        ],
+        "disposition": "current",
+        "exclusion_proof": null,
+        "id": "x:root",
+        "pin": "8a8148ea94283e0d666b9e01c4532ef07def98305f278fe172f3beb810c818e8"
+      }
+    ],
+    "valid": true
+  },
+  {
+    "cap": true,
+    "complete": false,
+    "expected": [
+      "abstain_incomplete_inventory",
+      null
+    ],
+    "generation": "53f21d3296461b316ba5855989807225a08ad739681458801fd0db85bcfe148c",
+    "id": "no_complete_catalogue",
+    "nonauthority": [],
+    "request": {
+      "question": "authored raw fixture",
+      "scope": {
+        "extent": null,
+        "ledger": "L",
+        "world": "W"
+      }
+    },
+    "roots": [
+      {
+        "candidates": [
+          {
+            "answer": true,
+            "id": "x:root:0",
+            "scope": [
+              "L",
+              "W",
+              "point",
+              "C",
+              "P",
+              [
+                0,
+                10,
+                20
+              ]
+            ]
+          }
+        ],
+        "disposition": "current",
+        "exclusion_proof": null,
+        "id": "x:root",
+        "pin": "8a8148ea94283e0d666b9e01c4532ef07def98305f278fe172f3beb810c818e8"
+      }
+    ],
+    "valid": true
+  },
+  {
+    "cap": true,
+    "complete": true,
+    "expected": [
+      "abstain_unresolved_evidence",
+      null
+    ],
+    "generation": "2ee9dadbcd17e70d8f7da840e9275fcbe3d2b8a921f39c0b37de058b7b71223d",
+    "id": "wrong_extent",
+    "nonauthority": [],
+    "request": {
+      "question": "authored raw fixture",
+      "scope": {
+        "extent": {
+          "end": 20,
+          "interval_id": "J",
+          "kind": "interval",
+          "start": 0
+        },
+        "ledger": "L",
+        "world": "W"
+      }
+    },
+    "roots": [
+      {
+        "candidates": [],
+        "disposition": "excluded",
+        "exclusion_proof": "0b5a7fbe1efa56f5803c7004721ef657d6b1d10a15c7e098e56b08f9e4088a39",
+        "id": "x:root",
+        "pin": "65353b3435aa94853da99e7ada32432478a288c0ff3ad8c75e7f27da61a51488"
+      },
+      {
+        "candidates": [],
+        "disposition": "excluded",
+        "exclusion_proof": "d9ede54f367e6d24b38158d8f1fd590a74e510a1df3ed0e7d2a97a650ed0698d",
+        "id": "y:root",
+        "pin": "70f34386b5b9b9dc95d45c17d956903a8ba910ab0923154f0efc0e7dbce29a3a"
+      },
+      {
+        "candidates": [],
+        "disposition": "unresolved",
+        "exclusion_proof": null,
+        "id": "z:root",
+        "pin": "4867befe1291c9098febe93073baf08d7c5bca4ebab1e9d7e66728bba6790942"
+      }
+    ],
+    "valid": true
+  },
+  {
+    "cap": true,
+    "complete": true,
+    "expected": [
+      "abstain_unresolved_evidence",
+      null
+    ],
+    "generation": "5b54dd3040a9b895cbc4908eaf40a3d4d0b7c9209eb189fe6d06e4680745bef7",
+    "id": "lexical_not_fallback",
+    "nonauthority": [
+      "lexical_definition"
+    ],
+    "request": {
+      "question": "authored raw fixture",
+      "scope": {
+        "extent": null,
+        "ledger": "L",
+        "world": "W"
+      }
+    },
+    "roots": [
+      {
+        "candidates": [
+          {
+            "answer": null,
+            "id": "z:root:0",
+            "scope": [
+              "L",
+              "W",
+              "interval",
+              "C",
+              "P",
+              "I",
+              10,
+              20
+            ]
+          }
+        ],
+        "disposition": "current",
+        "exclusion_proof": null,
+        "id": "z:root",
+        "pin": "390ba4616b3ac7f2f5901ac862219bc91718243be9b94a3101e5361c3252a5a2"
+      }
+    ],
+    "valid": true
+  },
+  {
+    "cap": true,
+    "complete": true,
+    "expected": [
+      "conditional_executable_consensus",
+      false
+    ],
+    "generation": "91c8dea715006bffc4e36eb5affeaffe5acecaf8254a3f97ec3c698b97a156f5",
+    "id": "all_models_agree_without_unique_program",
+    "nonauthority": [],
+    "request": {
+      "question": "authored raw fixture",
+      "scope": {
+        "extent": null,
+        "ledger": "L",
+        "world": "W"
+      }
+    },
+    "roots": [
+      {
+        "candidates": [
+          {
+            "answer": false,
+            "id": "y:root:0",
+            "scope": [
+              "L",
+              "W",
+              "point",
+              "C",
+              "P",
+              [
+                0,
+                10,
+                20
+              ]
+            ]
+          },
+          {
+            "answer": false,
+            "id": "y:root:1",
+            "scope": [
+              "L",
+              "W",
+              "point",
+              "C",
+              "P",
+              [
+                0,
+                10,
+                20
+              ]
+            ]
+          },
+          {
+            "answer": false,
+            "id": "y:root:2",
+            "scope": [
+              "L",
+              "W",
+              "point",
+              "C",
+              "P",
+              [
+                0,
+                10,
+                20
+              ]
+            ]
+          }
+        ],
+        "disposition": "current",
+        "exclusion_proof": null,
+        "id": "y:root",
+        "pin": "f69d1ee2fc347c9e6f401d84f02279ae817d07705a7a0eb51ec75840804fca59"
+      }
+    ],
+    "valid": true
+  }
+]

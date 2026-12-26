@@ -99,7 +99,7 @@ impl Store{
         let b=base(id)?;
         if self.book.get(&b)!=Some(&root_record()){return Err("missing or invalid evidence ledger".into())}
         let prefix=format!("{b}:r:");
-        let rows:Vec<_>=self.book.iter().filter(|(k,_)|k.starts_with(&prefix)).collect();
+        let rows:Vec<_>=self.book.range(prefix.clone()..).take_while(|(k,_)|k.starts_with(&prefix)).collect();
         let mut decoded=vec![];
         let mut artifacts=BTreeSet::new();
         for (i,(k,r)) in rows.iter().enumerate(){
@@ -143,6 +143,9 @@ impl Store{
         Ok(ledger)
     }
     pub fn evidence_view(&self,id:&str)->Res<Value>{
+        super::a10_work::memo_res("a8-evidence-view-v1",&id,||{let b=base(id)?;let prefix=format!("{b}:");super::a10_work::historical(std::iter::once(b.clone()).chain(self.book.range(prefix.clone()..).take_while(|(k,_)|k.starts_with(&prefix)).map(|(k,_)|k.clone())))?;self.evidence_view_uncached(id)})
+    }
+    fn evidence_view_uncached(&self,id:&str)->Res<Value>{
         let b=base(id)?;let l=self.evidence_cold(id)?;
         let sets:Vec<_>=self.book.iter().filter(|(k,_)|k.starts_with(&format!("{b}:hypotheses:"))).map(|(k,_)|k.rsplit(':').next().unwrap().to_owned()).collect();
         for s in &sets{self.evidence_hypotheses_cold(id,s)?;}

@@ -381,6 +381,7 @@ pub fn evaluate_scope(models:&[SourceModel],alive:&[Hypothesis],frame:&BoundFram
             r.members=scope.objects.iter().filter(|o|o.member).map(|o|interval_predicate(&r.interpretation.hypothesis.program,o,scope.start,scope.end)).collect::<CoreResult<_>>()?;
             let k=r.members.iter().filter(|x|x.value==Some(true)).count();
             let u=r.members.iter().filter(|x|x.value.is_none()).count();
+            super::a10_work::truth(u+1)?;
             let c=quantified_completion(ops[id.as_str()],r.members.len(),k,u)?;
             r.answer=c.answer;r.completion=Some(c);
         }
@@ -488,7 +489,7 @@ fn training_vectors(hyp:&[Hypothesis],operators:&[Operator],pool:&[Signature])->
         let key=(h.training_operator_id.as_str(),&h.program);
         if !cache.contains_key(&key){
             let table=complete_trace_table(&h.program,4,0,3)?;
-            cache.insert(key,pool.iter().map(|w|complete_prediction(op,&table,w,4)).collect::<Vec<_>>());
+            cache.insert(key,super::a10_work::memo("interval-training-vector-v1",&(op,&h.program,pool),||{super::a10_work::truth(pool.len())?;Ok(pool.iter().map(|w|complete_prediction(op,&table,w,4)).collect::<Vec<_>>())})?);
         }
     }
     Ok(hyp.iter().map(|h|cache[&(h.training_operator_id.as_str(),&h.program)].clone()).collect())

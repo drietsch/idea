@@ -32,8 +32,10 @@ fn collapse(rows:&[(usize,usize,bool)])->Res<(Option<Vec<bool>>,Option<Value>)>{
 }
 impl Store{
     pub fn a9x_procedure_inventory_report(&self)->Res<Value>{
-        let records=self.book.iter().filter(|(k,_)|k.starts_with("procedural-acquisition:")||k.starts_with("procedure-library:")).map(|(k,r)|(k.clone(),r.clone())).collect::<Vec<_>>();
+        let records=["procedural-acquisition:","procedure-library:"].into_iter().flat_map(|p|self.book.range(p.to_owned()..).take_while(move |(k,_)|k.starts_with(p))).map(|(k,r)|(k.clone(),r.clone())).collect::<Vec<_>>();
+        super::a10_work::historical(records.iter().map(|(k,_)|k.clone()))?;
         let generation=sha(&records)?;
+        if super::a10_work::is_active(){return super::a10_work::memo_res("a9x-proof-inventory-v1",&records,||self.a9x_rebuild_operator_inventory(&generation));}
         let cache=OPERATOR_TABLE_CACHE.get_or_init(||Mutex::new(None));
         {
             let guard=cache.lock().map_err(|_|"A9x operator cache unavailable")?;

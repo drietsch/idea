@@ -1,0 +1,20 @@
+--- frozen/query_audit.py
++++ remediated/query_audit.py
+@@ -208,7 +208,16 @@
+     if not r['active']:return expect(p,'stale','current_activation_missing_after_revision',s,rows)
+     act=r['activation'];hyp=act['learning']['alive'];require(a['current_learning']==act['learning']and a['active_raw_hypotheses']==hyp and a['active_activation']=={'key':act_key(r['key'],act['version']),'activation':act,'record_sha256':record_sha(r['acts'][-1])},'interval live activation and raw hypothesis inventory differs')
+     if scene is None:return expect(p,'unresolved','query_interval_scene_unresolved')
+-    parts=get_parts(hyp);require(a['active_interpretation_inventory']==parts,'complete live interval interpretations differ')
++    parts=get_parts(hyp)
++    # Final frozen adapter retains this complete inventory exactly once, in
++    # per-grounding records. Require the exact declared path and compare every
++    # ordered raw interpretation; neither absence nor a digest substitutes.
++    if 'active_interpretation_inventory' in a:
++        actual_parts=a['active_interpretation_inventory']
++    else:
++        require(a.get('active_interpretation_inventory_path')=='groundings[].interpretation_inventory','missing/noncanonical active interpretation inventory path')
++        actual_parts=[g['interpretation_inventory']for g in a['groundings']]
++    require(actual_parts==parts,'complete live interval interpretations differ')
+     if not any(x['operator_id']is not None for v in parts for x in v):return expect(p,'excluded','verified_no_compatible_active_interval_interpretation')
+     rows=allrows(parts);s=consensus_scope([x['scope']for x in rows])
+     if e and any(physical_extent(scope(scene,b,'z'))!=e for b in inv['bindings']):return expect(p,'unresolved','explicit_interval_extent_disagrees_with_raw_binding',s,rows)

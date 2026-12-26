@@ -490,6 +490,7 @@ impl Source{
                 if !complete_world_attested{return Err("caller must explicitly attest complete membership".into())}
             },
             Self::ControlledSimulator{complete_world_attested,profile,..}=>{
+                if *complete_world_attested{super::a10_work::truth(1)?;}
                 if !complete_world_attested||truth!=Some(simulator(*profile,w)){
                     return Err("controlled simulator measurement does not replay".into())
                 }
@@ -705,6 +706,7 @@ fn choose(c:&Catalog,entries:&[Entry],independent:bool)->Res<NextDecision>{
     for (witness,truth) in [(yes[j],true),(false_witness[j],false)]{
         if let Some(i)=witness{
             let p=&c.candidates[i].description.representative_ast;
+            super::a10_work::truth(2)?;
             if program_direct(p,&e.world)!=truth||program_mask(p,e.world.masks()?)!=truth{
                 return Err("active counterexample witness execution mismatch".into())
             }
@@ -770,11 +772,18 @@ struct FiniteProgramProof{
     unbounded_equivalence_claimed:bool,
 }
 fn verify_candidate(c:&Catalog,i:usize)->Res<FiniteProgramProof>{
+    // Catalog is immutable source-level verified grammar. Complete exact AST
+    // and pool content key, not hash identity alone.
+    let candidate=c.candidates.get(i).ok_or("invalid catalog index")?;
+    super::a10_work::memo_res("a9j-representative-proof-v1",&(i,&candidate.description,&c.pool),||verify_candidate_uncached(c,i))
+}
+fn verify_candidate_uncached(c:&Catalog,i:usize)->Res<FiniteProgramProof>{
     let candidate=c.candidates.get(i).ok_or("invalid catalog index")?;
     let d=&candidate.description;let p=&d.representative_ast;
     if !p.valid()||sha(p)?!=d.representative_ast_sha256{return Err("invalid representative AST receipt".into())}
     let mut b=Bits::empty();let mut check=Bits::empty();let mut steps=0u64;
     for (j,e) in c.pool.iter().enumerate(){
+        super::a10_work::truth(2)?;
         steps+=2*p.nodes() as u64;
         b.set(j,program_mask(p,e.world.masks()?));check.set(j,program_direct(p,&e.world));
     }
@@ -812,7 +821,7 @@ fn policy_record(id:&str,p:&Policy)->Res<super::Record>{
     if let Some(p)=prior.as_ref(){links.push(("REPLACES_POLICY",p))}
     Ok(rec("IdeaProceduralAcquisitionPolicy",serde_json::to_value(p)?,&links))
 }
-#[derive(Debug)]
+#[derive(Debug,Clone,Serialize)]
 struct Loaded{spec:Spec,entries:Vec<Entry>,policies:Vec<Policy>}
 impl Loaded{
     fn current_policy(&self)->Option<&Policy>{self.policies.last().filter(|p|p.through_events==self.entries.len())}
@@ -820,20 +829,23 @@ impl Loaded{
 
 impl Store{
     fn procedural_load(&self,id:&str,c:&Catalog)->Res<Loaded>{
+        super::a10_work::memo_res("a9j-policy-load-v1",&(id,&c.catalog_sha256),||{let k=root_key(id);let p=format!("{k}:");super::a10_work::historical(std::iter::once(k.clone()).chain(self.book.range(p.clone()..).take_while(|(x,_)|x.starts_with(&p)).map(|(x,_)|x.clone())))?;self.procedural_load_uncached(id,c)})
+    }
+    fn procedural_load_uncached(&self,id:&str,c:&Catalog)->Res<Loaded>{
         strict_id(id)?;let key=root_key(id);
         let r=self.book.get(&key).ok_or("unknown procedural inquiry")?;
         let spec:Spec=serde_json::from_value(r.value["spec"].clone())?;
         if *r!=root_record(&spec,c)?{return Err("procedural inquiry grammar/catalog provenance mismatch".into())}
         let obs_prefix=format!("{key}:obs:");let policy_prefix=format!("{key}:policy:");
         let mut entries=Vec::new();
-        for (i,(k,r)) in self.book.iter().filter(|(k,_)|k.starts_with(&obs_prefix)).enumerate(){
+        for (i,(k,r)) in self.book.range(obs_prefix.clone()..).take_while(|(k,_)|k.starts_with(&obs_prefix)).enumerate(){
             let e:Entry=serde_json::from_value(r.value.clone())?;
             if k!=&obs_key(id,i)||e!=construct_entry(id,c,&entries,e.mode,e.request.clone())?||
                 *r!=observation_record(id,i,&e)?{return Err("procedural observation/selection provenance replay mismatch".into())}
             entries.push(e);
         }
         let mut policies:Vec<Policy>=Vec::new();
-        for (i,(k,r)) in self.book.iter().filter(|(k,_)|k.starts_with(&policy_prefix)).enumerate(){
+        for (i,(k,r)) in self.book.range(policy_prefix.clone()..).take_while(|(k,_)|k.starts_with(&policy_prefix)).enumerate(){
             let p:Policy=serde_json::from_value(r.value.clone())?;
             if k!=&policy_key(id,i)||p.version!=i||p.through_events>entries.len()||
                 policies.last().is_some_and(|x|x.through_events>=p.through_events)||
@@ -843,7 +855,7 @@ impl Store{
             policies.push(p);
         }
         let prefix=format!("{key}:");
-        if self.book.keys().any(|k|k.starts_with(&prefix)&&!k.starts_with(&obs_prefix)&&!k.starts_with(&policy_prefix)){
+        if self.book.range(prefix.clone()..).take_while(|(k,_)|k.starts_with(&prefix)).map(|(k,_)|k).any(|k|!k.starts_with(&obs_prefix)&&!k.starts_with(&policy_prefix)){
             return Err("unexpected record in procedural namespace".into())
         }
         checked_analysis(c,&entries)?;
@@ -1274,6 +1286,7 @@ impl Store {
         let p=l.current_policy().ok_or("A9x A9j policy not active")?;
         let mut rows=Vec::with_capacity(WORLDS);let mut exact=Vec::with_capacity(WORLDS);
         for e in &c.pool{
+            super::a10_work::truth(2)?;
             let w=&e.world;
             if apply_status(&l,&a,w)!="conditional_bounded_operational_prediction"{return Err("A9x A9j domain replay has a withheld world".into())}
             let x=independent_calculation(c,p,w)?;
