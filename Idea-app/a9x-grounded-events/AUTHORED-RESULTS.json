@@ -1,0 +1,39 @@
+{
+  "authored_controls_passed": 10,
+  "frames": [
+    {
+      "active_labels": 12,
+      "frame": "Did each moss token return to the yard?",
+      "freeze": "290348f90587325444ff7b422bd741af1bc9c4855155e6c78957d35993cd301d",
+      "heldout_answered": 3546,
+      "heldout_correct": 3546,
+      "heldout_sha256": "3f3bc784060aa41e30af83ad473fbbf3b41df4b4eae8d57096bb9f60d7695a05",
+      "remaining_behavior_classes": 1,
+      "remaining_raw": 1
+    },
+    {
+      "active_labels": 7,
+      "frame": "Did any moss token enter the yard?",
+      "freeze": "16800adc7ca227fe73a10d850ad6fadf5673044a543e76414e8bcd3ad61cbf41",
+      "heldout_answered": 3546,
+      "heldout_correct": 3546,
+      "heldout_sha256": "b88950085b881b1bfa3f4fd78dfe8fe65e59268335b61b39ae53ba1095183c92",
+      "remaining_behavior_classes": 1,
+      "remaining_raw": 1
+    },
+    {
+      "active_labels": 7,
+      "frame": "Did any moss token leave the yard?",
+      "freeze": "e107899c3b15bde2bc8f17fef946ca61446254af4410f5d01684dac72733d603",
+      "heldout_answered": 3546,
+      "heldout_correct": 3546,
+      "heldout_sha256": "4ad15b978030aeaf635b957138432b539a7c1d27472813317345ee64fdbfd894",
+      "remaining_behavior_classes": 1,
+      "remaining_raw": 1
+    }
+  ],
+  "raw_candidates_each": 162,
+  "scope": "authored simulator mechanics only, not Store or human competence",
+  "test_worlds_each": 3546,
+  "train_worlds_each": 804
+}

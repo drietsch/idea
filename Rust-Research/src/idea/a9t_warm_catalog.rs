@@ -20,7 +20,7 @@ fn seal(mut value:Value)->Res<Value>{value["receipt_sha256"]=json!(sha(&value)?)
 fn base(text:&str,status:&str)->Value{json!({"schema":"idea-a9s-app-syntax-receipt-v1","status":status,"source_sha256":raw_sha(text),"syntax_candidate_admitted":false,"human_parse_attested":false,"human_semantics_acquired":false,"scope_verified":false,"world_commitment":false,"measurement_written":false,"classic_weights":false,"lexical_semantic_equivalence_claimed":false,"cached_index_full_source_witness_reaggregation_this_load":false})}
 
 #[derive(Clone,Debug,Serialize,PartialEq,Eq)]
-pub(super) struct Identity{pub(super) dev:u64,pub(super) ino:u64,mode:u32,uid:u32,gid:u32,len:u64,mtime:i64,mtime_ns:i64,ctime:i64,ctime_ns:i64}
+pub(super) struct Identity{pub(super) dev:u64,pub(super) ino:u64,mode:u32,uid:u32,gid:u32,pub(super) len:u64,mtime:i64,mtime_ns:i64,ctime:i64,ctime_ns:i64}
 #[cfg(unix)]
 fn identity(m:&fs::Metadata)->Identity{Identity{dev:m.dev(),ino:m.ino(),mode:m.mode(),uid:m.uid(),gid:m.gid(),len:m.len(),mtime:m.mtime(),mtime_ns:m.mtime_nsec(),ctime:m.ctime(),ctime_ns:m.ctime_nsec()}}
 #[cfg(not(unix))]

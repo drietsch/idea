@@ -249,6 +249,22 @@ fn source_paths(text:&str,lattice:&A9sLattice,wc:&WrapperCatalog,budget:&mut Bud
  out.sort_by(|a,b|a.path_id.cmp(&b.path_id));if out.windows(2).any(|x|x[0].path_id==x[1].path_id){return Err("duplicate_component_path")};Ok(out)
 }
 
+/// A9w read-only input-path diagnostic: reuse the exact original enumerator
+/// and its existing budget, without running a fragment search or consulting
+/// the larger diagnostic catalogue. Any incomplete enumeration discards paths.
+pub(super) fn a9w_producer_paths(text:&str,lattice:&A9sLattice,wrapper:&WrapperCatalog,limits:&ComposeLimits)->Res<serde_json::Value>{
+ if !limits.valid(){return Err("A9w path limits outside declared bounds".into())}
+ if digest(text)!=lattice.text_sha256||lattice.schema!="idea-a9s-class-lattice-v1"||lattice.classic_weights||lattice.human_semantics_acquired||lattice.world_commitment||lattice.semantic_equivalence_claimed||lattice.sense_resolved{return Err("A9w path source/class-lattice mismatch".into())}
+ let _partition=a9s_verify_partition(text,lattice)?;
+ let mut budget=Budget{limits,states:0,catalog_entries:0,instances:0,proof_edges:0};
+ let (complete,reason,paths)=if lattice.status!="lexical_class_lattice_candidates"{
+  (false,Some("abstain_lexical_lattice"),vec![])
+ }else if text.len()>MAX_SOURCE_BYTES||lattice.tokens.len()>MAX_SPANS||!lattice.fixed_class_cap_satisfied||lattice.tokens.iter().any(|t|t.classes.len()>limits.max_classes_per_span){
+  (false,Some("input_or_lexical_class_lattice_limit"),vec![])
+ }else{match source_paths(text,lattice,wrapper,&mut budget){Ok(v)=>(true,None,v),Err(r)=>(false,Some(r),vec![])}};
+ Ok(serde_json::json!({"schema":"idea-a9w-producer-path-inventory-v1","source_sha256":digest(text),"lattice_receipt_id":lattice.receipt_id,"source_lattice_receipt_id":lattice.source_lattice_receipt_id,"wrapper_catalog_sha256":sha(wrapper)?,"limits":limits,"complete":complete,"reason":reason,"paths":paths,"path_count":paths.len(),"search_states":budget.states,"proof_references_charged":budget.proof_edges}))
+}
+
 #[derive(Clone)]
 struct ClassAt<'a>{pos:usize,class:&'a ComponentClass,lemma_sha:String}
 struct PathClasses<'a>{by_shape:BTreeMap<Shape,Vec<ClassAt<'a>>>,by_pos:Vec<BTreeMap<String,(&'a ComponentClass,Shape)>>}
@@ -694,6 +710,24 @@ mod tests{
 
  #[test]fn repeated_identical_wrapper_variant_requires_occurrence_contract(){let v=variant(false,true);let r=run(&wc(vec![v.clone()]),&stars(&v));let mut p=r.path_inventory[0].clone();assert!(!repeated_wrapper_variant(&p));let mut second=p.choices[0].clone();second.start=10;second.end=15;second.span_index=2;p.choices.push(second);assert!(repeated_wrapper_variant(&p));p.choices.last_mut().unwrap().variant_id=Some(digest("authored distinct wrapper variant"));assert!(!repeated_wrapper_variant(&p));}
 
+ #[test]fn a9w_actual_enumerators_keep_complete_weak_virtual_competitor(){
+  let w=wc(vec![variant(false,true),variant(true,false)]);
+  let l=fixture_lattice();
+  let r=super::super::a9w_paths::enumerate_verified(TEXT,&l,&w).unwrap();
+  assert!(r.complete&&!r.unresolved);assert_eq!(r.paths.len(),2);
+  assert_eq!(r.producer["paths"],r.independent["paths"]);
+  let virtual_path=r.paths.iter().find(|p|p.choices[0].alignment=="virtual_replace_whole").unwrap();
+  assert!(virtual_path.choices[0].ownership.iter().all(|o|o.virtual_component&&o.raw_start.is_none()&&o.raw_end.is_none()));
+  assert!(virtual_path.components[0].iter().all(|c|!c.admitted&&!c.member_ids.is_empty()&&c.admitted_member_ids.is_empty()));
+ }
+ #[test]fn a9w_actual_enumerators_preserve_unknown_component_and_atomic_limit(){
+  let l=fixture_lattice();let w=wc(vec![]);
+  let r=super::super::a9w_paths::enumerate_verified(TEXT,&l,&w).unwrap();
+  assert!(r.complete&&r.unresolved);assert_eq!(r.paths.len(),1);assert!(r.paths[0].choices[0].unresolved_reason.is_some());
+  let w=wc(vec![variant(false,true)]);
+  let r=super::super::a9w_paths::enumerate_with_limits(TEXT,&l,&w,&ComposeLimits{max_proof_edges:2,..ComposeLimits::default()}).unwrap();
+  assert!(!r.complete&&r.paths.is_empty()&&r.producer["paths"]==serde_json::json!([])&&r.independent["paths"]==serde_json::json!([]));
+ }
  #[test]fn exact_bipartite_masks_match_small_exhaustive_oracle(){
   // Authored finite bitmask mechanics: all 0..3 port multisets over
   // three child positions, every mandatory-child subset. Brute-force

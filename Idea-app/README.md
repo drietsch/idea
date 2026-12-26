@@ -118,3 +118,7 @@ See [A9u actual application results](A9U-APPLICATION-RESULTS.md). A9u independen
 ## A9v: local syntax contracts and exact occurrence diagnostics
 
 See [A9v results](A9V-APPLICATION-RESULTS.md). Complete independent source replay found 19,900 contextual predicates and 20,572 witnesses, retaining every legacy witness. The combined 63,252-body inventory exceeds the unchanged 50,000 limit; no broader syntax authority was admitted. The legacy occurrence diagnostic and strict-current A9u contextual service preserve the prior graph and independent proof checks. [A9w prospective certified relevance](A9W-CERTIFIED-RELEVANCE-PLAN.md) describes the next exact proof contract, not an enabled parser. The reviewed public v7j fast-start archive remains separate and unchanged.
+
+## A9w: independently checked full-directory relevance diagnostic
+
+See [A9w results](A9W-APPLICATION-RESULTS.md). The complete directory preserves all 63,252 structural predicates and 67,130 witnesses, with exact posting/index and independently derived path-complement checks. The new read-only diagnostic has distinct prospective resource bounds and a 50,000 all-path relevance-union cap; the old A9v admission cap remains unchanged. Anchor relevance does not admit placements or semantics. [A9x grounded temporal-language acquisition](a9x-grounded-events/PROSPECTIVE-PLAN.md) is the next proposed application direction, not yet integrated. Public v7j fast-start graph stays separate.

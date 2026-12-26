@@ -647,6 +647,30 @@ fn independent_component_paths(text:&str,l:&A9sLattice,inventory:&BTreeMap<&str,
  if result.windows(2).any(|p|p[0].path_id==p[1].path_id){return Err("duplicate independently generated component path".to_owned().into())}
  Ok(result)
 }
+/// A9w independent raw-source path audit. Reconstructs every lexical
+/// member and physical/component alternative; receives no producer paths.
+/// Retains the A9u independent limits and counters; cap refusal is atomic.
+pub(super) fn a9w_independent_paths(text:&str,lattice:&A9sLattice,wrapper:&super::a9t_wrapper::WrapperCatalog,requested:&super::a9u_compose::ComposeLimits)->Result<Value,String>{
+ let limits:Limits=serde_json::from_value(serde_json::to_value(requested).map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
+ if !limits.valid(){return Err("A9w independent path limits outside declared bounds".into())}
+ let source=&lattice.source_lattice;
+ let (_,partition)=independent_quotient(source,lattice,text,!cfg!(test))?;
+ let complete_source=source.status=="lexical_lattice_candidates";
+ let mut c=Counts{partition,complete_source,..Counts::default()};
+ let (complete,reason,paths)=if !complete_source{
+  (false,Some("abstain_lexical_lattice"),vec![])
+ }else if text.len()>MAX_INPUT_BYTES||lattice.tokens.len()>MAX_SPANS||!lattice.fixed_class_cap_satisfied||lattice.tokens.iter().any(|t|t.classes.len()>limits.max_classes_per_span){
+  (false,Some("input_or_lexical_class_lattice_limit"),vec![])
+ }else{
+  let w=serde_json::to_value(wrapper).map_err(|e|e.to_string())?;
+  let inventory=check_wrapper_catalogue(&w)?;
+  match independent_component_paths(text,lattice,&inventory,&limits,&mut c){
+   Ok(v)=>(true,None,v),Err(Stop::Resource(r))=>(false,Some(r),vec![]),Err(Stop::Invalid(e))=>return Err(e)
+  }
+ };
+ Ok(json!({"schema":"idea-a9w-independent-path-inventory-v1","source_sha256":raw_sha(text),"lattice_receipt_id":lattice.receipt_id,"source_lattice_receipt_id":source.receipt_id,"wrapper_catalog_sha256":serialized_sha(wrapper)?,"limits":limits,"complete":complete,"reason":reason,"paths":paths,"path_count":paths.len(),"search_states":c.states,"physical_paths":c.paths,"proof_references_charged":c.leaf_refs,"structural_work":c.work}))
+}
+
 fn independent_plain_spans(l:&A9sLattice)->Result<Vec<Span>,String>{
  Ok(l.tokens.iter().map(|t|Span{context:Context::Plain,start:t.start,end:t.end,orthographic:t.orthographic,reusable_wrapper:false,weak_wrapper:false,readings:Vec::new()}).collect())
 }

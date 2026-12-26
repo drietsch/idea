@@ -1,0 +1,20 @@
+{
+  "actual_catalogue_placement_closure_verified": false,
+  "actual_disjoint_union_cap_predicates": 50001,
+  "combined_union_cap": 50000,
+  "each_path_counts": [
+    25001,
+    25000
+  ],
+  "exact_body_path_comparisons": 4536,
+  "independent_human_test": false,
+  "native_narrow_tests_passed": 4,
+  "omitted_body_path_pairs": 3918,
+  "ordered_two_class_paths": 324,
+  "pair_ceiling": 4000000,
+  "pair_ceiling_control": 4050081,
+  "raw_predicates": 14,
+  "schema": "a9w-independent-authored-verifier-results-v1",
+  "selected_body_path_pairs": 618,
+  "whole_prior_authored_placement_fixture_exact_replayed": true
+}
