@@ -55,6 +55,7 @@ fn tokenize(raw:&str)->CoreResult<Vec<(&str,[usize;2])>>{
  if out.is_empty()||out.len()>MAX_TOKENS{return Err("raw token bound".into())}
  Ok(out)
 }
+pub(crate) fn a9x_raw_token_count(raw:&str)->CoreResult<usize>{Ok(tokenize(raw)?.len())}
 pub(crate) fn binding_inventory(raw:&str,aliases:&[Alias])->CoreResult<BindingInventory>{
  if aliases.is_empty()||aliases.len()>MAX_ALIASES{return Err("alias inventory bound".into())}
  let toks=tokenize(raw)?;

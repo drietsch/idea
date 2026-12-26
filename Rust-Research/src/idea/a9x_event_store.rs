@@ -189,6 +189,37 @@ impl Store{
   self.a9x_live(l)?;let a=l.activations.last().filter(|a|a.through_events==l.entries.len()).ok_or("A9x active conditional policy unavailable")?;
   if learn(&l.root.operators,&l.entries)?!=a.learning{return Err("A9x current exact policy mismatch".into())}Ok(a)
  }
+ // A9y consumes only a cold-replayed, live active policy. Source roots,
+ // ordered history, exact activation and whole current proof generation all
+ // participate in the immutable dependency pin. No change to A9x activation.
+ pub(crate) fn a9x_event_active_pin(&self,id:&str)->Res<Value>{
+  let l=self.a9x_event_load(id)?;let a=self.a9x_active(&l)?;
+  let k=activation_key(id,a.version);let rk=root_key(id);
+  let root_sha256=sha(self.book.get(&rk).ok_or("missing replayed root")?)?;
+  let activation_record_sha256=sha(self.book.get(&k).ok_or("missing replayed activation")?)?;
+  let mut history=Vec::new();
+  for (i,e) in l.entries.iter().enumerate(){
+   let key=entry_key(id,i);
+   history.push(json!({"record_key":key,"record_sha256":sha(self.book.get(&key).ok_or("missing replayed measurement")?)?,
+     "raw":e.request.raw,"ledger":e.request.ledger,"world":e.request.world,"index":e.index,
+     "world_signature":e.world_signature,"label":e.request.label,"teacher_id":e.request.teacher.id,
+     "teacher_sha256":e.request.teacher.sha256,"scene_digest":e.scene.scene_digest,
+     "scene_revision":e.scene.revision,"scene_revision_digest":e.scene.revision_digest,
+     "supersedes":e.request.supersedes,"challenge":e.challenge,"prior_learning_sha256":e.prior_learning_sha256}));
+  }
+  let inv=self.a9x_procedure_inventory_report()?;
+  Ok(json!({"schema":"idea-a9x-active-source-pin-v1","id":id,"root_key":rk,"root_record_sha256":root_sha256,
+    "activation_key":k,"activation_record_sha256":activation_record_sha256,
+    "frame":l.root.binding.frame,"raw":l.root.raw,"root_scene_digest":l.root.scene.scene_digest,
+    "root_scene_ledger":l.root.scene.ledger,"root_scene_world":l.root.scene.manifest.world,
+    "root_scene_revision":l.root.scene.revision,"root_scene_revision_digest":l.root.scene.revision_digest,
+    "operators":l.root.operators,"alive":a.learning.alive,"history_sha256":a.history_sha256,
+    "history":history,"activation_version":a.version,"operator_sha256":a.operator_sha256,
+    "operator_inventory_sha256":inv["inventory_sha256"],"dependency_record_generation_sha256":inv["dependency_record_generation_sha256"],
+    "training_pool_sha256":l.root.pool_sha256,"through_events":a.through_events,
+    "source_authentication_claimed":false,"human_semantics_acquired":false,"world_commitment":false}))
+ }
+ pub fn a9y_source_pin(&self,id:&str)->Res<Value>{self.a9x_event_active_pin(id)}
  pub fn a9x_event_apply(&self,id:&str,ledger:&str,world:&str,raw:&str)->Res<Value>{
   let mut v=match (||->Res<Value>{
    let l=self.a9x_event_load(id)?;let a=self.a9x_active(&l)?;

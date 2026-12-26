@@ -1,0 +1,214 @@
+{
+  "active_history_digest": "0e6040e806f1557f2867a9716c422f075c5a59bd277996d44e7809dd3248b403",
+  "active_measurements": 3,
+  "actual_store": false,
+  "controls": {
+    "ambiguous_interval_alias_refuses": null,
+    "certificate_omits_witness_refuses": null,
+    "certificate_source_mismatch_refuses": null,
+    "certificate_wrong_endpoints_refuses": null,
+    "competing_programs_refuse": null,
+    "complete_empty_log_negative": false,
+    "complete_excursion_positive": true,
+    "complete_negative_establishes_no": true,
+    "conflicting_member_cell_refuses": null,
+    "contradictory_sample_refuses": null,
+    "duplicate_witness_refuses": null,
+    "empty_restrictor_refuses": null,
+    "explicit_nonmember_valid": true,
+    "extra_time_alias_refuses": null,
+    "identical_samples_excursion_unknown": null,
+    "identical_samples_stay_unknown": null,
+    "invalid_domain_bound_refuses": null,
+    "left_endpoint_excluded_right_included": false,
+    "missing_coverage_unknown": null,
+    "missing_member_cell_refuses": null,
+    "one_witness_only_unknown": null,
+    "outside_excursion_not_inside": false,
+    "partial_absence_does_not_establish_no": null,
+    "partial_positive_any": true,
+    "partial_unknown_each": null,
+    "partial_witness_refutes_no": false,
+    "positive_partial_two_witnesses": true,
+    "right_endpoint_completes_pair": true,
+    "unmatched_punctuation_refuses": null,
+    "wrong_alias_refuses": null
+  },
+  "heldout": [
+    {
+      "answered": 714120,
+      "correct": 714120,
+      "denominator": 714120,
+      "digest": "ab0480b0e85c962eb7abef50b9da3558f340991a411b285bb54854c6d5edff1b",
+      "interval": [
+        0,
+        4
+      ],
+      "negative": 516580,
+      "positive": 197540,
+      "raw": "Did each silver tile leave and return to the north bay during the watch?",
+      "sample_indices": {
+        "False": [
+          0,
+          714119
+        ],
+        "True": [
+          5,
+          714105
+        ]
+      }
+    },
+    {
+      "answered": 714120,
+      "correct": 714120,
+      "denominator": 714120,
+      "digest": "e0ecc1a5975ed0100fd1719a8904bc461d105e933baaf1395f8e39cef5c23d9f",
+      "interval": [
+        0,
+        4
+      ],
+      "negative": 197540,
+      "positive": 516580,
+      "raw": "Did any silver tile leave and return to the north bay during the watch?",
+      "sample_indices": {
+        "False": [
+          0,
+          714119
+        ],
+        "True": [
+          5,
+          714114
+        ]
+      }
+    },
+    {
+      "answered": 714120,
+      "correct": 714120,
+      "denominator": 714120,
+      "digest": "95ea84c19f98701a4bbbd42ef88409033e2bde1c5dc8836cd7a19422f601ffbe",
+      "interval": [
+        0,
+        4
+      ],
+      "negative": 516580,
+      "positive": 197540,
+      "raw": "Did no silver tile leave and return to the north bay during the watch?",
+      "sample_indices": {
+        "False": [
+          5,
+          714114
+        ],
+        "True": [
+          0,
+          714119
+        ]
+      }
+    },
+    {
+      "answered": 714120,
+      "correct": 714120,
+      "denominator": 714120,
+      "digest": "0fb89aa53d385e5cea9115af23089ca226d886328fb9f902b15bde4fd2894132",
+      "interval": [
+        1,
+        3
+      ],
+      "negative": 684229,
+      "positive": 29891,
+      "raw": "Did each silver tile leave and return to the north bay during the watch?",
+      "sample_indices": {
+        "False": [
+          0,
+          714119
+        ],
+        "True": [
+          10,
+          714050
+        ]
+      }
+    },
+    {
+      "answered": 714120,
+      "correct": 714120,
+      "denominator": 714120,
+      "digest": "a2b553ce3d3b3d9efe697d547de718b6dea6fd40a27d5ad765b379d08bb3a118",
+      "interval": [
+        1,
+        3
+      ],
+      "negative": 543305,
+      "positive": 170815,
+      "raw": "Did any silver tile leave and return to the north bay during the watch?",
+      "sample_indices": {
+        "False": [
+          0,
+          714119
+        ],
+        "True": [
+          10,
+          714084
+        ]
+      }
+    },
+    {
+      "answered": 714120,
+      "correct": 714120,
+      "denominator": 714120,
+      "digest": "86870b5adee857cc5f1d01deb01407d7eccce17b15d721d44e22597411ee9ab8",
+      "interval": [
+        1,
+        3
+      ],
+      "negative": 170815,
+      "positive": 543305,
+      "raw": "Did no silver tile leave and return to the north bay during the watch?",
+      "sample_indices": {
+        "False": [
+          10,
+          714084
+        ],
+        "True": [
+          0,
+          714119
+        ]
+      }
+    }
+  ],
+  "independent_human_test": false,
+  "interval_candidates": 24,
+  "interval_programs": 6,
+  "interval_raw_survivors": 4,
+  "model_digest": "0df7f192443b7c124d468907bd8dfbc9ff533a1d9823eed0f8971a6bfb70b45b",
+  "prior": [
+    {
+      "digest": "86f0325bf1c33a5fdb2b107d7c2db281e97b5793b65e5fb71c9e076036194ca8",
+      "labels": 12,
+      "raw": "Did each moss token return to the yard?",
+      "surviving_raw": 1
+    },
+    {
+      "digest": "61e97e30ae94d74db27d4474ef6dab8c979a7b3b468d59258b616c741f4a9558",
+      "labels": 7,
+      "raw": "Did any moss token enter the yard?",
+      "surviving_raw": 1
+    },
+    {
+      "digest": "46b797d28fc596e3e25b7f35bb97c84d5f6296c1dde1040c77b8010a060543ec",
+      "labels": 7,
+      "raw": "Did any moss token leave the yard?",
+      "surviving_raw": 1
+    },
+    {
+      "digest": "7dd50e5ee4a5b6b6889651a893855dae037d3c706e6d7f08b81c0864e811f1d0",
+      "labels": 7,
+      "raw": "Did no moss token return to the yard?",
+      "surviving_raw": 1
+    }
+  ],
+  "schema": "a9z-interval-authored-feasibility-v1",
+  "simulator_only": true,
+  "structural_product": 8,
+  "structural_survivors": 4,
+  "training_denominator": 5576,
+  "training_pool_digest": "a16adcb7bf8a547b99682c83439a45668bfc3225a035cc6ad98cb8404a054942"
+}

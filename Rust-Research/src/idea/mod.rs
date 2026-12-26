@@ -64,6 +64,8 @@ mod a9x_event_core;
 mod a9x_event_evidence;
 mod a9x_event_procedures;
 mod a9x_event_store;
+mod a9y_factor_core;
+mod a9y_factor_store;
 pub use a9w_application::A9wDiagnostic;
 pub use a9v_warm_context::A9vWarmContext;
 mod a9t_scope_controller;

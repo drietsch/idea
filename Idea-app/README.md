@@ -126,3 +126,8 @@ See [A9w results](A9W-APPLICATION-RESULTS.md). The complete directory preserves 
 ## A9x: conditional temporal-language learning from evidence
 
 [A9x actual application results](A9X-APPLICATION-RESULTS.md). A9x binds raw class/place alias covers to independently attested A8 observation snapshots, acquires an executable temporal/aggregate behavior by exact active measurements over the current proof-linked A9j/A9l procedure inventory, and retains ambiguity and revision provenance. This bounded conditional route is independent of broader syntax admission and is not human-language competence. The actual heldout finite signature denominator and separately observed A8 scene cases are reported distinctly.
+
+
+## A9y: reusable executable language factors rather than whole-frame templates
+
+[A9y actual application results](A9Y-APPLICATION-RESULTS.md). The engine independently replays seven current proof-linked count procedure IDs, discovers all viable scaffold/role assignments from three learned frames, and acquires a new compositional factor from two selected simulated measurements. Four raw structural models remain. Five untaught raw combinations pass all 17,730 finite signature outcomes and 20 separately observed A8 scenes, with exact cold replay and genuine learned-interpretation disagreement withheld. The independent audit correction and all boundaries are documented. This is not human-English competence. [A9z prospective interval grounding](a9z-interval-events/PROSPECTIVE-PLAN.md) is the follow-on to distinguish sampled occupancy from witnessed events and explicit interval coverage.
