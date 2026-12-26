@@ -1,0 +1,66 @@
+{
+  "actual_dataset_accessed": false,
+  "actual_store_invocations": 0,
+  "base_coincidence_non_equivalent_pair": [
+    0,
+    1
+  ],
+  "behavior_vector_sha256": [
+    "5f704f28fd901e3fd020e79e09c6b6bc934f005a405c36e16a82047e881ee01f",
+    "00c166376ae094b8b1683e8dfc32622f031cefdab7bf9633fed8ae551933b01d",
+    "e4f1398fd810ea81a689ff5a04529aea498584836f38f1407fdd32930fb8458a",
+    "e4f1398fd810ea81a689ff5a04529aea498584836f38f1407fdd32930fb8458a",
+    "a5eee651c7ec96fb02eb4cd372b910c206e9527bc4e2d938789a27d5ad914d13",
+    "a5eee651c7ec96fb02eb4cd372b910c206e9527bc4e2d938789a27d5ad914d13",
+    "4dcb76172297b6db868e01047d7847e303c69cbd1f42f9e932418b2461489875",
+    "53d2d77cd200d508671ba4d8049245654e9ae701043b79186af38e7e320e0c4a",
+    "106f68f2e4ae5d27b4f491dc442ead4df5f72ffe1b00a6c133d0b1dc48293a5e",
+    "844ad6411883c2d33cf728e796e15efcee0b5510a5988eca13086512ecb0cdda"
+  ],
+  "candidate_invocations": 0,
+  "direct_expected_cases": 28,
+  "equivalent_pairs_in_declared_domain": [
+    [
+      2,
+      3
+    ],
+    [
+      4,
+      5
+    ]
+  ],
+  "exact_python_sql_results": 8200,
+  "exact_receipt_tamper_controls": 3,
+  "finite_counterexample": {
+    "results": [
+      {
+        "kind": "scalar",
+        "value": {
+          "kind": "int",
+          "value": 1
+        }
+      },
+      {
+        "kind": "scalar",
+        "value": {
+          "kind": "int",
+          "value": 0
+        }
+      }
+    ],
+    "typed_rows": [
+      [
+        null,
+        null
+      ]
+    ],
+    "world_index": 1
+  },
+  "finite_worlds": 820,
+  "general_equivalence_claim": false,
+  "human_questions": 0,
+  "queries_per_world": 10,
+  "refusal_controls": 9,
+  "schema": "idea-a11-authored-table-oracle-preflight-v1",
+  "sqlite_guard_controls": 6
+}

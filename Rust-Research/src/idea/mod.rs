@@ -75,6 +75,8 @@ mod a10_question_store;
 mod a10b_clarification_core;
 mod a10b_service;
 mod a10b_selected_scope;
+mod a11_table_core;
+mod a11_table_store;
 pub use a10b_service::A10bSession;
 pub use a9w_application::A9wDiagnostic;
 pub use a9v_warm_context::A9vWarmContext;

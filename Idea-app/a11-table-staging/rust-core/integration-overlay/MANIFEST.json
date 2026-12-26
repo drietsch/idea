@@ -1,0 +1,42 @@
+{
+  "base_canonical_all_unchanged": true,
+  "base_canonical_source_files": 150,
+  "base_manifest_sha256": "cca6fbfbc4cea40564ad3f741d7a2a4c77c2e65a1dc47e9738597a5a88566051",
+  "cargo_lock_unchanged": true,
+  "changed_files": {
+    "Rust-Research/src/bin/idea.rs": {
+      "base_sha256": "b91314fd57207a6c93c9aaca4342bd6f8f83f56c7abf60a989d2c6ed9455ff64",
+      "overlay_sha256": "7fa0ec644f44f1176248d1bc4f83694f95d135692d9c232df7e0b1683b2abcd5"
+    },
+    "Rust-Research/src/idea/a11_table_core.rs": {
+      "base_sha256": null,
+      "overlay_sha256": "4fc1107744d357246db5831132751bfe7e3e26d764fb93ce200e736fce0dc0ee"
+    },
+    "Rust-Research/src/idea/a11_table_store.rs": {
+      "base_sha256": null,
+      "overlay_sha256": "c645f05d6b4c38274fae98ec4e248662cbd6bb52dc392176b9b9034f390a194a"
+    },
+    "Rust-Research/src/idea/mod.rs": {
+      "base_sha256": "12b8f384ecbcf26131e3c9d1cce06797094fe98a7fec961c61eb7e097ab6523d",
+      "overlay_sha256": "06c03fc3b50193579297273ba809e2c4b32ca0894ce8023ae51c6f1021227f7c"
+    }
+  },
+  "checks": {
+    "bin_idea": {
+      "command": "cargo check --locked --offline --bin idea",
+      "execution": "typecheck only; no binary linked or actual Store access",
+      "log_sha256": "0af725927b3054b4c495f630a1d2c31e143fabef739b34477724bc5230ff2e93",
+      "passed": true
+    }
+  },
+  "classification": "Copied-source typecheck preflight only. Existing A10b/FOLIO frozen sources unchanged. No real data, real Gold, candidate prediction or actual Store run.",
+  "exact_diff_sha256": "0dd9a1b5591b2e53c7cd28be4b08bfc70cb827374bfee5d0f514c01d0c643ab5",
+  "fixture_copies": {
+    "Idea-app/a9r-composition-audit/FIXTURES.json": "0ab9932fbc8666fca41e1464efd22ae9c27a7355fddea15deab0841085920087",
+    "Idea-app/a9s-composition-audit/FIXTURES.json": "d2154b8dd14a3f0d8cf58c5f9a72afeaae2f4aebd82ff9995075c9b91ce1fd67",
+    "Idea-app/a9t-star-staging/AUTHORED-FIXTURE.json": "c011ae8d5f01dca8269b788cd2e7144fb7e059fc0890020e3e8b761a4e16b365",
+    "Idea-app/a9u-constraint-audit/AUTHORED-FIXTURES.json": "93e1ff469dbfd7473bc124cf538f4595923783917e55b6288398c670536b49eb",
+    "Idea-app/a9u-constraint-audit/AUTHORED-PRUNE-INVENTORY.json": "2ce47366098d867a91e6dd185f6e5b0aa7a0605f1e9b48eb86cde3a0a97fb837"
+  },
+  "schema": "idea-a11-table-canonical-overlay-v1"
+}

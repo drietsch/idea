@@ -1,0 +1,48 @@
+{
+  "actual_asset_bytes_accessed": false,
+  "dataset": {
+    "artifact": {
+      "bytes": 48997016,
+      "git_blob_sha1": "e85b5b9af233c8087cbae3d2d76ccc9e8ce9ce81"
+    },
+    "commit": "ee6dda91eacafd5ee800eb3fdc5d3a6575dc47e7",
+    "database_tree": {
+      "git_tree_sha1": "ab77fabdd7ab02ebcaef28695a2c73d11907e9d8"
+    },
+    "repo": "https://github.com/tzshi/squall",
+    "table_json_tree": {
+      "git_tree_sha1": "f4366ddf58ef845f13ba49d66f4b7ad2cd0a2b23"
+    },
+    "table_tree": {
+      "git_tree_sha1": "df5151485e00ced9013e0da8fc1acf111bba5233"
+    }
+  },
+  "dataset_data_license_sha256": "7abe19ec9bb73b36141b999b861d24ad855e808bafe0f81e84cce28556f6c297",
+  "dataset_software_license_is_not_data_grant": true,
+  "metadata_sha256": "e5561b612ce1fc6fbc1748f957805f95f1d5e11fb750cd95f4ac14d99639d4fe",
+  "private_metadata_exposure_delta_sha256": "56492a485f3ffe7dc1d4f575154ed4168b5bb660137026c9b89e53df4c0bb681",
+  "required_blockers": [
+    "FOLIO phase must finish and separate root intake decision",
+    "whole article/table source rights and attribution exceptions",
+    "exact immutable local object/asset transforms",
+    "full earlier cumulative exposure baseline and group-level novelty",
+    "independent heldout membership seal"
+  ],
+  "rights_and_novelty_eligibility_complete": false,
+  "schema": "idea-a11-squall-source-pin-preflight-v1",
+  "status": "metadata_only_blocked_for_real_assets",
+  "underlying": {
+    "commit": "84dd647e7a2b47661e990c490d63b49d0b84c42a",
+    "csv_tree": {
+      "git_tree_sha1": "970edc56386e488262c0ecd91a175a090d4bcdde"
+    },
+    "original_question_blob": {
+      "bytes": 1327249,
+      "git_blob_sha1": "71506f6161efcbd45ab959d5f8204abb42b4e36d"
+    },
+    "page_tree": {
+      "git_tree_sha1": "f8d5f137b8dc4e40d993b90690679c408558f908"
+    },
+    "repo": "https://github.com/ppasupat/WikiTableQuestions"
+  }
+}
