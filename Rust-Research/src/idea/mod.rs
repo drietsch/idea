@@ -77,6 +77,13 @@ mod a10b_service;
 mod a10b_selected_scope;
 mod a11_table_core;
 mod a11_table_store;
+mod a12_finite_ir;
+mod a12_finite_core;
+mod a12_finite_verify;
+mod a12_finite_store;
+mod a12_guard_bridge;
+#[cfg(test)]
+mod a12_finite_tests;
 pub use a10b_service::A10bSession;
 pub use a9w_application::A9wDiagnostic;
 pub use a9v_warm_context::A9vWarmContext;
