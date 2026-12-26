@@ -84,6 +84,8 @@ mod a12_finite_store;
 mod a12_guard_bridge;
 mod a12_role_core;
 mod a12_role_store;
+mod a12_raw_core;
+mod a12_raw_store;
 #[cfg(test)]
 mod a12_finite_tests;
 pub use a10b_service::A10bSession;

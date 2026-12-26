@@ -34,7 +34,7 @@ fn seal_root(v:&Value)->Res<Root>{
  put(&mut a,"registry_pin",json!(rp))?;put(&mut a,"frame_pin",json!(fp))?;
  let r:Root=serde_json::from_value(a)?;role::enumerate(&r)?;Ok(r)
 }
-fn seal_ex(v:&Value,r:&Root)->Res<Experiment>{
+pub(super) fn seal_ex(v:&Value,r:&Root)->Res<Experiment>{
  let mut a=v.clone();let s=a.get_mut("scene").ok_or("missing scene")?;
  let raw_scene=s.clone();let raw_scope=s.get("scope").ok_or("missing scope")?.clone();
  let h=sha(&raw_scene)?;let j=sha(&json!({"scope":raw_scope,"scene_sha256":h}))?;
@@ -59,7 +59,7 @@ fn saved(input:Start,external:String,w:&mut usize)->Res<Saved>{
 fn cterm(t:&TypedId)->Value{json!({"kind":"const","sort":t.sort,"id":t.id})}
 /// Lossless local snapshot projection: role predicates use an explicit event
 /// sort per concept, separate identities never pooled by construction.
-fn ir_request(r:&Root,m:&Model,ex:&Experiment)->Res<Value>{
+pub(super) fn ir_request(r:&Root,m:&Model,ex:&Experiment)->Res<Value>{
  let mut domains=BTreeMap::<String,Value>::new();for d in &ex.scene.domains{domains.insert(d.sort.clone(),json!({"members":d.members,"complete":d.complete}));}
  let mut event_sorts=BTreeMap::new();let mut relation_ids=BTreeMap::<(String,usize),String>::new();let mut signatures=vec![];
  for(i,c)in r.concepts.iter().enumerate(){
