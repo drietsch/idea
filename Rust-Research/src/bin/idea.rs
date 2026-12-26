@@ -11,7 +11,7 @@ use std::{
 fn read<T: serde::de::DeserializeOwned>(p: &str) -> Res<T> {
     Ok(serde_json::from_slice(&fs::read(p)?)?)
 }
-const USAGE: &str = "idea DB init|import COORD_MEMORY GRAPH_MEMORY|observe ID WORLD_JSON|ask ID QUESTION|inspect|explain KEY|start ID CONNECTOR POOL_JSON|invent ID CONNECTOR ATTR1 ATTR2|next ID|feedback ID EXPERIMENT true/false|activate ID|scope-invent ID CONNECTOR|scope-next ID|scope-feedback ID EXPERIMENT true/false|scope-activate ID|concept-start ID LABEL WORLD|concept-next ID|concept-passive ID|concept-feedback ID WORLD ENTITY true/false|concept-activate ID|concept-member WORLD ENTITY LABEL|concept-relation CHILD PARENT|wordnet-register DIR|wordnet-preteach DIR|define WORD|wordnet-candidates DIR LEFT RIGHT|read CONTEXT QUESTION|a9-read-evidence PASSAGE QUESTION|a9-read-evidence-windows PASSAGE QUESTION|a9-read-evidence-windows-attention PASSAGE QUESTION REQUEST_JSON|a9-attention-plan PASSAGE QUESTION REQUEST_JSON|a9-attention-next SPEC_JSON|a9-attention-train ID SPEC_JSON|a9-attention-status ID|a9-attention-challenge ID NEW_ID SPEC_JSON|quantifier-start ID SPEC_JSON|quantifier-next ID|quantifier-feedback ID FEEDBACK_JSON|quantifier-challenge ID FEEDBACK_JSON|quantifier-status ID|quantifier-activate ID|quantifier-apply ID WORLD_JSON|quantifier-verify ID WORLD_JSON RECEIPT_JSON|quantifier-simulate ID SPEC_JSON PROFILE|structured-scene-propose SENTENCE SOURCE|structured-scene-project REQUEST_JSON|structured-scene-link REQUEST_JSON|structured-scene-verify-link REQUEST_JSON RECEIPT_JSON|grounded-operator-propose SENTENCE|grounded-operator-prepare REQUEST_JSON|grounded-operator-verify REQUEST_JSON RECEIPT_JSON|grounded-operator-record REQUEST_JSON|grounded-operator-status CONSTRUCTION_ID|procedural-catalog|procedural-start ID SPEC_JSON|procedural-status ID|procedural-history ID|procedural-next ID|procedural-observe ID FEEDBACK_JSON|procedural-challenge ID FEEDBACK_JSON|procedural-activate ID|procedural-apply ID WORLD_JSON|procedural-verify ID WORLD_JSON RECEIPT_JSON|procedural-counterexample LEFT RIGHT|procedural-simulate ID SPEC_JSON PROFILE|grounded-procedural-start REQUEST_JSON|grounded-procedural-status ID|grounded-procedural-next ID|grounded-procedural-observe ID EXPERIMENT REQUEST_JSON|grounded-procedural-challenge ID REQUEST_JSON|grounded-procedural-activate ID|grounded-procedural-apply REQUEST_JSON|grounded-procedural-verify REQUEST_JSON RECEIPT_JSON|a9r-catalog-register REQUEST_JSON|a9r-catalog-status|a9r-lattice-propose TEXT|a9r-lattice-replay TEXT RECEIPT_JSON|a9r-compose-propose TEXT|a9r-compose-replay TEXT RECEIPT_JSON|a9s-catalog-build|a9s-catalog-status|a9s-catalog-full-audit|a9s-compose-propose TEXT|a9s-compose-replay TEXT RECEIPT_JSON|a9s-lattice-propose TEXT|a9s-lattice-replay TEXT RECEIPT_JSON|scope-neutral-scene-project REQUEST_JSON|scope-neutral-scene-verify REQUEST_JSON RECEIPT_JSON|scope-controller-run REQUEST_JSON|scope-controller-verify REQUEST_JSON RECEIPT_JSON|a9t-serve|a9v-context-serve|a9x-serve|a9x-scene-ingest LEDGER REQUEST_JSON|a9x-scene LEDGER WORLD|a9x-procedure-inventory|a9x-event-start ID RAW LEDGER WORLD|a9x-event-status ID|a9x-event-next ID|a9x-event-observe ID REQUEST_JSON|a9x-event-challenge ID REQUEST_JSON|a9x-event-activate ID|a9x-event-apply ID LEDGER WORLD RAW|a9x-event-verify ID LEDGER WORLD RAW RECEIPT_JSON|a9x-event-batch ID WORLDS_JSON|a9y-serve|a9y-source-pin ID|a9y-start ID SOURCE_IDS_JSON RAW LEDGER WORLD|a9y-status ID|a9y-next ID|a9y-observe ID REQUEST_JSON|a9y-challenge ID REQUEST_JSON|a9y-activate ID|a9y-apply ID LEDGER WORLD RAW|a9y-verify ID LEDGER WORLD RAW RECEIPT_JSON|a9y-batch ID LEDGER WORLD RAW WORLDS_JSON|a9w-directory-status DIRECTORY|a9w-relevance-propose DIRECTORY TEXT|a9w-relevance-replay DIRECTORY TEXT RECEIPT_JSON|a9t-wrapper-register CATALOG LICENSE|a9t-wrapper-status|a9t-star-register CATALOG LICENSE|a9t-star-status|a9t-compose-propose TEXT|a9t-compose-replay TEXT RECEIPT_JSON|a9u-compose-propose TEXT|a9u-compose-replay TEXT RECEIPT_JSON|a9v-owner-audit|a9v-owner-replay RECEIPT_JSON|scope-behavior-catalog MODE|scope-behavior-catalog-verify RECEIPT_JSON|scope-behavior-controller-run REQUEST_JSON|scope-behavior-controller-verify REQUEST_JSON RECEIPT_JSON|a9q-local-question-prior-register REQUEST_JSON|a9q-local-question-prior-status|a9q-local-question-prior-propose QUESTION|a9q-local-question-prior-verify QUESTION RECEIPT_JSON|question-grammar-start ID SPEC_JSON|question-grammar-observe ID OBSERVATION_JSON|question-grammar-status ID|question-grammar-propose ID SENTENCE|question-grammar-replay ID REQUEST_JSON RECEIPT_JSON|a9q-morphology-catalog|a9q-question-candidate-propose REQUEST_JSON|a9q-question-candidate-verify REQUEST_JSON RECEIPT_JSON|a9q-morphology-propose SURFACE|a9q-morphology-verify SURFACE RECEIPT_JSON|opaque-count-answer-start ID SPEC_JSON|opaque-count-answer-world ID WORLD_JSON|opaque-count-answer-prepare ID REQUEST_JSON|opaque-count-answer-observe ID REQUEST_JSON|opaque-count-answer-verify-measurement ID REQUEST_JSON RECEIPT_JSON|opaque-count-answer-status ID|opaque-count-answer-activate ID|opaque-count-answer-apply ID WORLD_JSON|opaque-count-answer-verify ID WORLD_JSON RECEIPT_JSON|nat-count-question-syntax-propose QUESTION|nat-count-question-scene-project REQUEST_JSON|nat-count-question-scene-verify REQUEST_JSON RECEIPT_JSON|nat-count-feasibility ID REQUEST_JSON|nat-count-feasibility-verify ID REQUEST_JSON RECEIPT_JSON|nat-count-intervention-generate REQUEST_JSON|nat-count-intervention-verify REQUEST_JSON RECEIPT_JSON|nat-count-syntax-propose SENTENCE|nat-count-scene-project REQUEST_JSON|nat-count-scene-verify REQUEST_JSON RECEIPT_JSON|nat-count-grounded-start ID SPEC_JSON|nat-count-grounded-observe ID REQUEST_JSON|nat-count-grounded-status ID|nat-count-grounded-verify ID REQUEST_JSON RECEIPT_JSON|nat-count-catalog MAX_COUNT|nat-count-start ID SPEC_JSON|nat-count-status ID|nat-count-next ID REQUEST_JSON|nat-count-observe ID REQUEST_JSON|nat-count-challenge ID REQUEST_JSON|nat-count-activate ID|nat-count-apply ID WORLD_JSON|nat-count-verify ID WORLD_JSON RECEIPT_JSON|procedure-inquiries|procedure-list|procedure-discover INQUIRIES_JSON|procedure-promote REQUEST_JSON|procedure-status ID|procedure-compose REQUEST_JSON|procedure-apply ID WORLD_JSON|procedure-verify ID WORLD_JSON RECEIPT_JSON|a9e-logic-propose SENTENCE|a9e-logic-infer REQUEST_JSON|a9e-logic-verify-english REQUEST_JSON RECEIPT_JSON|a9e-logic-check-typed REQUEST_JSON|a9e-logic-verify REQUEST_JSON RECEIPT_JSON|reading-train JSONL SOURCE|reading-batch JSONL|chart-register DIR|chart-parse SENTENCE|chart-compare PREMISE HYPOTHESIS|document-observe ID SENTENCES_JSON|document-query ID QUESTION|discourse-observe ID SENTENCES_JSON|discourse-view ID|discourse-query ID QUERY_JSON|syntax-register ARTIFACT LICENSE|syntax-summary|syntax-probe SENTENCE|ewt-lexicon-register ARTIFACT LICENSE|ewt-lexicon-summary|ewt-lexicon-lookup SENTENCE|evidence-init ID|evidence-apply ID JSON|evidence-view ID|evidence-assess ID EVENT_JSON|evidence-hypotheses-register ID SET SPEC_JSON|evidence-next ID SET EXPERIMENTS_JSON|a7b-decode SENTENCE|discourse-observe-a7b ID SENTENCES_JSON|discourse-role-projection ID|discourse-resolve-proposals ID PROPOSAL_JSON|role-prior-register ARTIFACT LICENSE|role-prior-summary|role-prior-probe LEMMA|roleset-metadata-register ARTIFACT LICENSE|roleset-metadata-summary|roleset-metadata-lookup LEMMA|roleset-metadata-by-id ROLESET|a7c-negation SENTENCE|a7h-scope-propose SENTENCE|a7h-scope-acquire BINDING POLICY SPEC_JSON|a7h-scope-status BINDING|a7h-scope-apply BINDING POLICY SENTENCE WORLD_JSON|discourse-deduce ID QUERY_JSON|discourse-question ID QUESTION [CONFIRMED_ENTITY_KEY]|discourse-verify-witnesses ID QUERY_JSON RESULT_JSON|negation-scope-start ID|negation-scope-next ID|negation-scope-feedback ID EXPERIMENT true/false|negation-scope-challenge ID EXPERIMENT true/false|negation-scope-activate ID|negation-scope-status ID|negation-scope-simulate ID|negation-scope-apply ID FRAME_JSON WORLD_JSON|context-register ID DESCRIPTOR_JSON|context-bind WORLD CONTEXT LEDGER SOURCE_INDEX ATTESTATION|context-start ID LABEL WORLD CONTEXT TARGET_JSON|context-next ID|context-passive ID|context-feedback ID WORLD ENTITY LEDGER OBSERVATION|context-activate ID|context-member CONTEXT WORLD ENTITY LABEL TARGET_JSON|a7f-decode SENTENCE|a7f-semantics SENTENCE|role-document-observe ID SENTENCES_JSON|role-document-view ID|role-document-probe ID QUERY_JSON|role-reference-status DOC TARGET|role-reference-next DOC TARGET|role-reference-pair DOC TARGET CANDIDATE|role-reference-feedback DOC FEEDBACK_JSON|role-reference-verify DOC WITNESS_JSON|boundary-start ID SPEC_JSON|boundary-world ID WORLD LEDGER SOURCE_INDEX|boundary-experiment ID SPEC_JSON|boundary-measure ID SPEC_JSON|boundary-status ID|boundary-next ID|boundary-activate ID|boundary-infer ID WORLD|boundary-bind ID WORLD|boundary-member ID WORLD ENTITY|boundary-ask-english ID QUESTION|a7b-gate INPUT_JSONL|a7f-eval INPUT_JSONL|snapshot-audit|ewt-lexicon-export-public OUT_JSON|snapshot-export-public-seed DEST_DB REVIEWED_SHA|a6-eval INPUT_JSONL|web [PORT]|serve";
+const USAGE: &str = "idea DB init|import COORD_MEMORY GRAPH_MEMORY|observe ID WORLD_JSON|ask ID QUESTION|inspect|explain KEY|start ID CONNECTOR POOL_JSON|invent ID CONNECTOR ATTR1 ATTR2|next ID|feedback ID EXPERIMENT true/false|activate ID|scope-invent ID CONNECTOR|scope-next ID|scope-feedback ID EXPERIMENT true/false|scope-activate ID|concept-start ID LABEL WORLD|concept-next ID|concept-passive ID|concept-feedback ID WORLD ENTITY true/false|concept-activate ID|concept-member WORLD ENTITY LABEL|concept-relation CHILD PARENT|wordnet-register DIR|wordnet-preteach DIR|define WORD|wordnet-candidates DIR LEFT RIGHT|read CONTEXT QUESTION|a9-read-evidence PASSAGE QUESTION|a9-read-evidence-windows PASSAGE QUESTION|a9-read-evidence-windows-attention PASSAGE QUESTION REQUEST_JSON|a9-attention-plan PASSAGE QUESTION REQUEST_JSON|a9-attention-next SPEC_JSON|a9-attention-train ID SPEC_JSON|a9-attention-status ID|a9-attention-challenge ID NEW_ID SPEC_JSON|quantifier-start ID SPEC_JSON|quantifier-next ID|quantifier-feedback ID FEEDBACK_JSON|quantifier-challenge ID FEEDBACK_JSON|quantifier-status ID|quantifier-activate ID|quantifier-apply ID WORLD_JSON|quantifier-verify ID WORLD_JSON RECEIPT_JSON|quantifier-simulate ID SPEC_JSON PROFILE|structured-scene-propose SENTENCE SOURCE|structured-scene-project REQUEST_JSON|structured-scene-link REQUEST_JSON|structured-scene-verify-link REQUEST_JSON RECEIPT_JSON|grounded-operator-propose SENTENCE|grounded-operator-prepare REQUEST_JSON|grounded-operator-verify REQUEST_JSON RECEIPT_JSON|grounded-operator-record REQUEST_JSON|grounded-operator-status CONSTRUCTION_ID|procedural-catalog|procedural-start ID SPEC_JSON|procedural-status ID|procedural-history ID|procedural-next ID|procedural-observe ID FEEDBACK_JSON|procedural-challenge ID FEEDBACK_JSON|procedural-activate ID|procedural-apply ID WORLD_JSON|procedural-verify ID WORLD_JSON RECEIPT_JSON|procedural-counterexample LEFT RIGHT|procedural-simulate ID SPEC_JSON PROFILE|grounded-procedural-start REQUEST_JSON|grounded-procedural-status ID|grounded-procedural-next ID|grounded-procedural-observe ID EXPERIMENT REQUEST_JSON|grounded-procedural-challenge ID REQUEST_JSON|grounded-procedural-activate ID|grounded-procedural-apply REQUEST_JSON|grounded-procedural-verify REQUEST_JSON RECEIPT_JSON|a9r-catalog-register REQUEST_JSON|a9r-catalog-status|a9r-lattice-propose TEXT|a9r-lattice-replay TEXT RECEIPT_JSON|a9r-compose-propose TEXT|a9r-compose-replay TEXT RECEIPT_JSON|a9s-catalog-build|a9s-catalog-status|a9s-catalog-full-audit|a9s-compose-propose TEXT|a9s-compose-replay TEXT RECEIPT_JSON|a9s-lattice-propose TEXT|a9s-lattice-replay TEXT RECEIPT_JSON|scope-neutral-scene-project REQUEST_JSON|scope-neutral-scene-verify REQUEST_JSON RECEIPT_JSON|scope-controller-run REQUEST_JSON|scope-controller-verify REQUEST_JSON RECEIPT_JSON|a9t-serve|a9v-context-serve|a9x-serve|a9x-scene-ingest LEDGER REQUEST_JSON|a9x-scene LEDGER WORLD|a9x-procedure-inventory|a9x-event-start ID RAW LEDGER WORLD|a9x-event-status ID|a9x-event-next ID|a9x-event-observe ID REQUEST_JSON|a9x-event-challenge ID REQUEST_JSON|a9x-event-activate ID|a9x-event-apply ID LEDGER WORLD RAW|a9x-event-verify ID LEDGER WORLD RAW RECEIPT_JSON|a9x-event-batch ID WORLDS_JSON|a9y-serve|a9y-source-pin ID|a9y-start ID SOURCE_IDS_JSON RAW LEDGER WORLD|a9y-status ID|a9y-next ID|a9y-observe ID REQUEST_JSON|a9y-challenge ID REQUEST_JSON|a9y-activate ID|a9y-apply ID LEDGER WORLD RAW|a9y-verify ID LEDGER WORLD RAW RECEIPT_JSON|a9y-batch ID LEDGER WORLD RAW WORLDS_JSON|a9z-serve|a9z-source-pin ID|a9z-evidence-ingest LEDGER MUTATIONS_JSON|a9z-scene LEDGER WORLD|a9z-start ID SOURCE_ID RAW LEDGER WORLD|a9z-status ID|a9z-next ID|a9z-observe ID REQUEST_JSON|a9z-challenge ID REQUEST_JSON|a9z-activate ID|a9z-apply ID LEDGER WORLD RAW|a9z-verify ID LEDGER WORLD RAW RECEIPT_JSON|a9z-batch ID LEDGER WORLD RAW WORLDS_JSON|a9w-directory-status DIRECTORY|a9w-relevance-propose DIRECTORY TEXT|a9w-relevance-replay DIRECTORY TEXT RECEIPT_JSON|a9t-wrapper-register CATALOG LICENSE|a9t-wrapper-status|a9t-star-register CATALOG LICENSE|a9t-star-status|a9t-compose-propose TEXT|a9t-compose-replay TEXT RECEIPT_JSON|a9u-compose-propose TEXT|a9u-compose-replay TEXT RECEIPT_JSON|a9v-owner-audit|a9v-owner-replay RECEIPT_JSON|scope-behavior-catalog MODE|scope-behavior-catalog-verify RECEIPT_JSON|scope-behavior-controller-run REQUEST_JSON|scope-behavior-controller-verify REQUEST_JSON RECEIPT_JSON|a9q-local-question-prior-register REQUEST_JSON|a9q-local-question-prior-status|a9q-local-question-prior-propose QUESTION|a9q-local-question-prior-verify QUESTION RECEIPT_JSON|question-grammar-start ID SPEC_JSON|question-grammar-observe ID OBSERVATION_JSON|question-grammar-status ID|question-grammar-propose ID SENTENCE|question-grammar-replay ID REQUEST_JSON RECEIPT_JSON|a9q-morphology-catalog|a9q-question-candidate-propose REQUEST_JSON|a9q-question-candidate-verify REQUEST_JSON RECEIPT_JSON|a9q-morphology-propose SURFACE|a9q-morphology-verify SURFACE RECEIPT_JSON|opaque-count-answer-start ID SPEC_JSON|opaque-count-answer-world ID WORLD_JSON|opaque-count-answer-prepare ID REQUEST_JSON|opaque-count-answer-observe ID REQUEST_JSON|opaque-count-answer-verify-measurement ID REQUEST_JSON RECEIPT_JSON|opaque-count-answer-status ID|opaque-count-answer-activate ID|opaque-count-answer-apply ID WORLD_JSON|opaque-count-answer-verify ID WORLD_JSON RECEIPT_JSON|nat-count-question-syntax-propose QUESTION|nat-count-question-scene-project REQUEST_JSON|nat-count-question-scene-verify REQUEST_JSON RECEIPT_JSON|nat-count-feasibility ID REQUEST_JSON|nat-count-feasibility-verify ID REQUEST_JSON RECEIPT_JSON|nat-count-intervention-generate REQUEST_JSON|nat-count-intervention-verify REQUEST_JSON RECEIPT_JSON|nat-count-syntax-propose SENTENCE|nat-count-scene-project REQUEST_JSON|nat-count-scene-verify REQUEST_JSON RECEIPT_JSON|nat-count-grounded-start ID SPEC_JSON|nat-count-grounded-observe ID REQUEST_JSON|nat-count-grounded-status ID|nat-count-grounded-verify ID REQUEST_JSON RECEIPT_JSON|nat-count-catalog MAX_COUNT|nat-count-start ID SPEC_JSON|nat-count-status ID|nat-count-next ID REQUEST_JSON|nat-count-observe ID REQUEST_JSON|nat-count-challenge ID REQUEST_JSON|nat-count-activate ID|nat-count-apply ID WORLD_JSON|nat-count-verify ID WORLD_JSON RECEIPT_JSON|procedure-inquiries|procedure-list|procedure-discover INQUIRIES_JSON|procedure-promote REQUEST_JSON|procedure-status ID|procedure-compose REQUEST_JSON|procedure-apply ID WORLD_JSON|procedure-verify ID WORLD_JSON RECEIPT_JSON|a9e-logic-propose SENTENCE|a9e-logic-infer REQUEST_JSON|a9e-logic-verify-english REQUEST_JSON RECEIPT_JSON|a9e-logic-check-typed REQUEST_JSON|a9e-logic-verify REQUEST_JSON RECEIPT_JSON|reading-train JSONL SOURCE|reading-batch JSONL|chart-register DIR|chart-parse SENTENCE|chart-compare PREMISE HYPOTHESIS|document-observe ID SENTENCES_JSON|document-query ID QUESTION|discourse-observe ID SENTENCES_JSON|discourse-view ID|discourse-query ID QUERY_JSON|syntax-register ARTIFACT LICENSE|syntax-summary|syntax-probe SENTENCE|ewt-lexicon-register ARTIFACT LICENSE|ewt-lexicon-summary|ewt-lexicon-lookup SENTENCE|evidence-init ID|evidence-apply ID JSON|evidence-view ID|evidence-assess ID EVENT_JSON|evidence-hypotheses-register ID SET SPEC_JSON|evidence-next ID SET EXPERIMENTS_JSON|a7b-decode SENTENCE|discourse-observe-a7b ID SENTENCES_JSON|discourse-role-projection ID|discourse-resolve-proposals ID PROPOSAL_JSON|role-prior-register ARTIFACT LICENSE|role-prior-summary|role-prior-probe LEMMA|roleset-metadata-register ARTIFACT LICENSE|roleset-metadata-summary|roleset-metadata-lookup LEMMA|roleset-metadata-by-id ROLESET|a7c-negation SENTENCE|a7h-scope-propose SENTENCE|a7h-scope-acquire BINDING POLICY SPEC_JSON|a7h-scope-status BINDING|a7h-scope-apply BINDING POLICY SENTENCE WORLD_JSON|discourse-deduce ID QUERY_JSON|discourse-question ID QUESTION [CONFIRMED_ENTITY_KEY]|discourse-verify-witnesses ID QUERY_JSON RESULT_JSON|negation-scope-start ID|negation-scope-next ID|negation-scope-feedback ID EXPERIMENT true/false|negation-scope-challenge ID EXPERIMENT true/false|negation-scope-activate ID|negation-scope-status ID|negation-scope-simulate ID|negation-scope-apply ID FRAME_JSON WORLD_JSON|context-register ID DESCRIPTOR_JSON|context-bind WORLD CONTEXT LEDGER SOURCE_INDEX ATTESTATION|context-start ID LABEL WORLD CONTEXT TARGET_JSON|context-next ID|context-passive ID|context-feedback ID WORLD ENTITY LEDGER OBSERVATION|context-activate ID|context-member CONTEXT WORLD ENTITY LABEL TARGET_JSON|a7f-decode SENTENCE|a7f-semantics SENTENCE|role-document-observe ID SENTENCES_JSON|role-document-view ID|role-document-probe ID QUERY_JSON|role-reference-status DOC TARGET|role-reference-next DOC TARGET|role-reference-pair DOC TARGET CANDIDATE|role-reference-feedback DOC FEEDBACK_JSON|role-reference-verify DOC WITNESS_JSON|boundary-start ID SPEC_JSON|boundary-world ID WORLD LEDGER SOURCE_INDEX|boundary-experiment ID SPEC_JSON|boundary-measure ID SPEC_JSON|boundary-status ID|boundary-next ID|boundary-activate ID|boundary-infer ID WORLD|boundary-bind ID WORLD|boundary-member ID WORLD ENTITY|boundary-ask-english ID QUESTION|a7b-gate INPUT_JSONL|a7f-eval INPUT_JSONL|snapshot-audit|ewt-lexicon-export-public OUT_JSON|snapshot-export-public-seed DEST_DB REVIEWED_SHA|a6-eval INPUT_JSONL|web [PORT]|serve";
 fn dispatch(store: &mut Store, request: &Value) -> Res<Value> {
     let get = |key: &str| -> Res<&str> {
         request[key]
@@ -158,6 +158,20 @@ fn dispatch(store: &mut Store, request: &Value) -> Res<Value> {
         "a9y-apply" => store.a9y_factor_apply(get("id")?,get("ledger")?,get("world")?,get("raw")?)?,
         "a9y-verify" => store.a9y_factor_verify(get("id")?,get("ledger")?,get("world")?,get("raw")?,request["receipt"].clone())?,
         "a9y-batch" => store.a9y_factor_batch(get("id")?,get("ledger")?,get("world")?,get("raw")?,request["worlds"].clone())?,
+// STAGED insertion into dispatch match in canonical bin/idea.rs.
+// Stream commands are intentionally absent; a9z_serve controls their state.
+        "a9z-source-pin" => store.a9z_source_pin(get("id")?)?,
+        "a9z-evidence-ingest" => store.a9z_evidence_ingest(get("ledger")?,request["mutations"].clone())?,
+        "a9z-scene" => store.a9z_scene_view(get("ledger")?,get("world")?)?,
+        "a9z-start" => store.a9z_start(get("id")?,get("source_id")?,get("raw")?,get("ledger")?,get("world")?)?,
+        "a9z-status" => store.a9z_status(get("id")?)?,
+        "a9z-next" => store.a9z_next(get("id")?)?,
+        "a9z-observe" => store.a9z_observe(get("id")?,request["request"].clone())?,
+        "a9z-challenge" => store.a9z_challenge(get("id")?,request["request"].clone())?,
+        "a9z-activate" => store.a9z_activate(get("id")?)?,
+        "a9z-apply" => store.a9z_apply(get("id")?,get("ledger")?,get("world")?,get("raw")?)?,
+        "a9z-verify" => store.a9z_verify(get("id")?,get("ledger")?,get("world")?,get("raw")?,request["receipt"].clone())?,
+        "a9z-batch" => store.a9z_batch(get("id")?,get("ledger")?,get("world")?,get("raw")?,request["worlds"].clone())?,
         "a9v-owner-audit" => store.a9v_legacy_owner_audit()?,
         "a9v-owner-replay" => store.a9v_legacy_owner_replay(request["receipt"].clone())?,
         "a9u-compose-propose" => store.a9u_compose_propose(get("text")?)?,
@@ -455,6 +469,81 @@ fn a9y_serve(path:&Path)->Res<()> {
  }
  Ok(())
 }
+// STAGED PATCH for canonical bin/idea.rs. Existing imports Store, Res,
+// serde_json::{Value,json}, std::{io::{self,BufRead,Write},path::Path} apply.
+// This separate service deliberately cannot call generic dispatch while an
+// A9zReadBatch immutable borrow holds the actual Store's cooperative lock.
+fn a9z_reply<W:Write>(output:&mut W,result:Res<Value>)->Res<()>{
+ let reply=match result{Ok(v)=>json!({"ok":true,"result":v}),Err(e)=>json!({"ok":false,"error":e.to_string()})};
+ writeln!(output,"{}",serde_json::to_string(&reply)?)?;output.flush()?;Ok(())
+}
+fn a9z_request_field<'a>(request:&'a Value,key:&str)->Res<&'a str>{request[key].as_str().ok_or_else(||format!("A9z missing or non-string {key}").into())}
+fn a9z_exact_fields(request:&Value,fields:&[&str])->Res<()> {
+ let m=request.as_object().ok_or("A9z request must be object")?;
+ if m.len()!=fields.len()||fields.iter().any(|k|!m.contains_key(*k)){return Err("A9z malformed or extra stream request fields".into())}Ok(())
+}
+// Returns Some(close/error response) only after guard's immutable borrow is
+// dropped, so caller can close actual Store before acknowledging completion.
+// EOF during stream returns None, never a successful denominator receipt.
+// Wrong stream ID and incomplete close refuse without advancing or dropping the stream.
+fn a9z_stream_session<R:BufRead,W:Write>(store:&Store,open:&Value,input:&mut R,output:&mut W)->Res<Option<Res<Value>>>{
+ let made=(||->Res<_>{
+  a9z_exact_fields(open,&["op","id","ledger","world","raw"])?;
+  store.a9z_batch_open(a9z_request_field(open,"id")?,a9z_request_field(open,"ledger")?,a9z_request_field(open,"world")?,a9z_request_field(open,"raw")?)
+ })();
+ let mut stream=match made{Ok(s)=>s,Err(e)=>return Ok(Some(Err(e)))};
+ a9z_reply(output,Ok(stream.manifest()))?;
+ while let Some(line)=a9v_bounded_line(input,4*1024*1024)?{
+  let parsed=(||->Res<Value>{Ok(serde_json::from_str(&line?)?)})();
+  let request=match parsed{Ok(r)=>r,Err(e)=>{a9z_reply(output,Err(e))?;continue}};
+  match request["op"].as_str(){
+   Some("a9z-stream-batch")=>{
+    let result=(||->Res<Value>{
+     a9z_exact_fields(&request,&["op","stream_id","offset","worlds"])?;
+     let stream_id=a9z_request_field(&request,"stream_id")?;
+     let offset:usize=request["offset"].as_u64().ok_or("A9z invalid stream offset")?.try_into()?;
+     stream.evaluate_chunk(stream_id,offset,request["worlds"].clone())
+    })();
+    a9z_reply(output,result)?;
+   }
+   Some("a9z-stream-close")=>{
+    let validated=(||->Res<&str>{a9z_exact_fields(&request,&["op","stream_id"])?;a9z_request_field(&request,"stream_id")})();
+    match validated {
+     Ok(id)=>match stream.ready_to_finish(id){Ok(())=>return Ok(Some(stream.finish(id))),Err(e)=>a9z_reply(output,Err(e))?},
+     Err(e)=>a9z_reply(output,Err(e))?,
+    }
+   }
+   // Includes another open, every evidence mutation/source correction, every
+   // standalone query and every unrecognized op. No second Store::open here.
+   _=>a9z_reply(output,Err("A9z pinned read-only stream permits only exact stream-batch/close requests".into()))?,
+  }
+ }
+ // Dropping `stream` aborts incomplete evaluation and releases immutable loan.
+ Ok(None)
+}
+fn a9z_serve(path:&Path)->Res<()> {
+ let stdin=io::stdin();let mut input=stdin.lock();let mut stdout=io::stdout().lock();
+ while let Some(line)=a9v_bounded_line(&mut input,4*1024*1024)?{
+  let parsed=(||->Res<Value>{Ok(serde_json::from_str(&line?)?)})();
+  let request=match parsed{Ok(r)=>r,Err(e)=>{a9z_reply(&mut stdout,Err(e))?;continue}};
+  let op=match a9z_request_field(&request,"op"){Ok(o)=>o,Err(e)=>{a9z_reply(&mut stdout,Err(e))?;continue}};
+  if op=="a9z-stream-open"{
+   let store=match Store::a9z_open_read_only_locked(path){Ok(s)=>s,Err(e)=>{a9z_reply(&mut stdout,Err(e))?;continue}};
+   let outcome=a9z_stream_session(&store,&request,&mut input,&mut stdout);store.close()?;
+   match outcome?{Some(result)=>a9z_reply(&mut stdout,result)?,None=>return Ok(())}
+   continue
+  }
+  let result=(||->Res<Value>{
+   // Exact allowlist for pilot operations and designated adversarial controls.
+   if !matches!(op,"a9z-source-pin"|"a9z-evidence-ingest"|"a9z-scene"|"a9z-start"|"a9z-status"|"a9z-next"|"a9z-observe"|"a9z-challenge"|"a9z-activate"|"a9z-apply"|"a9z-verify"|"a9z-batch"|"evidence-apply"|"evidence-view"|"a9y-apply"|"a9y-status"|"a9y-challenge"|"a9y-activate"|"a9x-scene"|"a9x-event-apply"|"a9x-event-status"|"a9x-event-challenge"|"a9x-event-activate"|"a9x-procedure-inventory"|"procedural-challenge"|"procedural-activate"){
+    return Err("A9z operation not allowlisted outside a stream".into())
+   }
+   let mut store=Store::open(path)?;let result=dispatch(&mut store,&request);store.close()?;result
+  })();
+  a9z_reply(&mut stdout,result)?;
+ }
+ Ok(())
+}
 fn main() -> Res<()> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     let get = |i: usize| -> Res<&str> {
@@ -480,6 +569,7 @@ fn main() -> Res<()> {
     if cmd == "a9t-serve" { return a9t_serve(&path); }
     if cmd == "a9x-serve" { return a9x_serve(&path); }
     if cmd == "a9y-serve" { return a9y_serve(&path); }
+    if cmd == "a9z-serve" { return a9z_serve(&path); }
     if cmd == "a9v-context-serve" { return a9v_context_serve(&path); }
     if matches!(cmd,"a9w-directory-status"|"a9w-relevance-propose"|"a9w-relevance-replay") {
         let mut diagnostic=research_engine::idea::A9wDiagnostic::open(&path,Path::new(get(2)?))?;
@@ -697,6 +787,21 @@ fn main() -> Res<()> {
         "a9y-apply" => store.a9y_factor_apply(get(2)?,get(3)?,get(4)?,get(5)?)?,
         "a9y-verify" => store.a9y_factor_verify(get(2)?,get(3)?,get(4)?,get(5)?,a9w_read_receipt(Path::new(get(6)?))?)?,
         "a9y-batch" => store.a9y_factor_batch(get(2)?,get(3)?,get(4)?,get(5)?,a9w_read_receipt(Path::new(get(6)?))?)?,
+// STAGED insertion after existing cmd handling in canonical bin/idea.rs:
+// if cmd == "a9z-serve" { return a9z_serve(&path); }
+// CLI match cases for bounded receipt files; stream state only JSON-lines.
+        "a9z-source-pin" => store.a9z_source_pin(get(2)?)?,
+        "a9z-evidence-ingest" => store.a9z_evidence_ingest(get(2)?,a9w_read_receipt(Path::new(get(3)?))?)?,
+        "a9z-scene" => store.a9z_scene_view(get(2)?,get(3)?)?,
+        "a9z-start" => store.a9z_start(get(2)?,get(3)?,get(4)?,get(5)?,get(6)?)?,
+        "a9z-status" => store.a9z_status(get(2)?)?,
+        "a9z-next" => store.a9z_next(get(2)?)?,
+        "a9z-observe" => store.a9z_observe(get(2)?,a9w_read_receipt(Path::new(get(3)?))?)?,
+        "a9z-challenge" => store.a9z_challenge(get(2)?,a9w_read_receipt(Path::new(get(3)?))?)?,
+        "a9z-activate" => store.a9z_activate(get(2)?)?,
+        "a9z-apply" => store.a9z_apply(get(2)?,get(3)?,get(4)?,get(5)?)?,
+        "a9z-verify" => store.a9z_verify(get(2)?,get(3)?,get(4)?,get(5)?,a9w_read_receipt(Path::new(get(6)?))?)?,
+        "a9z-batch" => store.a9z_batch(get(2)?,get(3)?,get(4)?,get(5)?,a9w_read_receipt(Path::new(get(6)?))?)?,
         "a9v-owner-audit" => store.a9v_legacy_owner_audit()?,
         "a9v-owner-replay" => store.a9v_legacy_owner_replay(read(get(2)?)?)?,
         "a9u-compose-propose" => store.a9u_compose_propose(get(2)?)?,

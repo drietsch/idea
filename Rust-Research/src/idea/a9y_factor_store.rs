@@ -320,3 +320,32 @@ impl Store {
   v["receipt_sha256"]=json!(sha(&v)?);Ok(v)
  }
 }
+
+// STAGED PATCH: place this impl in canonical a9y_factor_store.rs only after
+// A9y freeze/gates have concluded. No A9y policy behavior modified.
+impl Store {
+ pub(crate) fn a9y_interval_source_pin(&self,id:&str)->Res<Value>{
+  let l=self.a9y_load(id)?;let a=self.a9y_active(&l)?;
+  let rk=root_key(id);let ak=activation_key(id,a.version);
+  let root_record_sha256=sha(self.book.get(&rk).ok_or("A9z missing replayed A9y root")?)?;
+  let activation_record_sha256=sha(self.book.get(&ak).ok_or("A9z missing replayed A9y activation")?)?;
+  let inv=self.a9x_procedure_inventory_report()?;
+  let mut history=Vec::new();
+  for(i,e)in l.entries.iter().enumerate(){
+   let key=entry_key(id,i);let record_sha256=sha(self.book.get(&key).ok_or("A9z missing replayed A9y measurement")?)?;
+   history.push(json!({"record_key":key,"record_sha256":record_sha256,"raw":e.request.raw,
+    "ledger":e.request.ledger,"world":e.request.world,"scene_digest":e.scene.scene_digest,"index":e.index,
+    "world_signature":e.world_signature,"label":e.request.label,"teacher_id":e.request.teacher.id,"teacher_sha256":e.request.teacher.sha256,
+    "supersedes":e.request.supersedes,"challenge":e.challenge,"prior_learning_sha256":e.prior_learning_sha256}));
+  }
+  Ok(json!({"schema":"idea-a9y-active-source-pin-v1","id":id,"root_key":rk,"activation_key":ak,
+   "root_sha256":a.root_sha256,"root_record_sha256":root_record_sha256,"activation_record_sha256":activation_record_sha256,
+   "source_pins":l.root.source_pins,"source_pin_sha256":sha(&l.root.source_pins)?,"raw":l.root.raw,"frame":l.root.binding.frame,
+   "root_scene_digest":l.root.scene.scene_digest,"structural_inventory_sha256":sha(&l.root.structural)?,
+   "initial_extension_sha256":sha(&l.root.extension)?,"models":a.learning.models(),"alive":a.learning.alive,
+   "history":history,"history_sha256":a.history_sha256,"through_events":a.through_events,"activation_version":a.version,
+   "operators":l.root.operators,"operator_sha256":a.operator_sha256,"operator_inventory_sha256":inv["inventory_sha256"],
+   "dependency_record_generation_sha256":inv["dependency_record_generation_sha256"],
+   "source_authentication_claimed":false,"human_semantics_acquired":false,"world_commitment":false}))
+ }
+}
