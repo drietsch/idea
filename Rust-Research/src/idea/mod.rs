@@ -56,6 +56,12 @@ mod a9s_scope_evidence;
 mod a9t_warm_catalog;
 pub use a9t_warm_catalog::A9tGeneration;
 mod a9t_scope_controller;
+mod a9u_scope_controller;
+mod a9u_compose;
+mod a9u_verify;
+mod a9u_application;
+#[cfg(test)]
+mod a9u_constraint_audit;
 mod a9t_wrapper;
 mod a9t_star;
 mod a9t_compose;

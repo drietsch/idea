@@ -18,3 +18,8 @@ debug = 0
 
 [profile.dev.package."*"]
 opt-level = 0
+
+# A9u: optimize the exact pinned SHA-256 implementation even in dev builds.
+# No algorithm, hash, or proof-contract changes.
+[profile.dev.package.sha2]
+opt-level = 3
