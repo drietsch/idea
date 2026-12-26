@@ -135,3 +135,5 @@ See [A9w results](A9W-APPLICATION-RESULTS.md). The complete directory preserves 
 ## A9z: interval event meaning and exact evidence coverage
 
 [A9z actual application results](A9Z-APPLICATION-RESULTS.md). Three active simulated measurements resolve 24 raw interval programs to four equivalent structural survivors; 4,284,720 complete typed cases and 24 separately observed A8 scenes are exactly correct, all 24 cold receipts and 52 actual controls independently verified. Positive transition evidence and explicit negative interval completeness remain distinct. All 450 native Rust tests passed. This is bounded authored simulator reasoning, not independent human-English competence.
+
+Separate [stable-identity event regression](a9z-identity-followup/ACTUAL-RESULTS.md): 24/24 exact raw applications and cold replays, 12 stale receipt refusals. Identical event order and aggregate occupancy do not establish that the same object left and returned. The already learned policy was reused without new teaching.

@@ -1,0 +1,10 @@
+[package]
+name = "idea-a9z-identity-followup-pure-probe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+idea-a9z-evidence-staging = { path = "../../a9z-staging/evidence" }
+idea-a9z-interval-core = { path = "../../a9z-staging/core" }
+serde_json = "=1.0.157"
