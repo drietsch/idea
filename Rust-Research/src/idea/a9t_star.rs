@@ -258,6 +258,84 @@ impl Store{
  }
 }
 
+// A9v diagnostic: transform every previously pinned A9t witness into an
+// occurrence-partitioned class. Keep all old predicates, including weak
+// witnesses, and re-derive support separately for each exact partition.
+// Does not create or register a catalog or certify the broader TRAIN universe.
+impl Store {
+ pub fn a9v_legacy_owner_audit(&self)->Res<Value>{
+  use super::a9v_owner_partition::{OwnerRole,OwnerObservation,expected_wrapper_roles,canonical_partition};
+  let Some(stars)=self.a9t_star_load()? else{return Ok(json!({"status":"abstain_no_registered_legacy_star_catalog","new_catalog_admitted":false,"human_semantics_acquired":false,"world_commitment":false}))};
+  let Some((base,_))=self.a9s_catalog_load_with_evidence()? else{return Ok(json!({"status":"abstain_no_registered_base_catalog","new_catalog_admitted":false,"human_semantics_acquired":false,"world_commitment":false}))};
+  // a9t_star_load independently validated all original witness receipts on
+  // exactly these pinned bytes. Re-read and authenticate the same payload.
+  let p:RawCatalog=serde_json::from_slice(&read_exact(&self.a9t_star_dir().join(JSON_NAME),PAYLOAD_LEN,CATALOG_SHA)?)?;
+  let mut exact=BTreeMap::<String,BTreeMap<String,Value>>::new();
+  let(mut witness_count,mut class_count,mut split_bodies,mut reusable_classes,mut reusable_witnesses,mut legacy_reusable_bodies)=(0usize,0usize,0usize,0usize,0usize,0usize);
+  let mut all_witnesses=BTreeSet::new();
+  for(id,entry)in p.entries{
+   let e=stars.entries.get(&id).ok_or("legacy star entry absent from validated catalog")?;
+   if e.support.reusable{legacy_reusable_bodies+=1}
+   let expected=expected_wrapper_roles(e)?;
+   let mut partitioned=BTreeMap::<String,(super::a9v_owner_partition::OwnerPartition,BTreeMap<String,Witness>)>::new();
+   for(wid,w)in entry.witnesses{
+    req(all_witnesses.insert(wid.clone()),"duplicate legacy witness during partition audit")?;
+    let mut obs=Vec::<OwnerObservation>::new();
+    for(i,s)in w.complete_star_receipts.iter().enumerate(){
+     let t=&s.center;
+     let mut push=|role:OwnerRole,token:&Token|{
+      if token.context!=Context::Plain{
+       obs.push(OwnerObservation{role,owner_id:token.owner.id.clone(),component_id:token.id.to_string()});
+      }
+     };
+     push(OwnerRole::Vertex{center:i,shape:t.shape.clone(),context:t.context.clone()},t);
+     if let Some(g)=&s.governor{
+      if !w.original_mapping.contains(&g.id){
+       push(OwnerRole::Incoming{center:i,relation:t.relation.clone(),endpoint_shape:g.shape.clone(),child_before_head:t.id<g.id,adjacent:t.id.abs_diff(g.id)==1,context:g.context.clone()},g);
+      }
+     }
+     for c in s.all_basic_children.iter().filter(|c|!w.original_mapping.contains(&c.id)){
+      push(OwnerRole::Outbound{center:i,relation:c.relation.clone(),endpoint_shape:c.shape.clone(),child_before_head:c.id<t.id,adjacent:c.id.abs_diff(t.id)==1,context:c.context.clone()},c);
+     }
+    }
+    let partition=canonical_partition(&expected,&obs)?;
+    let partition_sha=hash(&partition)?;
+    witness_count+=1;
+    let (prior,witnesses)=partitioned.entry(partition_sha).or_insert_with(||(partition.clone(),BTreeMap::new()));
+    req(prior==&partition,"occurrence partition digest collision")?;
+    req(witnesses.insert(wid,w).is_none(),"duplicate partition witness")?;
+   }
+   if partitioned.len()>1{split_bodies+=1}
+   let mut body_map=BTreeMap::new();
+   for (part,(_,ws)) in partitioned{
+    class_count+=1;
+    let support=supports(e,&ws)?;
+    if support.reusable{reusable_classes+=1;reusable_witnesses+=ws.len()}
+    body_map.insert(part,json!({"witness_sha256":ws.keys().collect::<Vec<_>>(),"reusable":support.reusable}));
+   }
+   exact.insert(id,body_map);
+  }
+  req(exact.len()==stars.entries.len()&&witness_count==6714&&legacy_reusable_bodies==49,"legacy occurrence audit denominator mismatch")?;
+  let total=base.entries.len().checked_add(class_count).ok_or("catalog size overflow")?;
+  let mut value=json!({"schema":"idea-a9v-legacy-owner-diagnostic-v1","status":"exact_legacy_occurrence_classes_audited_not_registered",
+    "base_catalog_sha256":base.catalog_sha256,"legacy_star_catalog_sha256":stars.catalog_sha256,
+    "legacy_bodies":exact.len(),"legacy_witnesses":witness_count,"legacy_reusable_bodies":legacy_reusable_bodies,
+    "owner_partition_classes":class_count,"split_legacy_bodies":split_bodies,"owner_reusable_classes":reusable_classes,
+    "owner_reusable_witnesses":reusable_witnesses,"base_bodies":base.entries.len(),"legacy_only_combined_logical_bodies":total,
+    "logical_body_limit":50000,"witness_limit":100000,"legacy_only_within_body_limit":total<=50000,
+    "partition_member_inventory_sha256":hash(&exact)?,"legacy_source_payload_verified":true,
+    "complete_broader_source_universe_verified":false,"original_corpus_replayed_this_request":false,
+    "new_catalog_admitted":false,"syntax_candidate_admitted":false,"human_semantics_acquired":false,"world_commitment":false,"measurement_written":false});
+  value["receipt_sha256"]=json!(hash(&value)?);Ok(value)
+ }
+ pub fn a9v_legacy_owner_replay(&self,receipt:Value)->Res<Value>{
+  let current=self.a9v_legacy_owner_audit()?;
+  req(current["status"]=="exact_legacy_occurrence_classes_audited_not_registered"&&current["receipt_sha256"].as_str().is_some_and(valid_hash),"A9v legacy occurrence diagnostic not available for verified replay")?;
+  req(current==receipt,"A9v exact current legacy owner receipt mismatch")?;
+  Ok(json!({"status":"verified_exact_current_legacy_occurrence_diagnostic","receipt_sha256":current["receipt_sha256"],"new_catalog_admitted":false,"syntax_candidate_admitted":false,"human_semantics_acquired":false,"world_commitment":false,"measurement_written":false}))
+ }
+}
+
 #[cfg(test)]
 mod tests{
  use super::*;

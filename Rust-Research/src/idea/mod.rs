@@ -55,11 +55,16 @@ mod a9s_application;
 mod a9s_scope_evidence;
 mod a9t_warm_catalog;
 pub use a9t_warm_catalog::A9tGeneration;
+mod a9v_warm_context;
+pub use a9v_warm_context::A9vWarmContext;
 mod a9t_scope_controller;
 mod a9u_scope_controller;
 mod a9u_compose;
 mod a9u_verify;
 mod a9u_application;
+pub(crate) mod a9v_owner_partition;
+#[cfg(test)]
+mod a9v_owner_oracle_tests;
 #[cfg(test)]
 mod a9u_constraint_audit;
 mod a9t_wrapper;

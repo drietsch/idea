@@ -14,20 +14,20 @@ const MAX_TOTAL_BYTES:u64=1024*1024*1024;
 const MAX_FILES:usize=256;
 const MAX_DEPTH:usize=4;
 const MAX_APP_RECEIPT_BYTES:usize=3*1024*1024;
-fn require(c:bool,e:&str)->Res<()>{if c{Ok(())}else{Err(e.into())}}
+pub(super) fn require(c:bool,e:&str)->Res<()>{if c{Ok(())}else{Err(e.into())}}
 fn raw_sha(s:&str)->String{format!("{:x}",Sha256::digest(s.as_bytes()))}
 fn seal(mut value:Value)->Res<Value>{value["receipt_sha256"]=json!(sha(&value)?);Ok(value)}
 fn base(text:&str,status:&str)->Value{json!({"schema":"idea-a9s-app-syntax-receipt-v1","status":status,"source_sha256":raw_sha(text),"syntax_candidate_admitted":false,"human_parse_attested":false,"human_semantics_acquired":false,"scope_verified":false,"world_commitment":false,"measurement_written":false,"classic_weights":false,"lexical_semantic_equivalence_claimed":false,"cached_index_full_source_witness_reaggregation_this_load":false})}
 
 #[derive(Clone,Debug,Serialize,PartialEq,Eq)]
-struct Identity{dev:u64,ino:u64,mode:u32,uid:u32,gid:u32,len:u64,mtime:i64,mtime_ns:i64,ctime:i64,ctime_ns:i64}
+pub(super) struct Identity{pub(super) dev:u64,pub(super) ino:u64,mode:u32,uid:u32,gid:u32,len:u64,mtime:i64,mtime_ns:i64,ctime:i64,ctime_ns:i64}
 #[cfg(unix)]
 fn identity(m:&fs::Metadata)->Identity{Identity{dev:m.dev(),ino:m.ino(),mode:m.mode(),uid:m.uid(),gid:m.gid(),len:m.len(),mtime:m.mtime(),mtime_ns:m.mtime_nsec(),ctime:m.ctime(),ctime_ns:m.ctime_nsec()}}
 #[cfg(not(unix))]
 fn identity(_m:&fs::Metadata)->Identity{unreachable!("strict-current service requires Unix descriptor identity")}
 #[derive(Clone,Debug,Serialize,PartialEq,Eq)]
-struct Pin{identity:Identity,kind:&'static str,sha256:Option<String>}
-type Pins=BTreeMap<PathBuf,Pin>;
+pub(super) struct Pin{pub(super) identity:Identity,pub(super) kind:&'static str,sha256:Option<String>}
+pub(super) type Pins=BTreeMap<PathBuf,Pin>;
 fn file_pin(path:&Path,meta:&fs::Metadata,total:&mut u64)->Res<Pin>{
     let id=identity(meta);
     require(meta.file_type().is_file()&&meta.len()<=MAX_FILE_BYTES,"A9t nonregular or oversized dependency")?;
@@ -75,7 +75,7 @@ fn dependency_paths(db:&Path)->Res<Vec<PathBuf>>{
     paths.sort();require(paths.contains(&db.to_owned()),"A9t database absent")?;
     Ok(paths)
 }
-fn capture(db:&Path)->Res<Pins>{
+pub(super) fn capture(db:&Path)->Res<Pins>{
     let mut pins=Pins::new();let mut total=0;
     let paths=dependency_paths(db)?;
     let parent=db.parent().ok_or("A9t database parent missing")?;
