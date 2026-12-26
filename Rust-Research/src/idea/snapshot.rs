@@ -7,15 +7,15 @@ use std::{collections::BTreeMap,fs,io,path::{Path,PathBuf}};
 /// Defense in depth: private derived-source/index records remain private
 /// even if a future caller uses an otherwise allowlisted key.
 fn private_seed_record(key:&str,kind:&str)->bool{
-    key.starts_with("a9r-fragment-catalog:")||key.starts_with("a9s:")||
-    matches!(kind,"IdeaA9rPrivateFragmentCatalogue"|"IdeaA9sGraphIdentity"|"IdeaA9sPrivateCatalogueIndex")
+    key.starts_with("a9r-fragment-catalog:")||key.starts_with("a9s:")||key.starts_with("a9t:")||
+    matches!(kind,"IdeaA9rPrivateFragmentCatalogue"|"IdeaA9sGraphIdentity"|"IdeaA9sPrivateCatalogueIndex"|"IdeaA9tPrivateWrapperCatalog"|"IdeaA9tPrivateStarCatalog")
 }
 /// Logical export does not copy companions. Reject a destination with any
 /// stale private companion (including regular files, directories or broken
 /// symlinks), so a later exact public publication cannot accidentally include
 /// one. Do not remove or alter user private content.
 fn reject_private_destination_companions(destination:&Path)->Res<()>{
-    for suffix in [".a9r-fragments-private",".a9s-fragment-index-private"]{
+    for suffix in [".a9r-fragments-private",".a9s-fragment-index-private",".a9t-wrapper-private",".a9t-star-private"]{
         let mut path=destination.as_os_str().to_os_string();path.push(suffix);
         match fs::symlink_metadata(PathBuf::from(path)){
             Err(e) if e.kind()==io::ErrorKind::NotFound=>{},
@@ -126,6 +126,9 @@ mod private_export_tests{
         assert!(private_seed_record("source:coordination","IdeaA9sPrivateCatalogueIndex"));
         assert!(private_seed_record("world:a3-training","IdeaA9rPrivateFragmentCatalogue"));
         assert!(private_seed_record("operator:invented","IdeaA9sGraphIdentity"));
+        assert!(private_seed_record("a9t:invented","IdeaSource"));
+        assert!(private_seed_record("source:coordination","IdeaA9tPrivateWrapperCatalog"));
+        assert!(private_seed_record("source:coordination","IdeaA9tPrivateStarCatalog"));
         assert!(!private_seed_record("source:coordination","IdeaSource"));
         assert!(!private_seed_record("concept:invented","IdeaConcept"));
     }
@@ -153,6 +156,10 @@ mod private_export_tests{
             assert!(reject_private_destination_companions(&db).is_err());
             assert!(fs::symlink_metadata(&b).unwrap().file_type().is_symlink());
             fs::remove_file(&b).unwrap();
+        }
+        for suffix in [".a9t-wrapper-private",".a9t-star-private"]{
+            let d=tmp.0.join(format!("invented-public.grafeo{suffix}"));fs::create_dir(&d).unwrap();
+            assert!(reject_private_destination_companions(&db).is_err());assert!(d.is_dir());fs::remove_dir(&d).unwrap();
         }
         assert!(reject_private_destination_companions(&db).is_ok());
     }

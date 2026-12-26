@@ -53,6 +53,14 @@ mod a9s_compose;
 mod a9s_verify;
 mod a9s_application;
 mod a9s_scope_evidence;
+mod a9t_warm_catalog;
+pub use a9t_warm_catalog::A9tGeneration;
+mod a9t_scope_controller;
+mod a9t_wrapper;
+mod a9t_star;
+mod a9t_compose;
+mod a9t_verify;
+mod a9t_application;
 #[cfg(test)]
 mod a9s_authored_quotient_test;
 #[cfg(test)]
@@ -152,6 +160,14 @@ pub struct Store {
 }
 impl Store {
     pub fn open(path: &Path) -> Res<Self> {
+        Self::open_impl(path, false)
+    }
+    // Same cooperative lock and physical/logical receipt checks, but no
+    // mutable Grafeo handle for strict-current A9t generations.
+    fn open_read_only_locked(path: &Path) -> Res<Self> {
+        Self::open_impl(path, true)
+    }
+    fn open_impl(path: &Path, read_only: bool) -> Res<Self> {
         if let Some(parent) = path.parent() {
             fs::create_dir_all(parent)?;
         }
@@ -169,7 +185,7 @@ impl Store {
         write_lock
             .try_lock()
             .map_err(|e| format!("IDEA database is busy: {e}"))?;
-        let db = GrafeoDB::open(path)?;
+        let db = if read_only { GrafeoDB::open_read_only(path)? } else { GrafeoDB::open(path)? };
         let mut batches: BTreeMap<String, Book> = BTreeMap::new();
         let mut ids = BTreeMap::new();
         {

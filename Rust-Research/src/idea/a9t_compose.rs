@@ -1,0 +1,510 @@
+//! A9t bounded complete-basic-star composition across physical and virtual components.
+//! Separate from frozen A9s. Exact contextual source support required for all wrapper ports and vertices.
+//! Separate from frozen A9r: provenance-equivalent exact syntactic readings
+//! share a class while every underlying member remains proof evidence.
+//! This quotient claims neither word-sense nor semantic equivalence.
+//! This is syntax only. Search joins explicit internal edges/root commitments
+//! and exact lexical classes. It never uses an open port as edge evidence.
+//! Full candidate trees are then checked against every compatible fragment's
+//! complete basic-star interface, including multiplicity. A separate verifier
+//! must independently prove derivation soundness and finite-set exhaustion.
+use super::{Res,sha};
+use super::a9r_catalog::{FragmentCatalog,FragmentBody,Incoming,Lexical,Shape};
+use super::a9s_lattice::{A9sLattice,a9s_verify_partition};
+use super::a9t_wrapper::{WrapperCatalog,WrapperVariant,Alignment};
+use super::a9t_star::{StarCatalog,StarEntry,Context};
+use serde::{Deserialize,Serialize};
+use sha2::{Digest,Sha256};
+use std::collections::{BTreeMap,BTreeSet};
+
+const SCHEMA:&str="idea-a9t-compose-v1";
+// Match the actual upstream lexical-lattice interface, not a wider claim.
+const MAX_SOURCE_BYTES:usize=1024;
+const MAX_CATALOG_ENTRIES:usize=50_000;
+/// Bound the catalogue prefilter work across *all* complete tokenization paths,
+/// independently of the number of placements that survive the prefilter.
+const MAX_CATALOG_EXAMINATIONS:usize=1_000_000;
+const MAX_SPANS:usize=256;
+
+#[derive(Clone,Debug,Serialize,Deserialize,PartialEq,Eq)]
+#[serde(deny_unknown_fields)]
+pub(super) struct ComposeLimits{
+ pub(super) max_tokens:usize,
+ pub(super) max_classes_per_span:usize,
+ pub(super) max_instances:usize,
+ pub(super) max_states:usize,
+ pub(super) max_candidates:usize,
+ /// Total diagnostic/admitting placement references plus complete class-member
+ /// and admitted-member references. No evidence member may be truncated.
+ pub(super) max_proof_edges:usize,
+}
+impl Default for ComposeLimits{fn default()->Self{Self{max_tokens:16,max_classes_per_span:8,max_instances:4096,max_states:65536,max_candidates:128,max_proof_edges:4096}}}
+impl ComposeLimits{fn valid(&self)->bool{
+ let d=Self::default();
+ [(self.max_tokens,d.max_tokens),(self.max_classes_per_span,d.max_classes_per_span),(self.max_instances,d.max_instances),(self.max_states,d.max_states),(self.max_candidates,d.max_candidates),(self.max_proof_edges,d.max_proof_edges)].into_iter().all(|(a,b)|a>0&&a<=b)
+}}
+
+#[derive(Clone,Debug,Serialize,Deserialize,PartialEq,Eq,PartialOrd,Ord)]
+#[serde(deny_unknown_fields)]
+pub(super) struct TreeEdge{pub(super) child:usize,pub(super) head:usize,pub(super) relation:String}
+#[derive(Clone,Debug,Serialize,Deserialize,PartialEq,Eq,PartialOrd,Ord)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Tree{
+ pub(super) path_id:String,
+ /// Path-local basic-component indices (0..n). Physical ownership is in path_inventory.
+ pub(super) span_indices:Vec<usize>,
+ /// Exact lexical syntax class IDs, aligned with the selected path.
+ pub(super) class_ids:Vec<String>,
+ pub(super) root:usize,
+ /// A directed edge per non-root token, sorted by path-local child index.
+ pub(super) edges:Vec<TreeEdge>,
+}
+#[derive(Clone,Debug,Serialize,Deserialize,PartialEq,Eq,PartialOrd,Ord)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Instance{
+ pub(super) fragment_id:String,
+ /// Fragment-local vertex ID -> path-local token index.
+ pub(super) mapping:Vec<usize>,
+ /// Exact class ID for each local vertex, in the same order.
+ pub(super) class_ids:Vec<String>,
+}
+#[derive(Clone,Debug,Serialize,Deserialize,PartialEq,Eq)]
+#[serde(deny_unknown_fields)]
+pub(super) struct ClassEvidence{
+ /// Global index into the quotient's complete lexical lattice.
+ pub(super) span_index:usize,
+ pub(super) class_id:String,
+ /// Complete original source-lattice provenance membership, not a representative.
+ pub(super) member_ids:Vec<String>,
+ pub(super) admitted_member_ids:Vec<String>,
+}
+#[derive(Clone,Debug,Serialize,Deserialize,PartialEq,Eq)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Candidate{
+ pub(super) candidate_id:String,
+ pub(super) tree:Tree,
+ /// All exactly compatible placements; includes nonadmitting diagnostics.
+ pub(super) instances:Vec<Instance>,
+ /// Only reusable source fragments with admitted lexical classes.
+ pub(super) proof_instances:Vec<Instance>,
+ pub(super) class_evidence:Vec<ClassEvidence>,
+ pub(super) reusable_cover:bool,
+ pub(super) lexical_admitted:bool,
+ /// Conservative syntactic cue; never a semantic interpretation.
+ pub(super) protected:bool,
+}
+#[derive(Clone,Debug,Serialize,Deserialize,PartialEq,Eq)]
+#[serde(deny_unknown_fields)]
+pub(super) struct ComposeResult{
+ pub(super) schema:String,pub(super) status:String,pub(super) complete_search:bool,
+ pub(super) catalog_sha256:String,pub(super) lattice_receipt_id:String,pub(super) source_lattice_receipt_id:String,pub(super) source_sha256:String,
+ pub(super) limits:ComposeLimits,pub(super) path_count:usize,pub(super) catalog_entries_examined:usize,pub(super) enumerated_instances:usize,pub(super) search_states:usize,
+ pub(super) candidates:Vec<Candidate>,pub(super) diagnostics:Vec<String>,
+ pub(super) path_inventory:Vec<PathAlternative>,pub(super) wrapper_catalog_sha256:String,pub(super) star_catalog_sha256:String,
+}
+
+#[derive(Clone,Debug,PartialEq,Eq,PartialOrd,Ord)]
+enum Parent{Root,Edge{head:usize,relation:String}}
+#[derive(Clone,Debug,PartialEq,Eq,PartialOrd,Ord)]
+struct State{class_ids:Vec<Option<String>>,parents:Vec<Option<Parent>>}
+#[derive(Clone,Debug)]
+struct Placement{instance:Instance,explicit_parents:Vec<(usize,Parent)>,admitting:bool,protected:bool}
+type Search<T>=Result<T,&'static str>;
+struct Budget<'a>{limits:&'a ComposeLimits,states:usize,catalog_entries:usize,instances:usize,proof_edges:usize}
+impl Budget<'_>{
+ fn step(&mut self)->Search<()>{if self.states>=self.limits.max_states{return Err("search_state_limit")}self.states+=1;Ok(())}
+ fn catalog_entry(&mut self)->Search<()>{if self.catalog_entries>=MAX_CATALOG_EXAMINATIONS{return Err("catalogue_entry_examination_limit")}self.catalog_entries+=1;Ok(())}
+ fn placement(&mut self)->Search<()>{if self.instances>=self.limits.max_instances{return Err("fragment_instance_limit")}self.instances+=1;Ok(())}
+ fn proof(&mut self,n:usize)->Search<()>{if n>self.limits.max_proof_edges.saturating_sub(self.proof_edges){return Err("proof_reference_limit")}self.proof_edges+=n;Ok(())}
+}
+fn digest(s:&str)->String{format!("{:x}",Sha256::digest(s.as_bytes()))}
+fn skip_space(s:&str,p:usize)->usize{let mut q=p;while let Some(c)=s[q..].chars().next(){if !c.is_whitespace(){break}q+=c.len_utf8();}q}
+
+/// Verify basic non-panicking catalogue structural invariants at this boundary.
+/// Source receipt/reuse authenticity is the registered catalogue's job; the
+/// independent checker must also replay the actual source-backed catalogue.
+fn fragment_well_formed(b:&FragmentBody)->bool{
+ let n=b.vertices.len();
+ if !(1..=4).contains(&n)||!b.complete_basic_stars_only||b.semantic_claim||b.scope!="unresolved"{return false}
+ let mut edges=BTreeMap::new();
+ for e in &b.edges{if e.child>=n||e.head>=n||e.child==e.head||e.relation.is_empty()||e.relation=="root"||edges.insert(e.child,(e.head,e.relation.as_str())).is_some(){return false}}
+ let mut roots=0;
+ for (i,v) in b.vertices.iter().enumerate(){
+  if v.vertex!=i{return false}
+  match &v.incoming{
+   Incoming::Consumed{head_vertex,relation}=>if edges.get(&i)!=Some(&(*head_vertex,relation.as_str())){return false},
+   Incoming::Root{relation}=>{roots+=1;if relation!="root"||edges.contains_key(&i){return false}},
+   Incoming::Open{relation,..}=>if relation.is_empty()||relation=="root"||edges.contains_key(&i){return false},
+  }
+  if v.outbound_state!=if v.outbound_open.is_empty(){"closed_complete_basic_star"}else{"open"}{return false}
+  for p in &v.outbound_open{if p.state!="open"||p.relation.is_empty()||p.relation=="root"{return false}}
+ }
+ if roots>1||edges.len()!=n-1{return false}
+ let mut pairs=BTreeSet::new();
+ for p in &b.order_pairs{if p.before>=p.after||p.after>=n||!pairs.insert((p.before,p.after)){return false}}
+ if pairs.len()!=n*(n-1)/2{return false}
+ // Internal directed graph cannot have a cycle, even before external joins.
+ for start in 0..n{let mut seen=BTreeSet::new();let mut j=start;while let Some((head,_))=edges.get(&j){if !seen.insert(j){return false}j=*head;}}
+ true
+}
+
+#[derive(Clone,Debug,Serialize,Deserialize,PartialEq,Eq)]
+#[serde(deny_unknown_fields)]
+pub(super) struct ComponentOwnership{pub(super) ordinal:usize,pub(super) raw_start:Option<usize>,pub(super) raw_end:Option<usize>,pub(super) virtual_component:bool}
+#[derive(Clone,Debug,Serialize,Deserialize,PartialEq,Eq)]
+#[serde(deny_unknown_fields)]
+pub(super) struct ParentChoice{
+ pub(super) span_index:usize,pub(super) start:usize,pub(super) end:usize,
+ pub(super) variant_id:Option<String>,pub(super) upstream_wrapper_ids:Vec<String>,pub(super) plain_variant_links:Vec<(String,String)>,
+ pub(super) unresolved_reason:Option<String>,pub(super) alignment:String,pub(super) ownership:Vec<ComponentOwnership>,
+}
+#[derive(Clone,Debug,Serialize,Deserialize,PartialEq,Eq)]
+#[serde(deny_unknown_fields)]
+pub(super) struct ComponentClass{
+ pub(super) class_id:String,pub(super) form:String,pub(super) lemma:String,pub(super) lemma_sha256:String,
+ pub(super) upos:String,pub(super) xpos:String,pub(super) feats:BTreeMap<String,String>,
+ pub(super) member_ids:Vec<String>,pub(super) admitted_member_ids:Vec<String>,pub(super) admitted:bool,
+ pub(super) span_index:usize,pub(super) context:Context,
+}
+#[derive(Clone,Debug,Serialize,Deserialize,PartialEq,Eq)]
+#[serde(deny_unknown_fields)]
+pub(super) struct PathAlternative{
+ pub(super) path_id:String,pub(super) choices:Vec<ParentChoice>,pub(super) components:Vec<Vec<ComponentClass>>,
+ pub(super) unresolved:bool,pub(super) has_wrapper:bool,
+}
+#[derive(Clone)]
+struct Choice{parent:ParentChoice,components:Vec<Vec<ComponentClass>>}
+fn raw_choice(si:usize,start:usize,end:usize)->ParentChoice{ParentChoice{span_index:si,start,end,variant_id:None,upstream_wrapper_ids:vec![],plain_variant_links:vec![],unresolved_reason:None,alignment:"unresolved".into(),ownership:vec![]}}
+fn component_feats(s:&str)->BTreeMap<String,String>{if s=="_"{BTreeMap::new()}else{s.split('|').filter_map(|x|x.split_once('=')).map(|(k,v)|(k.to_string(),v.to_string())).collect()}}
+fn upstream_matches(w:&serde_json::Value,v:&WrapperVariant)->bool{
+ let Some(cs)=w.get("components").and_then(|x|x.as_array())else{return false};
+ cs.len()==v.components.len()&&cs.iter().zip(&v.components).all(|(a,b)|a["form"].as_str()==Some(b.form.as_str())&&a["reading"]["lemma"].as_str()==Some(b.lemma.as_str())&&a["reading"]["upos"].as_str()==Some(b.upos.as_str())&&a["reading"]["xpos"].as_str()==Some(b.xpos.as_str())&&serde_json::to_value(component_feats(&b.feats)).ok().as_ref()==Some(&a["reading"]["feats"]))
+}
+
+/// Expand every observed parent option. An unmatched source wrapper remains
+/// an unresolved competing path. No assumption that case variants match a
+/// learned exact-form variant. Byte ranges are never synthesized for virtual
+/// replacement outputs; parent choice consumes the whole span once.
+fn choices_for(lattice:&A9sLattice,si:usize,wc:&WrapperCatalog,budget:&mut Budget<'_>)->Search<Vec<Choice>>{
+ let t=&lattice.tokens[si];let mut out=Vec::new();let variants=wc.propose(&t.text);
+ if variants.len()>16{return Err("wrapper_alignment_limit")}
+ let actual=&lattice.source_lattice.tokens[si].wrappers;
+ let mut accounted=BTreeSet::<String>::new();let mut plain_links=Vec::new();
+ for v in variants{budget.step()?;
+  if v.surface!=t.text||v.verify_alignment().is_err(){return Err("invalid_wrapper_catalogue_alignment")}
+  if v.kind=="plain"{
+   if v.components.len()!=1{return Err("invalid_plain_catalogue_variant")}
+   let x=&v.components[0];
+   let matches=t.classes.iter().filter(|c|x.form==c.surface&&x.lemma==c.lemma&&x.upos==c.upos&&x.xpos==c.xpos&&component_feats(&x.feats)==c.feats).map(|c|c.class_id.clone()).collect::<Vec<_>>();
+   if matches.is_empty(){let mut p=raw_choice(si,t.start,t.end);p.variant_id=Some(v.id.clone());p.unresolved_reason=Some("catalogue_plain_variant_missing_from_lexical_lattice".into());out.push(Choice{parent:p,components:vec![]});}else{for cid in matches{plain_links.push((v.id.clone(),cid));}}
+   continue
+  }
+  if v.kind!="wrapper"||!(2..=4).contains(&v.components.len())||t.text.chars().count()>32||v.components.iter().map(|c|c.form.len()).sum::<usize>()>128{return Err("wrapper_component_bound")}
+  let mut p=raw_choice(si,t.start,t.end);p.variant_id=Some(v.id.clone());
+  p.upstream_wrapper_ids=actual.iter().filter(|w|upstream_matches(w,v)).filter_map(|w|w["id"].as_str().map(str::to_string)).collect();p.upstream_wrapper_ids.sort();
+  accounted.extend(p.upstream_wrapper_ids.iter().cloned());
+  // Source-catalogue acquisition can supply a typed exact wrapper not in an
+  // upstream case-derived lattice; all previously observed mismatches remain.
+  let virtual_component=matches!(&v.alignment,Alignment::VirtualReplaceWhole);
+  match &v.alignment{
+   Alignment::ExactPartition{ranges}=>{p.alignment="exact_partition".into();p.ownership=ranges.iter().enumerate().map(|(ordinal,r)|ComponentOwnership{ordinal,raw_start:Some(t.start+r.start),raw_end:Some(t.start+r.end),virtual_component:false}).collect();},
+   Alignment::VirtualReplaceWhole=>{p.alignment="virtual_replace_whole".into();p.ownership=(0..v.components.len()).map(|ordinal|ComponentOwnership{ordinal,raw_start:None,raw_end:None,virtual_component:true}).collect();},
+  }
+  let mut ids=v.witnesses.iter().map(|w|w.id.clone()).collect::<Vec<_>>();ids.sort();
+  if ids.is_empty()||ids.windows(2).any(|p|p[0]==p[1]){return Err("invalid_wrapper_witness_inventory")}
+  budget.proof(ids.len()+p.upstream_wrapper_ids.len()+p.ownership.len())?;
+  let mut components=Vec::new();
+  let admitting=v.reusable&&!virtual_component; // Parent-wide normalization alone does not establish a reusable component alignment.
+  for (ordinal,c) in v.components.iter().enumerate(){budget.step()?;budget.proof(ids.len()+if admitting{ids.len()}else{0})?;
+   components.push(vec![ComponentClass{class_id:format!("a9tc-class-{}",sha(&(si,&v.id,ordinal,c)).map_err(|_|"component_digest_error")?),form:c.form.clone(),lemma:c.lemma.clone(),lemma_sha256:digest(&c.lemma),upos:c.upos.clone(),xpos:c.xpos.clone(),feats:component_feats(&c.feats),member_ids:ids.clone(),admitted_member_ids:if admitting{ids.clone()}else{vec![]},admitted:admitting,span_index:si,context:Context::Wrapper{variant_id:v.id.clone(),ordinal,arity:v.components.len(),virtual_component}}]);
+  }
+  out.push(Choice{parent:p,components});
+ }
+ if !t.classes.is_empty(){let mut p=raw_choice(si,t.start,t.end);p.alignment="plain".into();plain_links.sort();p.plain_variant_links=plain_links;p.ownership=vec![ComponentOwnership{ordinal:0,raw_start:Some(t.start),raw_end:Some(t.end),virtual_component:false}];
+  let mut classes=Vec::new();for c in &t.classes{budget.step()?;budget.proof(c.member_ids.len()+c.admitted_member_ids.len())?;classes.push(ComponentClass{class_id:c.class_id.clone(),form:c.surface.clone(),lemma:c.lemma.clone(),lemma_sha256:c.lemma_sha256.clone(),upos:c.upos.clone(),xpos:c.xpos.clone(),feats:c.feats.clone(),member_ids:c.member_ids.clone(),admitted_member_ids:c.admitted_member_ids.clone(),admitted:c.admitted,span_index:si,context:Context::Plain});}
+  budget.proof(p.plain_variant_links.len()*2+1)?;out.push(Choice{parent:p,components:vec![classes]});
+ }
+ for w in actual{let Some(id)=w["id"].as_str()else{return Err("invalid_upstream_wrapper_id")};if !accounted.contains(id){budget.step()?;budget.proof(1)?;let mut p=raw_choice(si,t.start,t.end);p.upstream_wrapper_ids=vec![id.into()];p.unresolved_reason=Some("upstream_wrapper_without_verified_exact_catalogue_alignment".into());out.push(Choice{parent:p,components:vec![]});}}
+ if out.is_empty(){let mut p=raw_choice(si,t.start,t.end);p.unresolved_reason=Some("no_component_evidence".into());out.push(Choice{parent:p,components:vec![]});}
+ Ok(out)
+}
+fn source_paths(text:&str,lattice:&A9sLattice,wc:&WrapperCatalog,budget:&mut Budget<'_>)->Search<Vec<PathAlternative>>{
+ let mut heads=BTreeMap::<usize,Vec<usize>>::new();let mut options=Vec::new();
+ for(i,t)in lattice.tokens.iter().enumerate(){heads.entry(t.start).or_default().push(i);options.push(choices_for(lattice,i,wc,budget)?)}
+ fn visit(text:&str,heads:&BTreeMap<usize,Vec<usize>>,options:&[Vec<Choice>],at:usize,parents:&mut Vec<ParentChoice>,components:&mut Vec<Vec<ComponentClass>>,out:&mut Vec<PathAlternative>,budget:&mut Budget<'_>)->Search<()>{
+  budget.step()?;let at=skip_space(text,at);
+  if at==text.len(){if !parents.is_empty(){
+   let unresolved=parents.iter().any(|x|x.unresolved_reason.is_some());let has_wrapper=parents.iter().any(|x|matches!(x.alignment.as_str(),"exact_partition"|"virtual_replace_whole")||!x.upstream_wrapper_ids.is_empty());
+   let n=components.iter().flat_map(|x|x.iter()).map(|c|c.member_ids.len()+c.admitted_member_ids.len()+1).sum::<usize>()+parents.iter().map(|p|p.ownership.len()+p.upstream_wrapper_ids.len()+p.plain_variant_links.len()*2+1).sum::<usize>();budget.proof(n)?;
+   if out.len()>=budget.limits.max_candidates{return Err("complete_path_limit")}
+   out.push(PathAlternative{path_id:format!("a9tp-{}",sha(&(&*parents,&*components)).map_err(|_|"path_digest_error")?),choices:parents.clone(),components:components.clone(),unresolved,has_wrapper});}return Ok(())}
+  if let Some(ix)=heads.get(&at){for &i in ix{for c in &options[i]{budget.step()?;
+   if parents.len()>=budget.limits.max_tokens||components.len()+c.components.len()>budget.limits.max_tokens{return Err("token_path_limit")}
+   parents.push(c.parent.clone());let n=components.len();components.extend(c.components.clone());visit(text,heads,options,c.parent.end,parents,components,out,budget)?;components.truncate(n);parents.pop();
+  }}}Ok(())
+ }
+ let mut out=vec![];visit(text,&heads,&options,0,&mut vec![],&mut vec![],&mut out,budget)?;
+ out.sort_by(|a,b|a.path_id.cmp(&b.path_id));if out.windows(2).any(|x|x[0].path_id==x[1].path_id){return Err("duplicate_component_path")};Ok(out)
+}
+
+#[derive(Clone)]
+struct ClassAt<'a>{pos:usize,class:&'a ComponentClass,lemma_sha:String}
+struct PathClasses<'a>{by_shape:BTreeMap<Shape,Vec<ClassAt<'a>>>,by_pos:Vec<BTreeMap<String,(&'a ComponentClass,Shape)>>}
+fn path_classes(path:&PathAlternative)->PathClasses<'_>{
+ let mut by_shape=BTreeMap::<Shape,Vec<ClassAt>>::new();let mut by_pos=Vec::new();
+ for (pos,cs) in path.components.iter().enumerate(){let mut here=BTreeMap::new();for r in cs{
+  let shape=Shape{upos:r.upos.clone(),xpos:r.xpos.clone(),feats:r.feats.clone()};
+  by_shape.entry(shape.clone()).or_default().push(ClassAt{pos,class:r,lemma_sha:digest(&r.lemma)});
+  here.insert(r.class_id.clone(),(r,shape));
+ }by_pos.push(here);}
+ PathClasses{by_shape,by_pos}
+}
+
+struct EntryRef<'a>{body:&'a FragmentBody,reusable:bool,star:Option<&'a StarEntry>}
+impl EntryRef<'_>{fn vertex_context(&self,i:usize)->&Context{self.star.map(|s|&s.contexts[i]).unwrap_or(&Context::Plain)}fn incoming_context(&self,i:usize)->&Context{self.star.and_then(|s|s.incoming_contexts[i].as_ref()).unwrap_or(&Context::Plain)}fn outbound_context(&self,i:usize,j:usize)->&Context{self.star.map(|s|&s.outbound_contexts[i][j]).unwrap_or(&Context::Plain)}}
+fn instantiate<'a>(catalog:&BTreeMap<String,EntryRef<'_>>,classes:&PathClasses<'a>,budget:&mut Budget<'_>)->Search<Vec<Placement>>{
+ let mut out=Vec::new();
+ for (fid,entry) in catalog{
+  budget.catalog_entry()?;
+  let b=entry.body;let mut choices=Vec::<Vec<&ClassAt>>::new();
+  for v in &b.vertices{
+   let Some(rs)=classes.by_shape.get(&v.shape) else{break};
+   let xs=rs.iter().filter(|r|&r.class.context==entry.vertex_context(v.vertex)&&match &v.lexical{Lexical::Literal{lemma_sha256}=>&r.lemma_sha==lemma_sha256,Lexical::Slot{..}=>true}).collect::<Vec<_>>();
+   if xs.is_empty(){break}choices.push(xs);
+  }
+  if choices.len()!=b.vertices.len(){continue}
+  fn map(fid:&str,b:&FragmentBody,reusable:bool,choices:&[Vec<&ClassAt<'_>>],selected:&mut Vec<(usize,String,String,bool)>,out:&mut Vec<Placement>,budget:&mut Budget<'_>)->Search<()>{
+   let i=selected.len();
+   if i==choices.len(){
+    budget.placement()?;
+    let m=selected.iter().map(|r|r.0).collect::<Vec<_>>();
+    let mut explicit=b.edges.iter().map(|e|(m[e.child],Parent::Edge{head:m[e.head],relation:e.relation.clone()})).collect::<Vec<_>>();
+    for v in &b.vertices{if matches!(&v.incoming,Incoming::Root{..}){explicit.push((m[v.vertex],Parent::Root));}}
+    explicit.sort();
+    out.push(Placement{instance:Instance{fragment_id:fid.into(),mapping:m,class_ids:selected.iter().map(|r|r.1.clone()).collect()},explicit_parents:explicit,admitting:reusable&&selected.iter().all(|r|r.3),protected:b.vertices.iter().any(|v|v.protected)});
+    return Ok(())
+   }
+   for r in &choices[i]{
+    // Rejected injectivity/order/slot trials also consume deterministic work.
+    budget.step()?;
+    if selected.iter().any(|p|p.0==r.pos){continue}
+    let mut ok=true;
+    for p in &b.order_pairs{
+     if p.after==i&&p.before<i{let a=selected[p.before].0;if !(a<r.pos&&(r.pos-a==1)==p.adjacent){ok=false;break}}
+     else if p.before==i&&p.after<i{let z=selected[p.after].0;if !(r.pos<z&&(z-r.pos==1)==p.adjacent){ok=false;break}}
+    }
+    if !ok{continue}
+    if let Lexical::Slot{slot}=&b.vertices[i].lexical{
+     if (0..i).any(|j|matches!(&b.vertices[j].lexical,Lexical::Slot{slot:s} if s==slot)&&selected[j].2!=r.lemma_sha){continue}
+    }
+    selected.push((r.pos,r.class.class_id.clone(),r.lemma_sha.clone(),r.class.admitted));
+    map(fid,b,reusable,choices,selected,out,budget)?;selected.pop();
+   }Ok(())
+  }
+  map(fid,b,entry.reusable,&choices,&mut Vec::new(),&mut out,budget)?;
+ }
+ out.sort_by(|a,b|a.instance.cmp(&b.instance));
+ // The quotient validates unique exact class IDs per span; the catalogue
+ // validates unique fragment IDs.
+ // Adjacent duplicate placements here thus indicate a malformed boundary, not
+ // additional evidence. They are deduplicated conservatively.
+ out.dedup_by(|a,b|a.instance==b.instance);
+ Ok(out)
+}
+
+fn partial_tree_ok(s:&State)->bool{
+ let n=s.parents.len();if s.parents.iter().filter(|p|matches!(p,Some(Parent::Root))).count()>1{return false}
+ for start in 0..n{let mut seen=BTreeSet::new();let mut i=start;while let Some(Parent::Edge{head,..})=&s.parents[i]{if *head>=n||!seen.insert(i){return false}i=*head;}}
+ true
+}
+fn join(s:&State,p:&Placement)->Option<State>{
+ let mut next=s.clone();
+ for (&pos,r) in p.instance.mapping.iter().zip(&p.instance.class_ids){match &next.class_ids[pos]{Some(old) if old!=r=>return None,Some(_)=>{},None=>next.class_ids[pos]=Some(r.clone())}}
+ for (pos,par) in &p.explicit_parents{match &next.parents[*pos]{Some(old) if old!=par=>return None,Some(_)=>{},None=>next.parents[*pos]=Some(par.clone())}}
+ partial_tree_ok(&next).then_some(next)
+}
+
+#[derive(Clone,Debug,PartialEq,Eq,PartialOrd,Ord)]
+struct PortShape{relation:String,shape:Shape,child_before_head:bool,adjacent:bool}
+fn relation_matches(p:&Parent,head:usize,relation:&str)->bool{matches!(p,Parent::Edge{head:h,relation:r} if *h==head&&r==relation)}
+
+/// Exact validation against a completed tree. This implementation computes
+/// actual child stars by subtracting explicit consumed edges, then compares
+/// the resulting multiset of omitted child ports, including multiplicity.
+fn compatible(p:&Placement,entry:&EntryRef<'_>,s:&State,pr:&PathClasses<'_>)->bool{
+ let b=entry.body;
+ let n=s.parents.len();let m=&p.instance.mapping;
+ if m.iter().zip(&p.instance.class_ids).any(|(&i,r)|s.class_ids[i].as_ref()!=Some(r)){return false}
+ for v in &b.vertices{
+  let pos=m[v.vertex];let par=s.parents[pos].as_ref().expect("complete tree");
+  match &v.incoming{
+   Incoming::Root{relation}=>if relation!="root"||par!=&Parent::Root{return false},
+   Incoming::Consumed{head_vertex,relation}=>if !relation_matches(par,m[*head_vertex],relation){return false},
+   Incoming::Open{relation,endpoint_shape,child_before_head,adjacent}=>{
+    let Parent::Edge{head,relation:actual}=par else{return false};
+    if actual!=relation||m.contains(head)||(pos<*head)!=*child_before_head||(pos.abs_diff(*head)==1)!=*adjacent{return false}
+    let Some((c,shape))=pr.by_pos[*head].get(s.class_ids[*head].as_ref().expect("complete class")) else{return false};if shape!=endpoint_shape||&c.context!=entry.incoming_context(v.vertex){return false}
+   }
+  }
+  let mut consumed=BTreeSet::new();
+  for e in b.edges.iter().filter(|e|e.head==v.vertex){let child=m[e.child];if !relation_matches(s.parents[child].as_ref().expect("complete tree"),pos,&e.relation){return false}consumed.insert(child);}
+  let mut actual=Vec::new();
+  for child in 0..n{if let Some(Parent::Edge{head,relation})=&s.parents[child]{if *head==pos&&!consumed.contains(&child){
+   if m.contains(&child){return false}
+   let Some((c,shape))=pr.by_pos[child].get(s.class_ids[child].as_ref().expect("complete class")) else{return false};
+   actual.push((PortShape{relation:relation.clone(),shape:shape.clone(),child_before_head:child<pos,adjacent:child.abs_diff(pos)==1},c.context.clone()));
+  }}}
+  let mut expected=v.outbound_open.iter().enumerate().map(|(j,x)|(PortShape{relation:x.relation.clone(),shape:x.endpoint_shape.clone(),child_before_head:x.child_before_head,adjacent:x.adjacent},entry.outbound_context(v.vertex,j).clone())).collect::<Vec<_>>();
+  actual.sort();expected.sort();if actual!=expected{return false}
+ }
+ true
+}
+
+fn cover(p:&Placement,tokens:&mut [bool],parents:&mut [bool]){for &pos in &p.instance.mapping{tokens[pos]=true}for (pos,_) in &p.explicit_parents{parents[*pos]=true}}
+fn finish(path:&PathAlternative,s:&State,placements:&[Placement],catalog:&BTreeMap<String,EntryRef<'_>>,pr:&PathClasses<'_>,budget:&mut Budget<'_>)->Search<Option<Candidate>>{
+ let n=path.components.len();let Some(root)=s.parents.iter().position(|p|p==&Some(Parent::Root)) else{return Ok(None)};
+ if !partial_tree_ok(s)||s.class_ids.iter().any(Option::is_none)||s.parents.iter().any(Option::is_none){return Ok(None)}
+ let mut all_t=vec![false;n];let mut all_p=all_t.clone();let mut proof_t=all_t.clone();let mut proof_p=all_t.clone();
+ let mut instances=Vec::new();let mut proof_instances=Vec::new();let mut protected=false;
+ for p in placements{budget.step()?;let b=&catalog[&p.instance.fragment_id];
+  if compatible(p,b,s,pr){
+   cover(p,&mut all_t,&mut all_p);instances.push(p.instance.clone());protected|=p.protected;
+   if p.admitting{cover(p,&mut proof_t,&mut proof_p);proof_instances.push(p.instance.clone())}
+  }
+ }
+ if !all_t.iter().chain(&all_p).all(|x|*x){return Ok(None)}
+ let tree=Tree{path_id:path.path_id.clone(),span_indices:(0..n).collect(),class_ids:s.class_ids.iter().map(|r|r.clone().expect("complete class")).collect(),root,edges:s.parents.iter().enumerate().filter_map(|(child,p)|match p{Some(Parent::Edge{head,relation})=>Some(TreeEdge{child,head:*head,relation:relation.clone()}),_=>None}).collect()};
+ let lexical_admitted=tree.class_ids.iter().enumerate().all(|(i,r)|pr.by_pos[i].get(r).is_some_and(|(x,_)|x.admitted));
+ let class_evidence=tree.class_ids.iter().enumerate().map(|(i,id)|{
+  let (class,_)=pr.by_pos[i].get(id).expect("class selected from this lexical path");
+  ClassEvidence{span_index:i,class_id:id.clone(),member_ids:class.member_ids.clone(),admitted_member_ids:class.admitted_member_ids.clone()}
+ }).collect::<Vec<_>>();
+ let candidate_id=format!("a9tc-{}",sha(&tree).map_err(|_|"tree_digest_error")?);
+ let member_refs=class_evidence.iter().map(|x|x.member_ids.len()+x.admitted_member_ids.len()).sum::<usize>();
+ budget.proof(instances.len()+proof_instances.len()+member_refs)?;
+ Ok(Some(Candidate{candidate_id,tree,instances,proof_instances,class_evidence,reusable_cover:proof_t.iter().chain(&proof_p).all(|x|*x),lexical_admitted,protected}))
+}
+
+/// Search joins explicit parent/root commitments from fragment instances.
+/// Ports are intentionally *not* commitments in the memoized partial state:
+/// no selected placement is accepted as evidence merely because it supplied
+/// an edge. At completion every candidate is recomputed against the full
+/// compatible-placement set and exact port closure. Thus merging two states
+/// with the same class_ids/parents loses no accepted proof or alternative.
+fn join_search(path:&PathAlternative,placements:&[Placement],catalog:&BTreeMap<String,EntryRef<'_>>,pr:&PathClasses<'_>,budget:&mut Budget<'_>,out:&mut BTreeMap<Tree,Candidate>)->Search<()>{
+ let n=path.components.len();let mut by_child=vec![Vec::<usize>::new();n];
+ for (j,p) in placements.iter().enumerate(){for &(child,_) in &p.explicit_parents{by_child[child].push(j)}}
+ if by_child.iter().any(Vec::is_empty){return Ok(())}
+ fn visit(path:&PathAlternative,placements:&[Placement],catalog:&BTreeMap<String,EntryRef<'_>>,pr:&PathClasses<'_>,by_child:&[Vec<usize>],s:State,seen:&mut BTreeSet<State>,budget:&mut Budget<'_>,out:&mut BTreeMap<Tree,Candidate>)->Search<()>{
+  budget.step()?;if !seen.insert(s.clone()){return Ok(())}
+  // Deterministic minimum available branching, no evidence score. Every
+  // possible placement for the chosen uncommitted parent is considered.
+  let next=s.parents.iter().enumerate().filter(|(_,p)|p.is_none()).min_by_key(|(i,_)|(by_child[*i].len(),*i)).map(|(i,_)|i);
+  if let Some(child)=next{
+   for &j in &by_child[child]{budget.step()?;if let Some(t)=join(&s,&placements[j]){visit(path,placements,catalog,pr,by_child,t,seen,budget,out)?}}
+  }else if let Some(c)=finish(path,&s,placements,catalog,pr,budget)?{
+   if !out.contains_key(&c.tree)&&out.len()>=budget.limits.max_candidates{return Err("complete_candidate_limit")}
+   out.insert(c.tree.clone(),c);
+  }Ok(())
+ }
+ visit(path,placements,catalog,pr,&by_child,State{class_ids:vec![None;n],parents:vec![None;n]},&mut BTreeSet::new(),budget,out)
+}
+
+/// The current contextual catalogue pins wrapper variant and ordinal but not
+/// relative same-parent-occurrence versus cross-parent constraints. Distinct
+/// variants cannot refer to one parent. Repeating an identical variant can;
+/// keep its typed trees as diagnostics but do not claim unique admission.
+fn repeated_wrapper_variant(path:&PathAlternative)->bool{
+ let mut seen=BTreeSet::new();path.choices.iter().filter(|x|matches!(x.alignment.as_str(),"exact_partition"|"virtual_replace_whole")).filter_map(|x|x.variant_id.as_ref()).any(|id|!seen.insert(id))
+}
+
+/// Pure composer. Runtime authenticates both catalogues and verifies the
+/// original lexical source before entering this method. No injected catalogue
+/// through the public runtime path. Strictly fixed budgets; a cap abort returns
+/// no apparently complete partial candidate set.
+pub(super) fn compose_finite(catalog:&FragmentCatalog,lattice:&A9sLattice,text:&str,wrapper_catalog:&WrapperCatalog,star_catalog:&StarCatalog,limits:&ComposeLimits)->Res<ComposeResult>{
+ if !limits.valid(){return Err("A9t composition resource limits outside declared bounds".into())}
+ let source_sha256=digest(text);
+ let mut result=ComposeResult{schema:SCHEMA.into(),status:"abstain_lexical_lattice".into(),complete_search:false,catalog_sha256:catalog.catalog_sha256.clone(),lattice_receipt_id:lattice.receipt_id.clone(),source_lattice_receipt_id:lattice.source_lattice_receipt_id.clone(),source_sha256:source_sha256.clone(),limits:limits.clone(),path_count:0,catalog_entries_examined:0,enumerated_instances:0,search_states:0,candidates:vec![],diagnostics:vec![],path_inventory:vec![],wrapper_catalog_sha256:sha(wrapper_catalog)?,star_catalog_sha256:sha(star_catalog)?};
+ if source_sha256!=lattice.text_sha256||lattice.schema!="idea-a9s-class-lattice-v1"||lattice.classic_weights||lattice.human_semantics_acquired||lattice.world_commitment||lattice.semantic_equivalence_claimed||lattice.sense_resolved{return Err("A9t composition source/class-lattice digest, schema or claim mismatch".into())}
+ let _partition=a9s_verify_partition(text,lattice)?;
+ if lattice.status!="lexical_class_lattice_candidates"{result.diagnostics.push(format!("lexical_lattice_status:{}",lattice.status));return Ok(result)}
+ if text.len()>MAX_SOURCE_BYTES||catalog.entries.len().saturating_add(star_catalog.entries.len())>MAX_CATALOG_ENTRIES||lattice.tokens.len()>MAX_SPANS||!lattice.fixed_class_cap_satisfied||lattice.tokens.iter().any(|t|t.classes.len()>limits.max_classes_per_span){result.status="abstain_resource_limit".into();result.diagnostics.push("input_catalog_or_lexical_class_lattice_limit".into());return Ok(result)}
+ let mut combined=BTreeMap::new();
+ for (id,e) in &catalog.entries{if !fragment_well_formed(&e.body){return Err("invalid plain catalogue fragment structure".into())}combined.insert(id.clone(),EntryRef{body:&e.body,reusable:e.support.reusable,star:None});}
+ for (id,e) in &star_catalog.entries{
+  let n=e.body.vertices.len();
+  if !fragment_well_formed(&e.body)||e.contexts.len()!=n||e.incoming_contexts.len()!=n||e.outbound_contexts.len()!=n||e.body.vertices.iter().enumerate().any(|(i,v)|e.outbound_contexts[i].len()!=v.outbound_open.len()||e.incoming_contexts[i].is_some()!=matches!(&v.incoming,Incoming::Open{..})){return Err("invalid contextual star catalogue fragment structure".into())}
+  if combined.insert(id.clone(),EntryRef{body:&e.body,reusable:e.support.reusable,star:Some(e)}).is_some(){return Err("plain and contextual fragment identity collision".into())}
+ }
+ let mut budget=Budget{limits,states:0,catalog_entries:0,instances:0,proof_edges:0};
+ let mut missing_cover=false;let mut unresolved=false;let mut weak_wrapper=false;let mut out=BTreeMap::new();
+ let run=(||->Search<()>{
+  let paths=source_paths(text,lattice,wrapper_catalog,&mut budget)?;result.path_count=paths.len();
+  if paths.is_empty(){unresolved=true;return Ok(())}
+  result.path_inventory=paths;
+  for path in &result.path_inventory{
+   if path.unresolved{unresolved=true;result.diagnostics.push(format!("{}:unresolved_component_path",path.path_id));continue}
+   if repeated_wrapper_variant(path){unresolved=true;result.diagnostics.push(format!("{}:repeated_wrapper_variant_unresolved_occurrence_contract",path.path_id));}
+   if path.components.iter().flatten().any(|c|matches!(&c.context,Context::Wrapper{..})&&!c.admitted){weak_wrapper=true;result.diagnostics.push(format!("{}:weak_wrapper_variant",path.path_id));}
+   if path.components.is_empty()||path.components.iter().any(|x|x.is_empty()){unresolved=true;continue}
+   let pr=path_classes(path);let placements=instantiate(&combined,&pr,&mut budget)?;
+   let mut parent_supported=vec![false;path.components.len()];for p in &placements{for(pos,_)in &p.explicit_parents{parent_supported[*pos]=true}}
+   let missing=parent_supported.iter().enumerate().filter_map(|(i,ok)|(!ok).then_some(i)).collect::<Vec<_>>();
+   let count_before=out.len();join_search(path,&placements,&combined,&pr,&mut budget,&mut out)?;
+   if out.len()==count_before{missing_cover=true;if !missing.is_empty(){result.diagnostics.push(format!("{}:missing_explicit_parent_or_root_evidence_at:{missing:?}",path.path_id));}else{result.diagnostics.push(format!("{}:no_complete_compatible_star_cover",path.path_id));}}
+  }Ok(())
+ })();
+ result.catalog_entries_examined=budget.catalog_entries;result.enumerated_instances=budget.instances;result.search_states=budget.states;
+ if let Err(reason)=run{result.status="abstain_resource_limit".into();result.path_inventory.clear();result.diagnostics.push(reason.into());return Ok(result)}
+ result.complete_search=true;result.candidates=out.into_values().collect();
+ result.status=if unresolved||weak_wrapper{"abstain_unresolved_component_path"}else if result.candidates.is_empty(){"abstain_no_complete_syntax"}else if missing_cover{"abstain_unresolved_star_path"}else if result.candidates.len()!=1{"abstain_ambiguous_syntax"}else if !result.candidates[0].reusable_cover||!result.candidates[0].lexical_admitted{"abstain_unadmitted_syntax"}else{"syntax_candidate_requires_independent_verification"}.into();
+ Ok(result)
+}
+#[cfg(test)]
+mod tests{
+ use super::*;
+ use super::super::a9r_catalog::{CatalogEntry,Edge,Vertex,OpenPort,OrderPair,Support};
+ use super::super::a9r_lattice::{A9rLattice,A9rReading,A9rToken};
+ use super::super::a9s_lattice::a9s_partition;
+ use super::super::a9t_wrapper::{ByteRange,Component,WrapperWitness};
+ use serde_json::{json,Value};
+ const TEXT:&str="VoDú yik";
+ fn seal(v:&impl Serialize,omit:&[&str],prefix:&str)->String{let mut j=serde_json::to_value(v).unwrap();for f in omit{j.as_object_mut().unwrap().remove(*f);}format!("{prefix}{}",sha(&j).unwrap())}
+ fn fixture_lattice()->A9sLattice{
+  let mut r=A9rReading{id:String::new(),start:6,end:9,surface:"yik".into(),lemma:"yik".into(),lemma_sha256:digest("yik"),upos:"VERB".into(),xpos:"VERB".into(),feats:BTreeMap::new(),provenance:"authored_test_only".into(),admitted:true,source_attested_exact_form:false,evidence:json!({"authored_test_only":true})};r.id=seal(&r,&["id"],"a9r-read-");
+  let t=|start,end,readings|A9rToken{start,end,text:TEXT[start..end].into(),kind:"word".into(),orthographic:true,readings,wrappers:vec![],morphology:json!({"status":"not_attempted","reason":"authored_test_only"})};
+  let mut l=A9rLattice{schema:"idea-a9r-raw-lexical-lattice-v1".into(),status:"lexical_lattice_candidates".into(),text_sha256:digest(TEXT),source_artifact_sha256:Some(digest("authored A9t source pin")),tokens:vec![t(0,5,vec![]),t(6,9,vec![r])],diagnostics:vec![],receipt_id:String::new(),classic_weights:false,human_semantics_acquired:false,world_commitment:false};
+  l.receipt_id=seal(&l,&["receipt_id"],"a9r-lattice-");let replay:Value=json!({"status":"verified_exact_lexical_lattice_receipt","receipt_id":l.receipt_id,"text_sha256":l.text_sha256,"source_artifact_sha256":l.source_artifact_sha256,"exact_source_replay_verified":true,"complete_lattice":true,"world_commitment":false,"human_semantics_acquired":false});a9s_partition(TEXT,l,replay).unwrap()
+ }
+ fn comp(form:&str,lemma:&str,upos:&str)->Component{Component{form:form.into(),lemma:lemma.into(),upos:upos.into(),xpos:upos.into(),feats:"_".into()}}
+ fn variant(virtual_component:bool,reusable:bool)->WrapperVariant{
+  let mut v=WrapperVariant{id:String::new(),kind:"wrapper".into(),surface:"VoDú".into(),components:vec![comp(if virtual_component{"Voa"}else{"Vo"},"vo","ADJ"),comp("Dú","du","NOUN")],alignment:if virtual_component{Alignment::VirtualReplaceWhole}else{Alignment::ExactPartition{ranges:vec![ByteRange{start:0,end:2},ByteRange{start:2,end:5}]}},witnesses:vec![],reusable};
+  v.id=seal(&v,&["id","witnesses","reusable"],"");
+  for i in 0..if reusable{2}else{1}{let h=|s:&str|digest(&format!("{s}-{i}-{}",v.id));let mut w=WrapperWitness{id:String::new(),group:h("authored group"),sentence_id_sha256:h("authored sentence ID"),sentence_sha256:h("authored sentence"),block_sha256:h("authored block"),parent_row_sha256:h("authored parent"),span:ByteRange{start:0,end:5},component_rows:vec![h("authored component one"),h("authored component two")],component_ids:vec![1,2],complete_tree_sha256:h("authored tree")};w.id=seal(&w,&["id"],"");v.witnesses.push(w);}
+  v.witnesses.sort_by(|a,b|a.id.cmp(&b.id));v.verify_witnesses().unwrap();v
+ }
+ fn wc(mut variants:Vec<WrapperVariant>)->WrapperCatalog{variants.sort_by(|a,b|a.id.cmp(&b.id));WrapperCatalog{schema:"idea-a9t-wrapper-catalog-v1".into(),source_sha256:super::super::a9t_wrapper::SOURCE_SHA.into(),license_sha256:super::super::a9t_wrapper::LICENSE_SHA.into(),prereg_sha256:super::super::a9t_wrapper::PREREG_SHA.into(),variants}}
+ fn shape(upos:&str)->Shape{Shape{upos:upos.into(),xpos:upos.into(),feats:BTreeMap::new()}}
+ fn vert(i:usize,lemma:&str,upos:&str,incoming:Incoming,outbound_open:Vec<OpenPort>)->Vertex{Vertex{vertex:i,shape:shape(upos),lexical:Lexical::Literal{lemma_sha256:digest(lemma)},protected:upos=="VERB",incoming,outbound_state:if outbound_open.is_empty(){"closed_complete_basic_star".into()}else{"open".into()},outbound_open}}
+ fn support(reusable:bool)->Support{Support{document_count:if reusable{2}else{1},witness_count:if reusable{2}else{1},slots:BTreeMap::new(),reusable}}
+ fn body(v:Vec<Vertex>,rel:&str)->FragmentBody{FragmentBody{kind:"edge".into(),vertices:v,edges:vec![Edge{child:0,head:1,relation:rel.into()}],order_pairs:vec![OrderPair{before:0,after:1,adjacent:true}],abstraction:"literal".into(),scope:"unresolved".into(),semantic_claim:false,complete_basic_stars_only:true}}
+ fn bodies()->(FragmentBody,FragmentBody){(body(vec![vert(0,"vo","ADJ",Incoming::Consumed{head_vertex:1,relation:"amod".into()},vec![]),vert(1,"du","NOUN",Incoming::Open{relation:"nsubj".into(),endpoint_shape:shape("VERB"),child_before_head:true,adjacent:true},vec![])],"amod"),body(vec![vert(0,"du","NOUN",Incoming::Consumed{head_vertex:1,relation:"nsubj".into()},vec![OpenPort{state:"open".into(),relation:"amod".into(),endpoint_shape:shape("ADJ"),child_before_head:true,adjacent:true}]),vert(1,"yik","VERB",Incoming::Root{relation:"root".into()},vec![])],"nsubj"))}
+ fn base_catalog()->FragmentCatalog{let (a,b)=bodies();FragmentCatalog{catalog_sha256:digest("authored plain catalogue"),aggregate_sha256:digest("authored plain aggregate"),receipt_sha256:digest("authored plain receipt"),entries:[("authored-plain-left".into(),CatalogEntry{body:a,support:support(true),witness_sha256:vec![digest("authored plain left")]}),("authored-plain-right".into(),CatalogEntry{body:b,support:support(true),witness_sha256:vec![digest("authored plain right")]})].into_iter().collect()}}
+ fn contexts(v:&WrapperVariant)->(Context,Context){let virt=matches!(&v.alignment,Alignment::VirtualReplaceWhole);(Context::Wrapper{variant_id:v.id.clone(),ordinal:0,arity:2,virtual_component:virt},Context::Wrapper{variant_id:v.id.clone(),ordinal:1,arity:2,virtual_component:virt})}
+ fn stars(v:&WrapperVariant)->StarCatalog{let (a,b)=bodies();let (x,y)=contexts(v);let e1=StarEntry{body:a,support:support(true),witness_sha256:vec![digest("authored contextual left")],contexts:vec![x.clone(),y.clone()],incoming_contexts:vec![None,Some(Context::Plain)],outbound_contexts:vec![vec![],vec![]]};let e2=StarEntry{body:b,support:support(true),witness_sha256:vec![digest("authored contextual right")],contexts:vec![y,Context::Plain],incoming_contexts:vec![None,None],outbound_contexts:vec![vec![x],vec![]]};StarCatalog{catalog_sha256:digest("authored context catalogue"),entries:[("authored-context-left".into(),e1),("authored-context-right".into(),e2)].into_iter().collect()}}
+ fn run(w:&WrapperCatalog,s:&StarCatalog)->ComposeResult{compose_finite(&base_catalog(),&fixture_lattice(),TEXT,w,s,&ComposeLimits::default()).unwrap()}
+ #[test]fn complete_contextual_star_cover_not_plain_reuse(){let v=variant(false,true);let r=run(&wc(vec![v.clone()]),&stars(&v));assert_eq!(r.status,"syntax_candidate_requires_independent_verification");assert_eq!(r.candidates.len(),1);let c=&r.candidates[0];assert_eq!(c.tree.span_indices,vec![0,1,2]);assert_eq!(c.instances.len(),2);assert!(c.instances.iter().all(|i|i.fragment_id.starts_with("authored-context")));assert!(c.reusable_cover&&c.lexical_admitted);assert_eq!(r.path_inventory[0].choices[0].ownership[1].raw_end,Some(5));}
+ #[test]fn virtual_parent_replacement_consumes_once_and_no_fake_ranges(){let v=variant(true,true);let r=run(&wc(vec![v.clone()]),&stars(&v));assert_eq!(r.status,"abstain_unresolved_component_path");assert_eq!(r.candidates.len(),1);assert!(!r.candidates[0].lexical_admitted&&!r.candidates[0].reusable_cover);let p=&r.path_inventory[0].choices[0];assert_eq!(p.alignment,"virtual_replace_whole");assert_eq!((p.start,p.end),(0,5));assert!(p.ownership.iter().all(|o|o.virtual_component&&o.raw_start.is_none()&&o.raw_end.is_none()));}
+ #[test]fn port_context_and_explicit_edge_cannot_be_fabricated(){let v=variant(false,true);let w=wc(vec![v.clone()]);let mut s=stars(&v);s.entries.get_mut("authored-context-right").unwrap().outbound_contexts[0][0]=Context::Plain;assert_eq!(run(&w,&s).status,"abstain_no_complete_syntax");let mut s=stars(&v);s.entries.remove("authored-context-left");assert_eq!(run(&w,&s).status,"abstain_no_complete_syntax");}
+ #[test]fn weak_competing_wrapper_and_missing_context_abstain(){let v=variant(false,true);let w=wc(vec![v.clone(),variant(true,false)]);let r=run(&w,&stars(&v));assert_eq!(r.path_inventory.len(),2);assert_eq!(r.candidates.len(),1);assert_eq!(r.status,"abstain_unresolved_component_path");let mut s=stars(&v);s.entries.clear();let r=run(&wc(vec![v]),&s);assert_eq!(r.status,"abstain_no_complete_syntax");}
+ #[test]fn proof_cap_refuses_no_partial_path_or_tree(){let v=variant(false,true);let r=compose_finite(&base_catalog(),&fixture_lattice(),TEXT,&wc(vec![v.clone()]),&stars(&v),&ComposeLimits{max_proof_edges:2,..ComposeLimits::default()}).unwrap();assert_eq!(r.status,"abstain_resource_limit");assert!(!r.complete_search&&r.candidates.is_empty()&&r.path_inventory.is_empty());}
+ #[test]fn unmatched_upstream_wrapper_is_not_silently_removed(){
+  let v=variant(false,true);let mut raw=fixture_lattice().source_lattice;
+  let mut w=json!({"start":0,"end":5,"surface":"VoDú","reusable":false,"admitted":false,"exact_component_alignment":false,"components":[{"form":"voZ","reading":{"lemma":"voZ","upos":"ADJ","xpos":"ADJ","feats":{}}},{"form":"Dú","reading":{"lemma":"du","upos":"NOUN","xpos":"NOUN","feats":{}}}]});w["id"]=json!(seal(&w,&["id"],"a9r-wrapper-"));let id=w["id"].as_str().unwrap().to_string();raw.tokens[0].wrappers.push(w);
+  raw.receipt_id=seal(&raw,&["receipt_id"],"a9r-lattice-");let replay=json!({"status":"verified_exact_lexical_lattice_receipt","receipt_id":raw.receipt_id,"text_sha256":raw.text_sha256,"source_artifact_sha256":raw.source_artifact_sha256,"exact_source_replay_verified":true,"complete_lattice":true,"world_commitment":false,"human_semantics_acquired":false});let l=a9s_partition(TEXT,raw,replay).unwrap();
+  let r=compose_finite(&base_catalog(),&l,TEXT,&wc(vec![v.clone()]),&stars(&v),&ComposeLimits::default()).unwrap();assert_eq!(r.status,"abstain_unresolved_component_path");assert_eq!(r.path_inventory.len(),2);assert_eq!(r.candidates.len(),1);let unresolved=r.path_inventory.iter().find(|p|p.unresolved).unwrap();assert_eq!(unresolved.choices[0].upstream_wrapper_ids,vec![id]);}
+
+ #[test]fn repeated_identical_wrapper_variant_requires_occurrence_contract(){let v=variant(false,true);let r=run(&wc(vec![v.clone()]),&stars(&v));let mut p=r.path_inventory[0].clone();assert!(!repeated_wrapper_variant(&p));let mut second=p.choices[0].clone();second.start=10;second.end=15;second.span_index=2;p.choices.push(second);assert!(repeated_wrapper_variant(&p));p.choices.last_mut().unwrap().variant_id=Some(digest("authored distinct wrapper variant"));assert!(!repeated_wrapper_variant(&p));}
+
+}
