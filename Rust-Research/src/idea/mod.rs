@@ -9,6 +9,7 @@ mod lexicon_model;
 mod ewt_lexicon;
 mod role_prior;
 mod roleset_metadata;
+mod verbnet_prior;
 mod snapshot;
 mod a7b_decoder;
 mod a7f_role_decoder;
