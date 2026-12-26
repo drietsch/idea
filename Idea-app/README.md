@@ -149,3 +149,7 @@ Separate [stable-identity event regression](a9z-identity-followup/ACTUAL-RESULTS
 ## Fresh synthetic runtime fast-start graph
 
 The [fresh synthetic runtime seed](snapshots/fresh-synthetic-runtime-v1/README.md) contains 1,343 freshly acquired authored synthetic records, independently audited source and evidence closure, five current temporal policy roots, and executable mathematical procedures. All G1/G2 finite and observed semantics gates passed, and 64 actual A10/A10b smoke requests plus exact ZIP-only cold restore passed. This lightweight graph is separate from the older v7j lexical/WordNet starter and from the private full research graph. [Download the reviewed ZIP](snapshots/fresh-synthetic-runtime-v1/idea-fresh-synthetic-runtime-seed.zip). No human English competence is claimed.
+
+## Licensed English source qualification: FOLIO then SQuALL
+
+[FOLIO v0 qualification result](A11-FOLIO-QUALIFICATION-RESULT.md): official CC BY-SA 4.0 validation file was verified privately. All 127 structurally readable cases matched earlier recorded text exposure and 77 failed the frozen annotation contract; no candidate inference, accuracy score or training was performed. The source remains a possible explicitly training-only resource with the official validation reserved. [SQuALL prospective table evidence gate](a10-human-licensed-source-research/PROSPECTIVE-TABLE-GATE.md) is the follow-on, with source-specific rights, table-group novelty and independently executable gold still required.
