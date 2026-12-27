@@ -92,6 +92,7 @@ mod a14_dialogue_intent;
 mod a15_relative_semantics;
 mod a16_frame_acquisition;
 mod a16_frame_relative;
+mod a16_persisted_frame;
 #[cfg(test)]
 mod a12_finite_tests;
 pub use a10b_service::A10bSession;
