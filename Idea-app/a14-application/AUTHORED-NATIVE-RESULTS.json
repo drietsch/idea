@@ -1,0 +1,96 @@
+{
+  "authored_only": true,
+  "human_competence_certified": false,
+  "authored_cases": {
+    "before_true": {
+      "status": "conditional_intent_candidates",
+      "candidates": 1,
+      "context_complete": true,
+      "referent_scope_open": true,
+      "proof_cells": 1
+    },
+    "before_boundary_false": {
+      "status": "conditional_intent_candidates",
+      "candidates": 1,
+      "context_complete": true,
+      "referent_scope_open": true,
+      "proof_cells": 1
+    },
+    "instead_revision": {
+      "status": "conditional_intent_candidates",
+      "candidates": 2,
+      "context_complete": true,
+      "referent_scope_open": true,
+      "proof_cells": 0
+    },
+    "open_cross_product": {
+      "status": "conditional_intent_candidates",
+      "candidates": 4,
+      "context_complete": true,
+      "referent_scope_open": true,
+      "proof_cells": 0
+    },
+    "unknown_relative_date": {
+      "status": "abstain_unsupported_or_unresolved_current",
+      "candidates": 0,
+      "context_complete": false,
+      "referent_scope_open": false,
+      "proof_cells": 0
+    },
+    "open_without_antecedent": {
+      "status": "abstain_unsupported_or_unresolved_current",
+      "candidates": 0,
+      "context_complete": false,
+      "referent_scope_open": true,
+      "proof_cells": 0
+    },
+    "historical_unresolved_check": {
+      "status": "conditional_intent_candidates",
+      "candidates": 1,
+      "context_complete": false,
+      "referent_scope_open": true,
+      "proof_cells": 0
+    },
+    "historical_open_date": {
+      "status": "conditional_intent_candidates",
+      "candidates": 1,
+      "context_complete": false,
+      "referent_scope_open": true,
+      "proof_cells": 0
+    },
+    "prior_assistant_no_authority": {
+      "status": "abstain_unsupported_or_unresolved_current",
+      "candidates": 0,
+      "context_complete": false,
+      "referent_scope_open": true,
+      "proof_cells": 0
+    },
+    "unsupported_target_no_action": {
+      "status": "abstain_unsupported_or_unresolved_current",
+      "candidates": 0,
+      "context_complete": false,
+      "referent_scope_open": false,
+      "proof_cells": 0
+    },
+    "invalid_gregorian": {
+      "status": "abstain_unsupported_or_unresolved_current",
+      "candidates": 0,
+      "context_complete": false,
+      "referent_scope_open": false,
+      "proof_cells": 0
+    },
+    "state_budget": {
+      "status": "unknown_resource_limit",
+      "candidates": 0,
+      "context_complete": false,
+      "referent_scope_open": true,
+      "proof_cells": 0
+    }
+  },
+  "replays_verified": 12,
+  "restored_graph_propose_replay_verified": true,
+  "restored_graph_files_unchanged": 19,
+  "fresh_graph_files_unchanged": 1,
+  "transport_and_replay_negative_controls": 10,
+  "generic_writable_service_refused": true
+}

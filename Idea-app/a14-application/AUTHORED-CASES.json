@@ -1,0 +1,151 @@
+[
+  {
+    "id": "before_true",
+    "prefix": [
+      [
+        "user",
+        "Plan a révïew before 2027-01-05."
+      ]
+    ],
+    "target": "Check 2027-01-04.",
+    "expected": "true"
+  },
+  {
+    "id": "before_boundary_false",
+    "prefix": [
+      [
+        "user",
+        "Plan a review before 2027-01-05."
+      ]
+    ],
+    "target": "Check 2027-01-05.",
+    "expected": "false"
+  },
+  {
+    "id": "instead_revision",
+    "prefix": [
+      [
+        "user",
+        "Plan a review before 2027-01-05."
+      ],
+      [
+        "user",
+        "Also after 2027-01-02."
+      ]
+    ],
+    "target": "Instead on 2027-01-04.",
+    "expected": "revision_two"
+  },
+  {
+    "id": "open_cross_product",
+    "prefix": [
+      [
+        "user",
+        "Plan a review before 2027-01-05."
+      ],
+      [
+        "user",
+        "Plan a workshop on 2027-01-08."
+      ]
+    ],
+    "target": "Also after that date.",
+    "expected": "open_four"
+  },
+  {
+    "id": "unknown_relative_date",
+    "prefix": [],
+    "target": "Plan a review before tomorrow.",
+    "expected": "abstain"
+  },
+  {
+    "id": "open_without_antecedent",
+    "prefix": [],
+    "target": "Check that date.",
+    "expected": "open_zero"
+  },
+  {
+    "id": "historical_unresolved_check",
+    "prefix": [
+      [
+        "user",
+        "Check 2027-01-03."
+      ]
+    ],
+    "target": "Plan a review on 2027-01-05.",
+    "expected": "incomplete_open"
+  },
+  {
+    "id": "historical_open_date",
+    "prefix": [
+      [
+        "user",
+        "Plan a review on 2027-01-05."
+      ],
+      [
+        "user",
+        "Check that date."
+      ]
+    ],
+    "target": "Plan a workshop on 2027-01-08.",
+    "expected": "incomplete_open"
+  },
+  {
+    "id": "prior_assistant_no_authority",
+    "prefix": [
+      [
+        "assistant",
+        "Plan a review on 2027-01-05."
+      ]
+    ],
+    "target": "Check 2027-01-05.",
+    "expected": "open_zero"
+  },
+  {
+    "id": "unsupported_target_no_action",
+    "prefix": [
+      [
+        "user",
+        "Plan a review on 2027-01-05."
+      ]
+    ],
+    "target": "Actually cancel the meeting.",
+    "expected": "abstain"
+  },
+  {
+    "id": "invalid_gregorian",
+    "prefix": [],
+    "target": "Plan a review on 2027-02-29.",
+    "expected": "abstain"
+  },
+  {
+    "id": "state_budget",
+    "prefix": [
+      [
+        "user",
+        "Plan a review on 2027-01-05."
+      ],
+      [
+        "user",
+        "Plan a workshop on 2027-01-06."
+      ],
+      [
+        "user",
+        "Plan a demo on 2027-01-07."
+      ],
+      [
+        "user",
+        "Check 2027-01-08."
+      ],
+      [
+        "user",
+        "Check 2027-01-09."
+      ],
+      [
+        "user",
+        "Check 2027-01-10."
+      ]
+    ],
+    "target": "Also before that date.",
+    "expected": "resource"
+  }
+]

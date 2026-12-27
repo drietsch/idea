@@ -88,6 +88,7 @@ mod a12_role_core;
 mod a12_role_store;
 mod a12_raw_core;
 mod a12_raw_store;
+mod a14_dialogue_intent;
 #[cfg(test)]
 mod a12_finite_tests;
 pub use a10b_service::A10bSession;
