@@ -1,0 +1,32 @@
+{
+  "assets": [
+    {
+      "compressed_bytes": 501519765,
+      "filename": "wikidata-20261223-lexemes.json.bz2",
+      "listed_modified": "23-Dec-2026 03:52",
+      "md5": "bf33010491b712af1f520e9109d9f245",
+      "selection": "preferred",
+      "sha1": "1549cc18a5aa4afa870f6076511b01e871e9c437"
+    },
+    {
+      "compressed_bytes": 679008014,
+      "filename": "wikidata-20261223-lexemes.json.gz",
+      "listed_modified": "23-Dec-2026 03:51",
+      "md5": "be3e7df25c07cb460f20a059b8ce91df",
+      "selection": "alternate only if separately frozen",
+      "sha1": "38d3ad3f349e7af4f5a6f4e1b1e0918967fdee76"
+    }
+  ],
+  "data_body_fetched": false,
+  "direct_index_http": "timeout; official web indexed directory and checksum listings observed",
+  "edition": "20261223",
+  "future_verified_sha256": "not yet computed; only after separately authorized exact pinned artifact fetch",
+  "notes": "Do not use mutable latest symlink or mix dumps; official MD5/SHA1 are integrity checks not cryptographic authorship proof; data not acquired.",
+  "official_checksum_manifest_sha256": "not supplied; exact lines from official metadata view only",
+  "official_dump_data_grant": "CC0-1.0, Wikidata structured Lexeme namespace; separate non-structured/third-party rights",
+  "official_language_scope": "English Q1860",
+  "official_md5_manifest": "https://dumps.wikimedia.org/wikidatawiki/entities/20261223/wikidata-20261223-md5sums.txt",
+  "official_sha1_manifest": "https://dumps.wikimedia.org/wikidatawiki/entities/20261223/wikidata-20261223-sha1sums.txt",
+  "schema": "idea-wikidata-lexemes-prospective-asset-metadata-v1",
+  "source_index": "https://dumps.wikimedia.org/wikidatawiki/entities/20261223/"
+}

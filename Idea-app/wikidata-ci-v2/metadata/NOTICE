@@ -1,0 +1,14 @@
+# Official data scope and version notices (metadata only)
+
+- [Wikidata:Licensing](https://www.wikidata.org/wiki/Wikidata:Licensing): “All structured data (i.e. the main, Property, Lexeme, and EntitySchema namespaces) is released into the public domain under Creative Commons Zero.” The same page distinguishes contributor rights and possible third-party/database-right claims. CC0 is not a warrant of provenance for every imported text.
+- [Wikidata:Database download](https://www.wikidata.org/wiki/Wikidata:Database_download): distinguishes structured-data CC0 from text in other namespaces under attribution/share-alike and media with separate licenses; archive use including commercial and offline is permitted. [Data access](https://www.wikidata.org/wiki/Wikidata:Data_access): CC0, voluntary attribution still recommended; do not imply endorsement.
+- [WikibaseLexeme data model](https://www.mediawiki.org/wiki/Extension:WikibaseLexeme/Data_Model): lexeme entities, lexical category/language, lemmata; form representations and grammatical features; distinct senses and statements. Sources, ranks and qualifiers are scoped, not truth certification.
+- [Lexeme language documentation](https://www.wikidata.org/wiki/Wikidata:Lexicographical_data/Documentation/Lexeme_languages): English language Q1860 / en. [English modeling](https://www.wikidata.org/wiki/Wikidata:Lexicographical_data/Documentation/Languages/en/modeling): distinguishes English lexical categories, grammatical forms, and external dictionary identifiers. Those external identifiers confer no license to copy referenced dictionary content.
+- [Official dated archive listing](https://dumps.wikimedia.org/wikidatawiki/entities/20261223/) and exact [MD5](https://dumps.wikimedia.org/wikidatawiki/entities/20261223/wikidata-20261223-md5sums.txt) / [SHA1](https://dumps.wikimedia.org/wikidatawiki/entities/20261223/wikidata-20261223-sha1sums.txt) manifests. Exact metadata lines for lexeme JSON compressed assets below. The full-dataset or truthy dumps are not authorized.
+
+| Exact filename | Compressed bytes | MD5 | SHA1 |
+|---|---:|---|---|
+| wikidata-20261223-lexemes.json.bz2 | 501519765 | bf33010491b712af1f520e9109d9f245 | 1549cc18a5aa4afa870f6076511b01e871e9c437 |
+| wikidata-20261223-lexemes.json.gz | 679008014 | be3e7df25c07cb460f20a059b8ce91df | 38d3ad3f349e7af4f5a6f4e1b1e0918967fdee76 |
+
+These source metadata lines were read from official web document listings; direct terminal directory request timed out. No dump asset, actual lexeme entity, example file or dictionary fetched. The source checksums are publisher-declared and unverified against bytes until separate acquisition authorization.

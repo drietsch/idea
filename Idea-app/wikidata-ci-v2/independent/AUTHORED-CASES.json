@@ -1,0 +1,862 @@
+[
+  {
+    "case": "baseline",
+    "expected_v1_disposition": "candidate",
+    "expected_v1_reason_subset": [],
+    "expected_v2_disposition": "candidate",
+    "expected_v2_lemma_tags": [
+      "en"
+    ],
+    "note": "",
+    "record": {
+      "claims": {},
+      "forms": [],
+      "id": "L990000000000101",
+      "language": "Q1860",
+      "lemmas": {
+        "en": {
+          "language": "en",
+          "value": "zelvix"
+        }
+      },
+      "lexicalCategory": "Q99000000000001",
+      "senses": [],
+      "type": "lexeme"
+    }
+  },
+  {
+    "case": "full_metadata",
+    "expected_v1_disposition": "held",
+    "expected_v1_reason_subset": [
+      "unknown_field",
+      "record_schema_or_identity"
+    ],
+    "expected_v2_disposition": "candidate",
+    "expected_v2_lemma_tags": [
+      "en"
+    ],
+    "note": "",
+    "record": {
+      "claims": {},
+      "forms": [],
+      "id": "L990000000000102",
+      "language": "Q1860",
+      "lemmas": {
+        "en": {
+          "language": "en",
+          "value": "zelvix"
+        }
+      },
+      "lexicalCategory": "Q99000000000001",
+      "ns": 146,
+      "pageid": 990001,
+      "senses": [],
+      "title": "Lexeme:L990000000000102",
+      "type": "lexeme"
+    }
+  },
+  {
+    "case": "optional_pageid",
+    "expected_v1_disposition": "held",
+    "expected_v1_reason_subset": [
+      "unknown_field",
+      "record_schema_or_identity"
+    ],
+    "expected_v2_disposition": "candidate",
+    "expected_v2_lemma_tags": [
+      "en"
+    ],
+    "note": "",
+    "record": {
+      "claims": {},
+      "forms": [],
+      "id": "L990000000000103",
+      "language": "Q1860",
+      "lemmas": {
+        "en": {
+          "language": "en",
+          "value": "zelvix"
+        }
+      },
+      "lexicalCategory": "Q99000000000001",
+      "pageid": 990001,
+      "senses": [],
+      "type": "lexeme"
+    }
+  },
+  {
+    "case": "optional_ns",
+    "expected_v1_disposition": "held",
+    "expected_v1_reason_subset": [
+      "unknown_field",
+      "record_schema_or_identity"
+    ],
+    "expected_v2_disposition": "candidate",
+    "expected_v2_lemma_tags": [
+      "en"
+    ],
+    "note": "",
+    "record": {
+      "claims": {},
+      "forms": [],
+      "id": "L990000000000104",
+      "language": "Q1860",
+      "lemmas": {
+        "en": {
+          "language": "en",
+          "value": "zelvix"
+        }
+      },
+      "lexicalCategory": "Q99000000000001",
+      "ns": 146,
+      "senses": [],
+      "type": "lexeme"
+    }
+  },
+  {
+    "case": "optional_title",
+    "expected_v1_disposition": "held",
+    "expected_v1_reason_subset": [
+      "unknown_field",
+      "record_schema_or_identity"
+    ],
+    "expected_v2_disposition": "candidate",
+    "expected_v2_lemma_tags": [
+      "en"
+    ],
+    "note": "",
+    "record": {
+      "claims": {},
+      "forms": [],
+      "id": "L990000000000105",
+      "language": "Q1860",
+      "lemmas": {
+        "en": {
+          "language": "en",
+          "value": "zelvix"
+        }
+      },
+      "lexicalCategory": "Q99000000000001",
+      "senses": [],
+      "title": "Lexeme:L990000000000105",
+      "type": "lexeme"
+    }
+  },
+  {
+    "case": "lowercase_en-gb",
+    "expected_v1_disposition": "held",
+    "expected_v1_reason_subset": [
+      "unsupported_tag",
+      "record_schema_or_identity"
+    ],
+    "expected_v2_disposition": "candidate",
+    "expected_v2_lemma_tags": [
+      "en-gb"
+    ],
+    "note": "",
+    "record": {
+      "claims": {},
+      "forms": [],
+      "id": "L990000000000106",
+      "language": "Q1860",
+      "lemmas": {
+        "en-gb": {
+          "language": "en-gb",
+          "value": "zelvix"
+        }
+      },
+      "lexicalCategory": "Q99000000000001",
+      "senses": [],
+      "type": "lexeme"
+    }
+  },
+  {
+    "case": "lowercase_en-ca",
+    "expected_v1_disposition": "held",
+    "expected_v1_reason_subset": [
+      "unsupported_tag",
+      "record_schema_or_identity"
+    ],
+    "expected_v2_disposition": "candidate",
+    "expected_v2_lemma_tags": [
+      "en-ca"
+    ],
+    "note": "",
+    "record": {
+      "claims": {},
+      "forms": [],
+      "id": "L990000000000107",
+      "language": "Q1860",
+      "lemmas": {
+        "en-ca": {
+          "language": "en-ca",
+          "value": "zelvix"
+        }
+      },
+      "lexicalCategory": "Q99000000000001",
+      "senses": [],
+      "type": "lexeme"
+    }
+  },
+  {
+    "case": "lowercase_en-us",
+    "expected_v1_disposition": "held",
+    "expected_v1_reason_subset": [
+      "unsupported_tag",
+      "record_schema_or_identity"
+    ],
+    "expected_v2_disposition": "candidate",
+    "expected_v2_lemma_tags": [
+      "en-us"
+    ],
+    "note": "",
+    "record": {
+      "claims": {},
+      "forms": [],
+      "id": "L990000000000108",
+      "language": "Q1860",
+      "lemmas": {
+        "en-us": {
+          "language": "en-us",
+          "value": "zelvix"
+        }
+      },
+      "lexicalCategory": "Q99000000000001",
+      "senses": [],
+      "type": "lexeme"
+    }
+  },
+  {
+    "case": "lowercase_en-au",
+    "expected_v1_disposition": "held",
+    "expected_v1_reason_subset": [
+      "unsupported_tag",
+      "record_schema_or_identity"
+    ],
+    "expected_v2_disposition": "candidate",
+    "expected_v2_lemma_tags": [
+      "en-au"
+    ],
+    "note": "",
+    "record": {
+      "claims": {},
+      "forms": [],
+      "id": "L990000000000109",
+      "language": "Q1860",
+      "lemmas": {
+        "en-au": {
+          "language": "en-au",
+          "value": "zelvix"
+        }
+      },
+      "lexicalCategory": "Q99000000000001",
+      "senses": [],
+      "type": "lexeme"
+    }
+  },
+  {
+    "case": "lowercase_en-nz",
+    "expected_v1_disposition": "held",
+    "expected_v1_reason_subset": [
+      "unsupported_tag",
+      "record_schema_or_identity"
+    ],
+    "expected_v2_disposition": "candidate",
+    "expected_v2_lemma_tags": [
+      "en-nz"
+    ],
+    "note": "",
+    "record": {
+      "claims": {},
+      "forms": [],
+      "id": "L990000000000110",
+      "language": "Q1860",
+      "lemmas": {
+        "en-nz": {
+          "language": "en-nz",
+          "value": "zelvix"
+        }
+      },
+      "lexicalCategory": "Q99000000000001",
+      "senses": [],
+      "type": "lexeme"
+    }
+  },
+  {
+    "case": "lowercase_en-ie",
+    "expected_v1_disposition": "held",
+    "expected_v1_reason_subset": [
+      "unsupported_tag",
+      "record_schema_or_identity"
+    ],
+    "expected_v2_disposition": "candidate",
+    "expected_v2_lemma_tags": [
+      "en-ie"
+    ],
+    "note": "",
+    "record": {
+      "claims": {},
+      "forms": [],
+      "id": "L990000000000111",
+      "language": "Q1860",
+      "lemmas": {
+        "en-ie": {
+          "language": "en-ie",
+          "value": "zelvix"
+        }
+      },
+      "lexicalCategory": "Q99000000000001",
+      "senses": [],
+      "type": "lexeme"
+    }
+  },
+  {
+    "case": "lowercase_en-za",
+    "expected_v1_disposition": "held",
+    "expected_v1_reason_subset": [
+      "unsupported_tag",
+      "record_schema_or_identity"
+    ],
+    "expected_v2_disposition": "candidate",
+    "expected_v2_lemma_tags": [
+      "en-za"
+    ],
+    "note": "",
+    "record": {
+      "claims": {},
+      "forms": [],
+      "id": "L990000000000112",
+      "language": "Q1860",
+      "lemmas": {
+        "en-za": {
+          "language": "en-za",
+          "value": "zelvix"
+        }
+      },
+      "lexicalCategory": "Q99000000000001",
+      "senses": [],
+      "type": "lexeme"
+    }
+  },
+  {
+    "case": "preserve_distinct_variant_case",
+    "expected_v1_disposition": "candidate",
+    "expected_v1_reason_subset": [
+      "unsupported_tag"
+    ],
+    "expected_v2_disposition": "candidate",
+    "expected_v2_lemma_tags": [
+      "en-GB",
+      "en-gb"
+    ],
+    "note": "never merge alternatives",
+    "record": {
+      "claims": {},
+      "forms": [],
+      "id": "L990000000000113",
+      "language": "Q1860",
+      "lemmas": {
+        "en-GB": {
+          "language": "en-GB",
+          "value": "zelvix"
+        },
+        "en-gb": {
+          "language": "en-gb",
+          "value": "zelvik"
+        }
+      },
+      "lexicalCategory": "Q99000000000001",
+      "senses": [],
+      "type": "lexeme"
+    }
+  },
+  {
+    "case": "variant_language_mismatch",
+    "expected_v1_disposition": "held",
+    "expected_v1_reason_subset": [
+      "invalid_variant",
+      "record_schema_or_identity"
+    ],
+    "expected_v2_disposition": "held",
+    "expected_v2_lemma_tags": [],
+    "note": "",
+    "record": {
+      "claims": {},
+      "forms": [],
+      "id": "L990000000000114",
+      "language": "Q1860",
+      "lemmas": {
+        "en-gb": {
+          "language": "en-GB",
+          "value": "zelvix"
+        }
+      },
+      "lexicalCategory": "Q99000000000001",
+      "senses": [],
+      "type": "lexeme"
+    }
+  },
+  {
+    "case": "unsupported_tag",
+    "expected_v1_disposition": "held",
+    "expected_v1_reason_subset": [
+      "unsupported_tag",
+      "record_schema_or_identity"
+    ],
+    "expected_v2_disposition": "held",
+    "expected_v2_lemma_tags": [],
+    "note": "",
+    "record": {
+      "claims": {},
+      "forms": [],
+      "id": "L990000000000115",
+      "language": "Q1860",
+      "lemmas": {
+        "en-xx": {
+          "language": "en-xx",
+          "value": "zelvix"
+        }
+      },
+      "lexicalCategory": "Q99000000000001",
+      "senses": [],
+      "type": "lexeme"
+    }
+  },
+  {
+    "case": "metadata_plus_unknown",
+    "expected_v1_disposition": "held",
+    "expected_v1_reason_subset": [
+      "unknown_field",
+      "record_schema_or_identity"
+    ],
+    "expected_v2_disposition": "held",
+    "expected_v2_lemma_tags": [],
+    "note": "",
+    "record": {
+      "claims": {},
+      "forms": [],
+      "id": "L990000000000116",
+      "language": "Q1860",
+      "lemmas": {
+        "en": {
+          "language": "en",
+          "value": "zelvix"
+        }
+      },
+      "lexicalCategory": "Q99000000000001",
+      "ns": 146,
+      "otherOpaque": "should_hold",
+      "pageid": 990001,
+      "senses": [],
+      "title": "Lexeme:L990000000000116",
+      "type": "lexeme"
+    }
+  },
+  {
+    "case": "invalid_metadata_pageid_16",
+    "expected_v1_disposition": "held",
+    "expected_v1_reason_subset": [
+      "unknown_field",
+      "record_schema_or_identity"
+    ],
+    "expected_v2_disposition": "held",
+    "expected_v2_lemma_tags": [],
+    "note": "",
+    "record": {
+      "claims": {},
+      "forms": [],
+      "id": "L990000000000117",
+      "language": "Q1860",
+      "lemmas": {
+        "en": {
+          "language": "en",
+          "value": "zelvix"
+        }
+      },
+      "lexicalCategory": "Q99000000000001",
+      "pageid": true,
+      "senses": [],
+      "type": "lexeme"
+    }
+  },
+  {
+    "case": "invalid_metadata_pageid_17",
+    "expected_v1_disposition": "held",
+    "expected_v1_reason_subset": [
+      "unknown_field",
+      "record_schema_or_identity"
+    ],
+    "expected_v2_disposition": "held",
+    "expected_v2_lemma_tags": [],
+    "note": "",
+    "record": {
+      "claims": {},
+      "forms": [],
+      "id": "L990000000000118",
+      "language": "Q1860",
+      "lemmas": {
+        "en": {
+          "language": "en",
+          "value": "zelvix"
+        }
+      },
+      "lexicalCategory": "Q99000000000001",
+      "pageid": 0,
+      "senses": [],
+      "type": "lexeme"
+    }
+  },
+  {
+    "case": "invalid_metadata_pageid_18",
+    "expected_v1_disposition": "held",
+    "expected_v1_reason_subset": [
+      "unknown_field",
+      "record_schema_or_identity"
+    ],
+    "expected_v2_disposition": "held",
+    "expected_v2_lemma_tags": [],
+    "note": "",
+    "record": {
+      "claims": {},
+      "forms": [],
+      "id": "L990000000000119",
+      "language": "Q1860",
+      "lemmas": {
+        "en": {
+          "language": "en",
+          "value": "zelvix"
+        }
+      },
+      "lexicalCategory": "Q99000000000001",
+      "pageid": 18446744073709551616,
+      "senses": [],
+      "type": "lexeme"
+    }
+  },
+  {
+    "case": "invalid_metadata_ns_19",
+    "expected_v1_disposition": "held",
+    "expected_v1_reason_subset": [
+      "unknown_field",
+      "record_schema_or_identity"
+    ],
+    "expected_v2_disposition": "held",
+    "expected_v2_lemma_tags": [],
+    "note": "",
+    "record": {
+      "claims": {},
+      "forms": [],
+      "id": "L990000000000120",
+      "language": "Q1860",
+      "lemmas": {
+        "en": {
+          "language": "en",
+          "value": "zelvix"
+        }
+      },
+      "lexicalCategory": "Q99000000000001",
+      "ns": 0,
+      "senses": [],
+      "type": "lexeme"
+    }
+  },
+  {
+    "case": "invalid_metadata_ns_20",
+    "expected_v1_disposition": "held",
+    "expected_v1_reason_subset": [
+      "unknown_field",
+      "record_schema_or_identity"
+    ],
+    "expected_v2_disposition": "held",
+    "expected_v2_lemma_tags": [],
+    "note": "",
+    "record": {
+      "claims": {},
+      "forms": [],
+      "id": "L990000000000121",
+      "language": "Q1860",
+      "lemmas": {
+        "en": {
+          "language": "en",
+          "value": "zelvix"
+        }
+      },
+      "lexicalCategory": "Q99000000000001",
+      "ns": true,
+      "senses": [],
+      "type": "lexeme"
+    }
+  },
+  {
+    "case": "invalid_metadata_title_21",
+    "expected_v1_disposition": "held",
+    "expected_v1_reason_subset": [
+      "unknown_field",
+      "record_schema_or_identity"
+    ],
+    "expected_v2_disposition": "held",
+    "expected_v2_lemma_tags": [],
+    "note": "",
+    "record": {
+      "claims": {},
+      "forms": [],
+      "id": "L990000000000122",
+      "language": "Q1860",
+      "lemmas": {
+        "en": {
+          "language": "en",
+          "value": "zelvix"
+        }
+      },
+      "lexicalCategory": "Q99000000000001",
+      "senses": [],
+      "title": "Lexeme:L99000000000999",
+      "type": "lexeme"
+    }
+  },
+  {
+    "case": "invalid_metadata_title_22",
+    "expected_v1_disposition": "held",
+    "expected_v1_reason_subset": [
+      "unknown_field",
+      "record_schema_or_identity"
+    ],
+    "expected_v2_disposition": "held",
+    "expected_v2_lemma_tags": [],
+    "note": "",
+    "record": {
+      "claims": {},
+      "forms": [],
+      "id": "L990000000000123",
+      "language": "Q1860",
+      "lemmas": {
+        "en": {
+          "language": "en",
+          "value": "zelvix"
+        }
+      },
+      "lexicalCategory": "Q99000000000001",
+      "senses": [],
+      "title": "https://invalid.example/opaque",
+      "type": "lexeme"
+    }
+  },
+  {
+    "case": "storage_counters",
+    "expected_v1_disposition": "held",
+    "expected_v1_reason_subset": [
+      "unknown_field",
+      "record_schema_or_identity"
+    ],
+    "expected_v2_disposition": "held",
+    "expected_v2_lemma_tags": [],
+    "note": "",
+    "record": {
+      "claims": {},
+      "forms": [],
+      "id": "L990000000000124",
+      "language": "Q1860",
+      "lemmas": {
+        "en": {
+          "language": "en",
+          "value": "zelvix"
+        }
+      },
+      "lexicalCategory": "Q99000000000001",
+      "nextFormId": 2,
+      "nextSenseId": 3,
+      "senses": [],
+      "type": "lexeme"
+    }
+  },
+  {
+    "case": "excluded_claim_and_gloss",
+    "expected_v1_disposition": "held",
+    "expected_v1_reason_subset": [
+      "unknown_field",
+      "excluded_claims",
+      "excluded_glosses"
+    ],
+    "expected_v2_disposition": "candidate",
+    "expected_v2_lemma_tags": [
+      "en"
+    ],
+    "note": "V2 projection must not contain excluded nonce strings",
+    "record": {
+      "claims": {
+        "Q99000000000002": [
+          {
+            "opaque": "EXCLUDED-NONCE-CLAIM-STRING"
+          }
+        ]
+      },
+      "forms": [],
+      "id": "L990000000000125",
+      "language": "Q1860",
+      "lemmas": {
+        "en": {
+          "language": "en",
+          "value": "zelvix"
+        }
+      },
+      "lexicalCategory": "Q99000000000001",
+      "ns": 146,
+      "pageid": 990001,
+      "senses": [
+        {
+          "claims": {},
+          "glosses": {
+            "en": {
+              "language": "en",
+              "value": "EXCLUDED-NONCE-GLOSS-STRING"
+            }
+          },
+          "id": "L990000000000125-S1"
+        }
+      ],
+      "title": "Lexeme:L990000000000125",
+      "type": "lexeme"
+    }
+  },
+  {
+    "case": "empty_feature_form_held",
+    "expected_v1_disposition": "candidate",
+    "expected_v1_reason_subset": [
+      "empty_feature_list",
+      "invalid_form"
+    ],
+    "expected_v2_disposition": "candidate",
+    "expected_v2_lemma_tags": [
+      "en"
+    ],
+    "note": "V2 root candidate with zero admitted forms, retained hold evidence",
+    "record": {
+      "claims": {},
+      "forms": [
+        {
+          "claims": {},
+          "grammaticalFeatures": [],
+          "id": "L990000000000126-F1",
+          "representations": {
+            "en": {
+              "language": "en",
+              "value": "zelvixa"
+            }
+          }
+        }
+      ],
+      "id": "L990000000000126",
+      "language": "Q1860",
+      "lemmas": {
+        "en": {
+          "language": "en",
+          "value": "zelvix"
+        }
+      },
+      "lexicalCategory": "Q99000000000001",
+      "senses": [],
+      "type": "lexeme"
+    }
+  },
+  {
+    "case": "phrase_held",
+    "expected_v1_disposition": "held",
+    "expected_v1_reason_subset": [
+      "held_lexical_token",
+      "record_schema_or_identity"
+    ],
+    "expected_v2_disposition": "held",
+    "expected_v2_lemma_tags": [],
+    "note": "",
+    "record": {
+      "claims": {},
+      "forms": [],
+      "id": "L990000000000127",
+      "language": "Q1860",
+      "lemmas": {
+        "en": {
+          "language": "en",
+          "value": "zelvix gromp"
+        }
+      },
+      "lexicalCategory": "Q99000000000001",
+      "senses": [],
+      "type": "lexeme"
+    }
+  },
+  {
+    "case": "non_english",
+    "expected_v1_disposition": "non_english",
+    "expected_v1_reason_subset": [
+      "non_english"
+    ],
+    "expected_v2_disposition": "non_english",
+    "expected_v2_lemma_tags": [],
+    "note": "",
+    "record": {
+      "claims": {},
+      "forms": [],
+      "id": "L990000000000128",
+      "language": "Q99000000000003",
+      "lemmas": {
+        "en": {
+          "language": "en",
+          "value": "zelvix"
+        }
+      },
+      "lexicalCategory": "Q99000000000001",
+      "senses": [],
+      "type": "lexeme"
+    }
+  },
+  {
+    "case": "duplicate_english",
+    "expected_v1_disposition": "duplicate_identity",
+    "expected_v1_reason_subset": [
+      "duplicate_identity"
+    ],
+    "expected_v2_disposition": "duplicate_identity",
+    "expected_v2_lemma_tags": [],
+    "note": "",
+    "record": {
+      "claims": {},
+      "forms": [],
+      "id": "L990000000000129",
+      "language": "Q1860",
+      "lemmas": {
+        "en": {
+          "language": "en",
+          "value": "zelvix"
+        }
+      },
+      "lexicalCategory": "Q99000000000001",
+      "senses": [],
+      "type": "lexeme"
+    }
+  },
+  {
+    "case": "duplicate_nonenglish",
+    "expected_v1_disposition": "duplicate_identity",
+    "expected_v1_reason_subset": [
+      "duplicate_identity"
+    ],
+    "expected_v2_disposition": "duplicate_identity",
+    "expected_v2_lemma_tags": [],
+    "note": "",
+    "record": {
+      "claims": {},
+      "forms": [],
+      "id": "L990000000000129",
+      "language": "Q99000000000003",
+      "lemmas": {
+        "en": {
+          "language": "en",
+          "value": "zelvix"
+        }
+      },
+      "lexicalCategory": "Q99000000000001",
+      "senses": [],
+      "type": "lexeme"
+    }
+  }
+]
