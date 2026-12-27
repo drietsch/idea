@@ -137,8 +137,19 @@ impl A9wDiagnostic{
   if serde_json::to_vec(&v)?.len()>MAX_RECEIPT_BYTES-100{let mut b=Self::owner_base(text,"abstain_application_receipt_limit");b["receipt_byte_limit"]=json!(MAX_RECEIPT_BYTES);return seal(b)}
   seal(v)
  }
- fn evaluate_owner_closure(&self,text:&str)->Res<Value>{
-  use super::{a9w_relevance::diagnose_selected,a9w_relevance_verify::verify_relevance_selected,a13b_owner_join::close_selected};
+ fn owner_bound_mode(text:&str,mut v:Value,measured:bool,indexed:bool)->Res<Value>{
+  if !measured{return Self::owner_bound(text,v)}
+  v["schema"]=json!(if indexed{"idea-a13c-actual-owner-closure-indexed-v1"}else{"idea-a13c-actual-owner-closure-measure-v1"});v["search_algorithm_changed"]=json!(indexed);
+  if indexed{v["exact_necessary_filter_only"]=json!(true);v["complete_complement_verified"]=json!(v["closure"]["complete_complement_verified"]==true);}
+  if serde_json::to_vec(&v)?.len()>MAX_RECEIPT_BYTES-100{
+   let mut b=Self::owner_base(text,"abstain_application_receipt_limit");b["schema"]=json!(if indexed{"idea-a13c-actual-owner-closure-indexed-v1"}else{"idea-a13c-actual-owner-closure-measure-v1"});
+   b["search_algorithm_changed"]=json!(indexed);if indexed{b["exact_necessary_filter_only"]=json!(true);b["complete_complement_verified"]=json!(false);}b["receipt_byte_limit"]=json!(MAX_RECEIPT_BYTES);return seal(b)
+  }
+  seal(v)
+ }
+ fn evaluate_owner_closure(&self,text:&str)->Res<Value>{self.evaluate_owner_closure_mode(text,false,false)}
+ fn evaluate_owner_closure_mode(&self,text:&str,measured:bool,indexed:bool)->Res<Value>{
+  use super::{a9w_relevance::diagnose_selected,a9w_relevance_verify::verify_relevance_selected,a13b_owner_join::{close_selected,close_selected_measured,close_selected_indexed}};
   let mut v=Self::owner_base(text,"abstain_no_complete_path_inventory");v["directory_evidence"]=self.evidence();
   let lattice=self.store.a9s_lexical_lattice(text)?;
   let partition=super::a9s_lattice::a9s_verify_partition(text,&lattice)?;
@@ -146,21 +157,23 @@ impl A9wDiagnostic{
   v["class_partition_verification"]=partition;v["lexical_lattice_sha256"]=json!(sha(&lattice)?);
   v["producer_path_receipt_sha256"]=json!(sha(&paths.producer)?);v["independent_path_receipt_sha256"]=json!(sha(&paths.independent)?);
   v["path_count"]=json!(paths.paths.len());v["complete_independent_path_inventory"]=json!(paths.complete);v["path_inventory_unresolved"]=json!(paths.unresolved);
-  if !paths.complete||paths.unresolved{return Self::owner_bound(text,v)}
+  if !paths.complete||paths.unresolved{return Self::owner_bound_mode(text,v,measured,indexed)}
   let (selection,producer_ids)=match diagnose_selected(&self.catalog,&self.context,&self.index,&paths.paths){
-   Ok(x)=>x,Err(_)=>{v["status"]=json!("abstain_relevance_producer_refused");return Self::owner_bound(text,v)}
+   Ok(x)=>x,Err(_)=>{v["status"]=json!("abstain_relevance_producer_refused");return Self::owner_bound_mode(text,v,measured,indexed)}
   };
   let (verified,independent_ids)=match verify_relevance_selected(&self.catalog,&self.context,&self.index,&paths.paths,&selection){
-   Ok(x)=>x,Err(_)=>{v["status"]=json!("abstain_independent_relevance_refused");return Self::owner_bound(text,v)}
+   Ok(x)=>x,Err(_)=>{v["status"]=json!("abstain_independent_relevance_refused");return Self::owner_bound_mode(text,v,measured,indexed)}
   };
   v["relevance"]=serde_json::to_value(&selection)?;v["independent_relevance"]=verified.clone();
-  if verified["complete_omission_necessity_verified"]!=true{v["status"]=json!("abstain_incomplete_omission_proof");return Self::owner_bound(text,v)}
-  let closure=close_selected(&self.catalog,&self.context,&paths.paths,&selection,&producer_ids,&independent_ids,&paths.producer,&paths.independent)?;
+  if verified["complete_omission_necessity_verified"]!=true{v["status"]=json!("abstain_incomplete_omission_proof");return Self::owner_bound_mode(text,v,measured,indexed)}
+  let closure=if indexed{close_selected_indexed(&self.catalog,&self.context,&paths.paths,&selection,&producer_ids,&independent_ids,&paths.producer,&paths.independent)?}
+   else if measured{close_selected_measured(&self.catalog,&self.context,&paths.paths,&selection,&producer_ids,&independent_ids,&paths.producer,&paths.independent)?}
+   else{close_selected(&self.catalog,&self.context,&paths.paths,&selection,&producer_ids,&independent_ids,&paths.producer,&paths.independent)?};
   v["status"]=closure["status"].clone();v["placement_closure_verified"]=closure["placement_closure_verified"].clone();
   v["complete_candidate_set_verified"]=closure["complete_candidate_set_verified"].clone();
   v["candidate_count"]=closure["candidate_count"].clone();
   v["closure"]=closure;
-  Self::owner_bound(text,v)
+  Self::owner_bound_mode(text,v,measured,indexed)
  }
  pub fn owner_closure_propose(&mut self,text:&str)->Res<Value>{
   self.check()?;let result=self.evaluate_owner_closure(text);self.check()?;result
@@ -172,6 +185,29 @@ impl A9wDiagnostic{
    Ok(json!({"schema":"idea-a13b-owner-closure-replay-v1","status":"verified_exact_current_owner_closure","receipt_sha256":current["receipt_sha256"],
      "proposal_status":current["status"],"placement_closure_verified":current["placement_closure_verified"],
      "syntax_candidate_admitted":false,"new_catalog_admitted":false,"human_semantics_acquired":false,"world_commitment":false}))
+  })();self.check()?;result
+ }
+ /// Stage attribution only. Separate schema/replay; the exact historical
+ /// A13b diagnostic continues to return its original receipts.
+ pub fn owner_closure_measure(&mut self,text:&str)->Res<Value>{
+  self.check()?;let result=self.evaluate_owner_closure_mode(text,true,false);self.check()?;result
+ }
+ pub fn owner_closure_measure_replay(&mut self,text:&str,receipt:Value)->Res<Value>{
+  require(serde_json::to_vec(&receipt)?.len()<=MAX_RECEIPT_BYTES,"A13c measured replay byte cap")?;
+  self.check()?;let result=(||->Res<Value>{
+   let current=self.evaluate_owner_closure_mode(text,true,false)?;require(current==receipt,"A13c exact measured closure receipt mismatch")?;
+   Ok(json!({"schema":"idea-a13c-owner-closure-measure-replay-v1","status":"verified_exact_current_measured_owner_closure","receipt_sha256":current["receipt_sha256"],"proposal_status":current["status"],"placement_closure_verified":current["placement_closure_verified"],"search_algorithm_changed":false,"syntax_candidate_admitted":false,"new_catalog_admitted":false,"human_semantics_acquired":false,"world_commitment":false}))
+  })();self.check()?;result
+ }
+ /// Independently checked exact necessary complement before the full
+ /// producer matcher; original measured and legacy endpoints remain exact.
+ pub fn owner_closure_indexed(&mut self,text:&str)->Res<Value>{
+  self.check()?;let result=self.evaluate_owner_closure_mode(text,true,true);self.check()?;result
+ }
+ pub fn owner_closure_indexed_replay(&mut self,text:&str,receipt:Value)->Res<Value>{
+  require(serde_json::to_vec(&receipt)?.len()<=MAX_RECEIPT_BYTES,"A13c indexed replay byte cap")?;
+  self.check()?;let result=(||->Res<Value>{let current=self.evaluate_owner_closure_mode(text,true,true)?;require(current==receipt,"A13c exact indexed closure receipt mismatch")?;
+   Ok(json!({"schema":"idea-a13c-owner-closure-indexed-replay-v1","status":"verified_exact_current_indexed_owner_closure","receipt_sha256":current["receipt_sha256"],"proposal_status":current["status"],"placement_closure_verified":current["placement_closure_verified"],"search_algorithm_changed":true,"complete_complement_verified":current["complete_complement_verified"],"syntax_candidate_admitted":false,"new_catalog_admitted":false,"human_semantics_acquired":false,"world_commitment":false}))
   })();self.check()?;result
  }
  pub fn close(self)->Res<()>{self.store.close()}

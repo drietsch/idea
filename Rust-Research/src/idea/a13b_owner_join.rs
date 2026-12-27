@@ -9,6 +9,7 @@ use super::a9u_compose::{ComposeLimits,PathAlternative,ComponentClass,Tree,TreeE
 use super::a9t_star::{Context,StarEntry};
 use super::a9v_owner_partition::{OwnerPartition,OwnerRole,OwnerGroup,match_complete_placement};
 use super::a9w_relevance::{ContextDirectory,ContextEntry,RelevanceReceipt};
+use super::a13c_obligation_index::{PlacementObligations,CompleteTree,ObligationIndex,Work,direct_verify};
 use serde::Serialize;
 use serde_json::{Value,json};
 use std::collections::{BTreeMap,BTreeSet};
@@ -18,14 +19,41 @@ const MAX_WORK:usize=8_000_000;
 const MAX_RECEIPT_BYTES:usize=3*1024*1024;
 type Stop=Result<(),String>;
 fn need(ok:bool,msg:&str)->Stop{if ok{Ok(())}else{Err(format!("invalid:{msg}"))}}
+#[derive(Clone,Copy)]
+enum StateStage{Placement,Domain,ProducerEnter,ProducerTrial,ProducerMatcher,CheckerLexical,CheckerParent}
+#[derive(Clone,Debug,Default,Serialize,PartialEq,Eq)]
+struct StageCounts{
+ path_inventory_states:usize,placement_option_trials:usize,domain_commitment_trials:usize,
+ producer_parent_search_entries:usize,producer_parent_option_trials:usize,producer_full_matcher_trials:usize,
+ checker_lexical_search_entries:usize,checker_parent_search_entries:usize,
+ // Independently bounded structural-work diagnostics, not extra search states.
+ checker_full_matcher_trials:usize,
+}
+impl StageCounts{
+ fn state_sum(&self)->usize{self.path_inventory_states+self.placement_option_trials+self.domain_commitment_trials+self.producer_parent_search_entries+self.producer_parent_option_trials+self.producer_full_matcher_trials+self.checker_lexical_search_entries+self.checker_parent_search_entries}
+}
+#[derive(Clone,Debug,Default,Serialize,PartialEq,Eq)]
+struct ComplementCounts{verified_trees:usize,selected_obligations:usize,omitted_obligations:usize,index_work:usize,independent_scan_work:usize}
 #[derive(Clone,Debug,Default,Serialize,PartialEq,Eq)]
 pub(super) struct Counts{
  states:usize,instances:usize,body_examinations:usize,proof_refs:usize,structural_work:usize,candidates:usize,
+ // Legacy A13b exact receipt schema and values are unchanged.
+ #[serde(skip_serializing_if="Option::is_none")]
+ stage_counts:Option<StageCounts>,
+ #[serde(skip_serializing_if="Option::is_none")]
+ complement_counts:Option<ComplementCounts>,
 }
 struct Meter{limits:ComposeLimits,counts:Counts}
 impl Meter{
  fn add(x:&mut usize,n:usize,cap:usize,label:&str)->Stop{let next=x.checked_add(n).ok_or("invalid:counter_overflow")?;if next>cap{return Err(format!("resource:{label}"))}*x=next;Ok(())}
- fn state(&mut self)->Stop{Self::add(&mut self.counts.states,1,self.limits.max_states,"search_state_limit")}
+ fn state(&mut self,stage:StateStage)->Stop{
+  Self::add(&mut self.counts.states,1,self.limits.max_states,"search_state_limit")?;
+  if let Some(s)=self.counts.stage_counts.as_mut(){let v=match stage{
+   StateStage::Placement=>&mut s.placement_option_trials,StateStage::Domain=>&mut s.domain_commitment_trials,
+   StateStage::ProducerEnter=>&mut s.producer_parent_search_entries,StateStage::ProducerTrial=>&mut s.producer_parent_option_trials,
+   StateStage::ProducerMatcher=>&mut s.producer_full_matcher_trials,StateStage::CheckerLexical=>&mut s.checker_lexical_search_entries,StateStage::CheckerParent=>&mut s.checker_parent_search_entries};*v+=1;}
+  Ok(())
+ }
  fn instance(&mut self)->Stop{Self::add(&mut self.counts.instances,1,self.limits.max_instances,"fragment_instance_limit")}
  fn examination(&mut self)->Stop{Self::add(&mut self.counts.body_examinations,1,MAX_EXAMINATIONS,"catalogue_examination_limit")}
  fn proof(&mut self,n:usize)->Stop{Self::add(&mut self.counts.proof_refs,n,self.limits.max_proof_edges,"proof_reference_limit")}
@@ -77,7 +105,7 @@ fn placements_producer(d:&Directory,ids:&[String],path:&PathAlternative,m:&mut M
  fn rec(e:Entry<'_>,id:&str,opts:&[Vec<(usize,String)>],map:&mut Vec<usize>,cs:&mut Vec<String>,out:&mut Vec<Instance>,m:&mut Meter)->Stop{
   m.work(1)?;let i=map.len();
   if i==opts.len(){m.instance()?;out.push(Instance{fragment_id:id.into(),mapping:map.clone(),class_ids:cs.clone()});return Ok(())}
-  for (p,c) in &opts[i]{m.state()?;m.work(1)?;if map.last().is_some_and(|x|*x>=*p){continue}map.push(*p);
+  for (p,c) in &opts[i]{m.state(StateStage::Placement)?;m.work(1)?;if map.last().is_some_and(|x|*x>=*p){continue}map.push(*p);
    if admissible_order(e.body,map){cs.push(c.clone());rec(e,id,opts,map,cs,out,m)?;cs.pop();}map.pop();
   }Ok(())
  }
@@ -128,8 +156,8 @@ struct Parent{child_class:String,head:Option<(usize,String)>,relation:String}
 fn domains(d:&Directory,p:&[Instance],n:usize,m:&mut Meter)->Result<Vec<BTreeSet<Parent>>,String>{
  let mut ds=vec![BTreeSet::new();n];
  for i in p{let e=d.entry(&i.fragment_id)?;
-  for v in &e.body.vertices{m.state()?;m.work(1)?;if let Incoming::Root{relation}=&v.incoming{ds[i.mapping[v.vertex]].insert(Parent{child_class:i.class_ids[v.vertex].clone(),head:None,relation:relation.clone()});}}
-  for a in &e.body.edges{m.state()?;m.work(1)?;ds[i.mapping[a.child]].insert(Parent{child_class:i.class_ids[a.child].clone(),head:Some((i.mapping[a.head],i.class_ids[a.head].clone())),relation:a.relation.clone()});}
+  for v in &e.body.vertices{m.state(StateStage::Domain)?;m.work(1)?;if let Incoming::Root{relation}=&v.incoming{ds[i.mapping[v.vertex]].insert(Parent{child_class:i.class_ids[v.vertex].clone(),head:None,relation:relation.clone()});}}
+  for a in &e.body.edges{m.state(StateStage::Domain)?;m.work(1)?;ds[i.mapping[a.child]].insert(Parent{child_class:i.class_ids[a.child].clone(),head:Some((i.mapping[a.head],i.class_ids[a.head].clone())),relation:a.relation.clone()});}
  }Ok(ds)
 }
 fn class<'a>(path:&'a PathAlternative,i:usize,id:&str)->Result<&'a ComponentClass,String>{
@@ -224,6 +252,61 @@ impl Cover{
  }
  fn complete(&self,n:usize)->bool{self.vertices.len()==n&&self.heads.len()==n}
 }
+/// Source producer and independent checker build exact obligation rows from
+/// separate full placement inventories and distinct edge/vertex representations.
+/// No open port is a parent obligation, and weak rows remain in the universe.
+fn obligations(d:&Directory,instances:&[Instance],checker:bool,m:&mut Meter)->Result<Vec<PlacementObligations>,String>{
+ let mut out=Vec::new();
+ for i in instances{let e=d.entry(&i.fragment_id)?;let k=i.mapping.len();m.work(1+4*k+e.body.edges.len())?;
+  need(e.body.vertices.len()==k&&i.class_ids.len()==k,"obligation mapping cardinality")?;
+  let mut explicit=vec![None;k];
+  for (v,x) in e.body.vertices.iter().enumerate(){need(x.vertex==v,"invalid obligation vertex")?;
+   match &x.incoming{Incoming::Root{relation}=>explicit[v]=Some((None,relation.clone())),
+    Incoming::Consumed{head_vertex,relation} if checker=>{need(*head_vertex<k,"invalid consumed head")?;explicit[v]=Some((Some(i.mapping[*head_vertex]),relation.clone()));},_=>{}}
+  }
+  if !checker{for a in &e.body.edges{need(a.child<k&&a.head<k&&explicit[a.child].is_none(),"invalid explicit edge obligation")?;explicit[a.child]=Some((Some(i.mapping[a.head]),a.relation.clone()));}}
+  out.push(PlacementObligations{mapping:i.mapping.clone(),classes:i.class_ids.clone(),explicit});
+ }
+ Ok(out)
+}
+/// Both independent complement checking and index operations draw on the
+/// same producer structural-work budget. All charged work remains counted
+/// even when an operation refuses, and no new budget is introduced.
+fn index_work<T>(m:&mut Meter,independent:bool,f:impl FnOnce(&mut Work)->Result<T,String>)->Result<T,String>{
+ let remaining=MAX_WORK.checked_sub(m.counts.structural_work).ok_or("invalid:work meter overflow")?;
+ if remaining==0{return Err("resource:structural_work_limit".into())}
+ let mut w=Work::new(remaining)?;let result=f(&mut w);let used=w.used();m.work(used)?;
+ let stats=m.counts.complement_counts.as_mut().ok_or("invalid:missing complement meter")?;
+ if independent{stats.independent_scan_work+=used}else{stats.index_work+=used};result
+}
+struct IndexedPath{index:ObligationIndex,independent:Vec<PlacementObligations>,chain:String,trees:usize,selected:usize,omitted:usize}
+impl IndexedPath{
+ fn new(d:&Directory,a:&[Instance],b:&[Instance],n:usize,m:&mut Meter)->Result<Self,String>{
+  let raw=obligations(d,a,false,m)?;let independent=obligations(d,b,true,m)?;
+  m.work(raw.iter().chain(&independent).map(|p|1+3*p.mapping.len()).sum::<usize>())?;
+  need(raw==independent,"independent obligation inventories disagree")?;
+  // Account for inventory serialization before building its index seal.
+  m.work(raw.iter().map(|p|1+3*p.mapping.len()).sum::<usize>())?;
+  let index=index_work(m,false,|w|ObligationIndex::build(n,&raw,w))?;
+  m.work(a.iter().map(|p|2+3*p.mapping.len()).sum::<usize>())?;
+  Ok(Self{index,independent,chain:sha(&("idea-a13c-exact-complement-chain-v1",a)).map_err(|e|format!("invalid:{e}"))?,trees:0,selected:0,omitted:0})
+ }
+ fn filter(&mut self,tree:&Tree,m:&mut Meter)->Result<Vec<usize>,String>{
+  let n=tree.class_ids.len();m.work(n*n+2*n)?;let p=parent_vector(tree,n)?;
+  let complete=CompleteTree{classes:tree.class_ids.clone(),parents:p.iter().map(|x|x.as_ref().map(|(h,_)|*h)).collect(),relations:p.iter().map(|x|x.as_ref().map(|(_,r)|r.clone()).unwrap_or_else(||"root".into())).collect()};
+  // The frozen core's index work and direct all-row independent scan are
+  // further charged for complete inventory/digest and receipt construction.
+  m.work(self.independent.len()+n*n+n)?;
+  let complement=index_work(m,false,|w|self.index.propose(&complete,w))?;
+  m.work(self.independent.iter().map(|p|1+3*p.mapping.len()).sum::<usize>()+self.independent.len()+n*n+n)?;
+  index_work(m,true,|w|direct_verify(&self.independent,&complete,&complement,w))?;
+  m.work(complement.selected.len()+complement.omitted_count+1)?;m.proof(1)?;
+  self.chain=sha(&(&self.chain,tree,&complement)).map_err(|e|format!("invalid:{e}"))?;self.trees+=1;self.selected+=complement.selected.len();self.omitted+=complement.omitted_count;
+  let c=m.counts.complement_counts.as_mut().ok_or("invalid:missing complement meter")?;
+  c.verified_trees+=1;c.selected_obligations+=complement.selected.len();c.omitted_obligations+=complement.omitted_count;
+  Ok(complement.selected)
+ }
+}
 /// Candidate output intentionally uses original path-local indices. A9v's
 /// owner matcher historically expects repeated raw parent span indices, so
 /// pass a *separate clone* carrying that convention only to that matcher.
@@ -234,7 +317,7 @@ fn candidate(d:&Directory,instances:&[Instance],tree:Tree,path:&PathAlternative,
  let mut compatible=Vec::new();let mut proof=Vec::new();let mut protected=false;
  let mut physical_tree=tree.clone();physical_tree.span_indices=owners.iter().map(|i|path.choices[*i].span_index).collect();
  for i in instances{let e=d.entry(&i.fragment_id)?;
-  if !checker{m.state()?;}
+  if !checker{m.state(StateStage::ProducerMatcher)?;}else if let Some(s)=m.counts.stage_counts.as_mut(){s.checker_full_matcher_trials+=1;}
   let k=e.body.vertices.len();
   // Conservative charge covers complete selected-class lookup, owner
   // reconstruction and each mapped vertex's full n-component star scan.
@@ -299,30 +382,39 @@ fn add_result(out:&mut BTreeMap<String,Candidate>,c:Option<Candidate>)->Stop{
 }
 /// Producer chooses incoming decisions position-by-position, checking already
 /// fixed child/head class consistency. Open ports never enter the domains.
-fn produce_trees(d:&Directory,p:&[Instance],path:&PathAlternative,owners:&[usize],m:&mut Meter)->Result<BTreeMap<String,Candidate>,String>{
- fn walk(d:&Directory,p:&[Instance],path:&PathAlternative,owners:&[usize],domains:&[BTreeSet<Parent>],chosen:&mut Vec<Parent>,out:&mut BTreeMap<String,Candidate>,m:&mut Meter)->Stop{
-  m.state()?;let i=chosen.len();
-  if i==domains.len(){if let Some(t)=build_tree(path,chosen){add_result(out,candidate(d,p,t,path,owners,false,m)?)?}return Ok(())}
-  for x in &domains[i]{m.state()?;m.work(1)?;
+fn produce_trees(d:&Directory,p:&[Instance],path:&PathAlternative,owners:&[usize],m:&mut Meter,indexed:&mut Option<IndexedPath>)->Result<BTreeMap<String,Candidate>,String>{
+ fn walk(d:&Directory,p:&[Instance],path:&PathAlternative,owners:&[usize],domains:&[BTreeSet<Parent>],chosen:&mut Vec<Parent>,out:&mut BTreeMap<String,Candidate>,m:&mut Meter,indexed:&mut Option<IndexedPath>)->Stop{
+  m.state(StateStage::ProducerEnter)?;let i=chosen.len();
+  if i==domains.len(){if let Some(t)=build_tree(path,chosen){
+    if let Some(index)=indexed.as_mut(){let selected=index.filter(&t,m)?;
+     // Exact independent complement excludes only provably impossible
+     // obligations. Every retained original instance uses the unmodified
+     // full star/owner matcher and retains original weak/proof provenance.
+     m.work(selected.len()+selected.iter().map(|j|p[*j].mapping.len()).sum::<usize>())?;
+     let full=selected.iter().map(|j|p[*j].clone()).collect::<Vec<_>>();
+     add_result(out,candidate(d,&full,t,path,owners,false,m)?)?;
+    }else{add_result(out,candidate(d,p,t,path,owners,false,m)?)?;}
+   }return Ok(())}
+  for x in &domains[i]{m.state(StateStage::ProducerTrial)?;m.work(1)?;
    if x.head.is_none()&&chosen.iter().any(|q|q.head.is_none()){continue}
    if x.head.as_ref().is_some_and(|(h,c)|*h<i&&chosen[*h].child_class!=*c){continue}
    if chosen.iter().any(|q|q.head.as_ref().is_some_and(|(h,c)|*h==i&&*c!=x.child_class)){continue}
-   chosen.push(x.clone());walk(d,p,path,owners,domains,chosen,out,m)?;chosen.pop();
+   chosen.push(x.clone());walk(d,p,path,owners,domains,chosen,out,m,indexed)?;chosen.pop();
   }Ok(())
  }
- let domains=domains(d,p,path.components.len(),m)?;let mut out=BTreeMap::new();walk(d,p,path,owners,&domains,&mut vec![],&mut out,m)?;Ok(out)
+ let domains=domains(d,p,path.components.len(),m)?;let mut out=BTreeMap::new();walk(d,p,path,owners,&domains,&mut vec![],&mut out,m,indexed)?;Ok(out)
 }
 /// Checker chooses lexical classes first, then explicit incoming choices
 /// from its own placements. It does not depend on producer tree search.
 fn check_trees(d:&Directory,p:&[Instance],path:&PathAlternative,owners:&[usize],m:&mut Meter)->Result<BTreeMap<String,Candidate>,String>{
  fn parents(d:&Directory,p:&[Instance],path:&PathAlternative,owners:&[usize],ds:&[Vec<Parent>],chosen:&mut Vec<Parent>,out:&mut BTreeMap<String,Candidate>,m:&mut Meter)->Stop{
-  m.state()?;let i=chosen.len();
+  m.state(StateStage::CheckerParent)?;let i=chosen.len();
   if i==ds.len(){if let Some(t)=checked_tree(path,chosen){add_result(out,candidate(d,p,t,path,owners,true,m)?)?}return Ok(())}
   for x in &ds[i]{m.work(1)?;chosen.push(x.clone());parents(d,p,path,owners,ds,chosen,out,m)?;chosen.pop();}
   Ok(())
  }
  fn lexical(d:&Directory,p:&[Instance],path:&PathAlternative,owners:&[usize],chosen:&mut Vec<String>,out:&mut BTreeMap<String,Candidate>,m:&mut Meter)->Stop{
-  m.state()?;let n=path.components.len();
+  m.state(StateStage::CheckerLexical)?;let n=path.components.len();
   if chosen.len()!=n{for c in &path.components[chosen.len()]{m.work(1)?;chosen.push(c.class_id.clone());lexical(d,p,path,owners,chosen,out,m)?;chosen.pop();}return Ok(())}
   let mut ds=vec![BTreeSet::new();n];
   for i in p{m.work(i.mapping.len()+1)?;if i.mapping.iter().enumerate().any(|(j,k)|chosen[*k]!=i.class_ids[j]){continue}let e=d.entry(&i.fragment_id)?;
@@ -351,15 +443,58 @@ pub(super) fn close_selected(base:&FragmentCatalog,context:&ContextDirectory,pat
  let limits=ComposeLimits::default();
  close_with_limits(base,context,paths,selection_receipt,producer_selection,checker_selection,producer_path_receipt,checker_path_receipt,&limits)
 }
+/// Distinct measurement-only route. It reuses the exact historical closure
+/// algorithm, charging exactly the same states/work/proofs in the same order.
+pub(super) fn close_selected_measured(base:&FragmentCatalog,context:&ContextDirectory,paths:&[PathAlternative],
+ selection_receipt:&RelevanceReceipt,producer_selection:&[Vec<String>],checker_selection:&[Vec<String>],producer_path_receipt:&Value,checker_path_receipt:&Value)->Res<Value>{
+ close_measured_with_limits(base,context,paths,selection_receipt,producer_selection,checker_selection,producer_path_receipt,checker_path_receipt,&ComposeLimits::default())
+}
+pub(super) fn close_selected_indexed(base:&FragmentCatalog,context:&ContextDirectory,paths:&[PathAlternative],
+ selection_receipt:&RelevanceReceipt,producer_selection:&[Vec<String>],checker_selection:&[Vec<String>],producer_path_receipt:&Value,checker_path_receipt:&Value)->Res<Value>{
+ close_profiled_with_limits(base,context,paths,selection_receipt,producer_selection,checker_selection,producer_path_receipt,checker_path_receipt,&ComposeLimits::default(),true)
+}
+fn close_measured_with_limits(base:&FragmentCatalog,context:&ContextDirectory,paths:&[PathAlternative],
+ selection_receipt:&RelevanceReceipt,producer_selection:&[Vec<String>],checker_selection:&[Vec<String>],producer_path_receipt:&Value,checker_path_receipt:&Value,limits:&ComposeLimits)->Res<Value>{
+ close_profiled_with_limits(base,context,paths,selection_receipt,producer_selection,checker_selection,producer_path_receipt,checker_path_receipt,limits,false)
+}
+fn close_profiled_with_limits(base:&FragmentCatalog,context:&ContextDirectory,paths:&[PathAlternative],
+ selection_receipt:&RelevanceReceipt,producer_selection:&[Vec<String>],checker_selection:&[Vec<String>],producer_path_receipt:&Value,checker_path_receipt:&Value,limits:&ComposeLimits,indexed:bool)->Res<Value>{
+ let mut v=close_with_limits_mode(base,context,paths,selection_receipt,producer_selection,checker_selection,producer_path_receipt,checker_path_receipt,limits,true,indexed)?;
+ for k in ["producer_counts","independent_counts"]{
+  let c=&v[k];let s:serde_json::Value=c["stage_counts"].clone();
+  let total=["path_inventory_states","placement_option_trials","domain_commitment_trials","producer_parent_search_entries","producer_parent_option_trials","producer_full_matcher_trials","checker_lexical_search_entries","checker_parent_search_entries"]
+   .iter().try_fold(0u64,|acc,k|acc.checked_add(s[*k].as_u64()?)).ok_or("measured state accounting missing")?;
+  if c["states"]!=total||total>limits.max_states as u64{return Err("measured state accounting disagreement".into())}
+ }
+ v["schema"]=json!(if indexed{"idea-a13c-owner-closure-indexed-v1"}else{"idea-a13c-owner-closure-measure-v1"});v["aggregate_state_cap"]=json!(limits.max_states);
+ v["measured_state_accounting_verified"]=json!(true);v["search_algorithm_changed"]=json!(indexed);
+ if indexed{v["exact_necessary_filter_only"]=json!(true);v["complete_complement_verified"]=v["placement_closure_verified"].clone();
+  let c=&v["producer_counts"];let sc=&c["complement_counts"];let actual=c["stage_counts"]["producer_full_matcher_trials"].as_u64().ok_or("missing actual matcher count")?;
+  let selected=sc["selected_obligations"].as_u64().ok_or("missing indexed selected count")?;
+  if actual>selected||(v["placement_closure_verified"]==true&&actual!=selected){return Err("indexed selected versus full matcher accounting mismatch".into())}
+ }
+ if serde_json::to_vec(&v)?.len()>MAX_RECEIPT_BYTES-100{
+  v["status"]=json!("abstain_resource_limit");v["reason"]=json!("closure_receipt_byte_limit");
+  v["placement_closure_verified"]=json!(false);v["complete_candidate_set_verified"]=json!(false);if indexed{v["complete_complement_verified"]=json!(false);}
+  v["candidates"]=json!([]);v["path_receipts"]=json!([]);if let Some(obj)=v.as_object_mut(){obj.remove("candidate_count");obj.remove("candidate_set_sha256");}
+ }
+ Ok(v)
+}
 fn close_with_limits(base:&FragmentCatalog,context:&ContextDirectory,paths:&[PathAlternative],
  selection_receipt:&RelevanceReceipt,producer_selection:&[Vec<String>],checker_selection:&[Vec<String>],producer_path_receipt:&Value,checker_path_receipt:&Value,limits:&ComposeLimits)->Res<Value>{
+ close_with_limits_mode(base,context,paths,selection_receipt,producer_selection,checker_selection,producer_path_receipt,checker_path_receipt,limits,false,false)
+}
+fn close_with_limits_mode(base:&FragmentCatalog,context:&ContextDirectory,paths:&[PathAlternative],
+ selection_receipt:&RelevanceReceipt,producer_selection:&[Vec<String>],checker_selection:&[Vec<String>],producer_path_receipt:&Value,checker_path_receipt:&Value,limits:&ComposeLimits,measured:bool,indexed:bool)->Res<Value>{
  if producer_path_receipt["complete"]!=true||checker_path_receipt["complete"]!=true||
     producer_path_receipt["paths"]!=serde_json::to_value(paths)?||checker_path_receipt["paths"]!=serde_json::to_value(paths)?{
   return Err("A13b closure requires complete exact independently agreed physical paths".into())
  }
  let d=Directory{base,context};
- let mut producer=Meter::start(limits.clone(),entry_counts(producer_path_receipt)?).map_err(|e|format!("A13b {e}"))?;
- let mut checker=Meter::start(limits.clone(),entry_counts(checker_path_receipt)?).map_err(|e|format!("A13b {e}"))?;
+ let init=|r:&Value|->Res<Counts>{let mut c=entry_counts(r)?;if measured{c.stage_counts=Some(StageCounts{path_inventory_states:c.states,..StageCounts::default()});}Ok(c)};
+ let mut producer=Meter::start(limits.clone(),init(producer_path_receipt)?).map_err(|e|format!("A13b {e}"))?;
+ let mut checker=Meter::start(limits.clone(),init(checker_path_receipt)?).map_err(|e|format!("A13b {e}"))?;
+ if indexed{producer.counts.complement_counts=Some(ComplementCounts::default());}
  if paths.is_empty()||paths.iter().any(|p|p.unresolved||p.components.is_empty()){return Ok(refusal("abstain_unresolved_input_paths","no_complete_known_path_inventory",&producer.counts,&checker.counts))}
  if paths.len()!=producer_selection.len()||producer_selection!=checker_selection{return Err("A13b full independent selected-ID inventories disagree".into())}
  // Both materialized lists must also be exactly the independently replayed
@@ -389,14 +524,21 @@ fn close_with_limits(base:&FragmentCatalog,context:&ContextDirectory,paths:&[Pat
    let a=placements_producer(&d,ids,path,&mut producer)?;
    let b=placements_checker(&d,ids,path,&mut checker)?;
    need(a==b,"independent complete placement inventories disagree")?;
-   let prod=produce_trees(&d,&a,path,&owners,&mut producer)?;
+   let mut filter=if indexed{Some(IndexedPath::new(&d,&a,&b,path.components.len(),&mut producer)?)}else{None};
+   let prod=produce_trees(&d,&a,path,&owners,&mut producer,&mut filter)?;
    let verify=check_trees(&d,&b,path,&owners,&mut checker)?;
    need(prod==verify,"independent candidate/proof sets disagree")?;
-   summary.push(json!({"path_id":path.path_id,"selected_body_count":ids.len(),"selected_ids_sha256":sha(ids).map_err(|e|format!("invalid:{e}"))?,
+   let mut path_summary=json!({"path_id":path.path_id,"selected_body_count":ids.len(),"selected_ids_sha256":sha(ids).map_err(|e|format!("invalid:{e}"))?,
      "compatible_class_mapping_count":a.len(),"placement_inventory_sha256":sha(&a).map_err(|e|format!("invalid:{e}"))?,
      "complete_candidate_count":prod.len(),"candidate_proof_set_sha256":sha(&prod).map_err(|e|format!("invalid:{e}"))?,
      "every_candidate_has_reusable_cover_and_admitted_classes":!prod.is_empty()&&prod.values().all(|c|c.reusable_cover&&c.lexical_admitted),
-     "has_virtual":path.choices.iter().any(|p|p.alignment=="virtual_replace_whole")}));
+     "has_virtual":path.choices.iter().any(|p|p.alignment=="virtual_replace_whole")});
+   if let Some(f)=filter{
+    need(f.selected.checked_add(f.omitted)==f.trees.checked_mul(a.len()),"complete complement pair accounting mismatch")?;
+    path_summary["complete_necessary_complement_chain_sha256"]=json!(f.chain);path_summary["complete_rooted_tree_count"]=json!(f.trees);
+    path_summary["complete_selected_obligation_pairs"]=json!(f.selected);path_summary["complete_omitted_obligation_pairs"]=json!(f.omitted);
+   }
+   summary.push(path_summary);
    for (_,c) in prod{need(out.insert(c.candidate_id.clone(),c).is_none(),"candidate identity across paths")?;}
   }
   Ok((summary,out))
@@ -611,10 +753,117 @@ mod tests{
   let body=FragmentBody{kind:"authored-root".into(),vertices:vec![Vertex{vertex:0,shape:shape(&path.components[3][0]),lexical:Lexical::Literal{lemma_sha256:path.components[3][0].lemma_sha256.clone()},protected:false,incoming:Incoming::Root{relation:"root".into()},outbound_open:vec![OpenPort{state:"open".into(),relation:"dep".into(),endpoint_shape:shape(&path.components[2][0]),child_before_head:true,adjacent:true}],outbound_state:"open".into()}],
    edges:vec![],order_pairs:vec![],abstraction:"literal".into(),scope:"unresolved".into(),semantic_claim:false,complete_basic_stars_only:true};
   let plain_id=fragment_body_sha(&body).unwrap();base.entries.insert(plain_id.clone(),CatalogEntry{body,support:support(true),witness_sha256:vec![h(30_000),h(30_001)]});
-  let got=closure(&base,&dir,&[path],&ComposeLimits::default());assert_eq!(got["candidate_count"],1,"{got}");
+  let got=closure(&base,&dir,&[path.clone()],&ComposeLimits::default());let indexed=indexed_closure(&base,&dir,&[path],&ComposeLimits::default());exact_candidates(&got,&indexed);assert_eq!(got["candidate_count"],1,"{got}");
   let c:Candidate=serde_json::from_value(got["candidates"][0].clone()).unwrap();assert_eq!(c.tree,t);
   assert_eq!(c.instances.iter().map(|i|i.fragment_id.clone()).collect::<BTreeSet<_>>(),BTreeSet::from([plain_id,contextual_id]));
   assert_eq!(c.instances,c.proof_instances);assert!(c.reusable_cover);assert_eq!(got["syntax_candidate_admitted"],false);
+ }
+
+ fn indexed_closure(base:&FragmentCatalog,dir:&ContextDirectory,paths:&[PathAlternative],limits:&ComposeLimits)->Value{
+  let idx=build_index(base,dir).unwrap();let (r,a)=diagnose_selected(base,dir,&idx,paths).unwrap();
+  let (_,b)=verify_relevance_selected(base,dir,&idx,paths,&r).unwrap();let f=receipt(paths);
+  close_profiled_with_limits(base,dir,paths,&r,&a,&b,&f,&f,limits,true).unwrap()
+ }
+ fn exact_candidates(old:&Value,indexed:&Value){
+  for k in ["status","placement_closure_verified","complete_candidate_set_verified","candidate_count","candidate_set_sha256","candidates","syntax_candidate_admitted","world_commitment"]{assert_eq!(old[k],indexed[k],"candidate/proof mismatch {k}")}
+  assert_eq!(indexed["complete_complement_verified"],true);assert_eq!(indexed["measured_state_accounting_verified"],true);
+  assert_eq!(old["path_receipts"].as_array().unwrap().len(),indexed["path_receipts"].as_array().unwrap().len());
+  for (a,b) in old["path_receipts"].as_array().unwrap().iter().zip(indexed["path_receipts"].as_array().unwrap()){
+   let mut b=b.clone();let obj=b.as_object_mut().unwrap();assert_eq!(obj.remove("complete_necessary_complement_chain_sha256").unwrap().as_str().unwrap().len(),64);let trees=obj.remove("complete_rooted_tree_count").unwrap().as_u64().unwrap();let yes=obj.remove("complete_selected_obligation_pairs").unwrap().as_u64().unwrap();let no=obj.remove("complete_omitted_obligation_pairs").unwrap().as_u64().unwrap();assert_eq!(yes+no,trees*a["compatible_class_mapping_count"].as_u64().unwrap());assert_eq!(a,&b);
+  }
+  assert_eq!(old["independent_counts"],{let mut b=indexed["independent_counts"].clone();b.as_object_mut().unwrap().remove("stage_counts");b});
+  let c=&indexed["producer_counts"];let sc=&c["complement_counts"];assert_eq!(c["stage_counts"]["producer_full_matcher_trials"],sc["selected_obligations"]);
+  assert!(c["states"].as_u64().unwrap()<=65536&&c["structural_work"].as_u64().unwrap()<=8_000_000);
+ }
+ #[test]
+ fn a13c_indexed_exact_full_tree_proof_sets_and_weak_owner_alternatives(){
+  let (base,mut dir)=empty();let path=repeated_path();let trees=all_trees(&path);
+  for (i,t) in trees.iter().enumerate(){insert(&mut dir,fragment(t,&[0,1,2,3],false,i,true));}
+  insert(&mut dir,fragment(&trees[0],&[0,1,2,3],true,100,false));
+  let weak=insert(&mut dir,fragment(&trees[0],&[0],false,101,false));
+  let old=closure(&base,&dir,&[path.clone()],&ComposeLimits::default());let idx=indexed_closure(&base,&dir,&[path.clone()],&ComposeLimits::default());
+  exact_candidates(&old,&idx);assert_eq!(idx["candidate_count"],64);
+  let candidates:Vec<Candidate>=serde_json::from_value(idx["candidates"].clone()).unwrap();assert_eq!(candidates.iter().map(|c|c.tree.clone()).collect::<BTreeSet<_>>(),pruefer_oracle(&path));
+  assert!(candidates.iter().any(|c|c.instances.iter().any(|i|i.fragment_id==weak)));assert!(!candidates.iter().any(|c|c.proof_instances.iter().any(|i|i.fragment_id==weak)));
+  let c=&idx["producer_counts"];let cc=&c["complement_counts"];assert!(cc["omitted_obligations"].as_u64().unwrap()>0&&cc["index_work"].as_u64().unwrap()>0&&cc["independent_scan_work"].as_u64().unwrap()>0);
+  let legacy=measured_closure(&base,&dir,&[path],&ComposeLimits::default());assert!(c["stage_counts"]["producer_full_matcher_trials"].as_u64().unwrap()<legacy["producer_counts"]["stage_counts"]["producer_full_matcher_trials"].as_u64().unwrap());
+  assert_eq!(strip_measurement(legacy),old);
+ }
+ #[test]
+ fn a13c_indexed_open_ports_cannot_make_edges_or_hide_weak_candidates(){
+  let (base,mut dir)=empty();let path=repeated_path();let t=tree(&path,0,&[None,Some(0),Some(3),Some(0)]);
+  insert(&mut dir,fragment(&t,&[0],false,1,true));insert(&mut dir,fragment(&t,&[0],true,2,false));
+  let old=closure(&base,&dir,&[path.clone()],&ComposeLimits::default());let idx=indexed_closure(&base,&dir,&[path.clone()],&ComposeLimits::default());exact_candidates(&old,&idx);assert_eq!(idx["candidate_count"],0);
+  insert(&mut dir,fragment(&t,&[0,1],false,3,true));insert(&mut dir,fragment(&t,&[0,3],false,4,true));insert(&mut dir,fragment(&t,&[2,3],false,5,false));
+  let old=closure(&base,&dir,&[path.clone()],&ComposeLimits::default());let idx=indexed_closure(&base,&dir,&[path.clone()],&ComposeLimits::default());exact_candidates(&old,&idx);assert_eq!(idx["candidate_count"],1);
+  for limits in [ComposeLimits{max_states:2,..ComposeLimits::default()},ComposeLimits{max_proof_edges:1,..ComposeLimits::default()}]{let r=indexed_closure(&base,&dir,&[path.clone()],&limits);assert_eq!(r["status"],"abstain_resource_limit");assert_eq!(r["complete_complement_verified"],false);assert_eq!(r["candidates"],json!([]));assert_eq!(r["path_receipts"],json!([]));}
+ }
+ #[test]
+ fn a13c_indexed_preserves_distinct_unadmitted_lexical_class(){
+  let (base,mut dir)=empty();let mut path=repeated_path();let t=tree(&path,0,&[None,Some(0),Some(3),Some(0)]);
+  insert(&mut dir,fragment(&t,&[0,1,2,3],false,1,true));
+  let mut weak=path.components[0][0].clone();weak.class_id="invented-weak-class".into();weak.xpos="Y".into();weak.admitted=false;weak.member_ids=vec![h(9999)];weak.admitted_member_ids.clear();path.components[0].push(weak);
+  let mut other=fragment(&t,&[0,1,2,3],false,2,true);other.body.vertices[0].shape.xpos="Y".into();
+  let star=StarEntry{body:other.body.clone(),contexts:other.contexts.clone(),incoming_contexts:other.incoming_contexts.clone(),outbound_contexts:other.outbound_contexts.clone(),support:other.support.clone(),witness_sha256:vec![]};
+  let roles=expected_wrapper_roles(&star).unwrap();let obs=roles.iter().map(|r|{let v=match r{OwnerRole::Vertex{center,..}=>*center,_=>panic!("full map has no open roles")};OwnerObservation{role:r.clone(),owner_id:(v/2).to_string(),component_id:v.to_string()}}).collect::<Vec<_>>();
+  other.owner_partition=canonical_partition(&roles,&obs).unwrap();insert(&mut dir,other);
+  let old=closure(&base,&dir,&[path.clone()],&ComposeLimits::default());let idx=indexed_closure(&base,&dir,&[path],&ComposeLimits::default());exact_candidates(&old,&idx);assert_eq!(idx["candidate_count"],2);
+  let cs:Vec<Candidate>=serde_json::from_value(idx["candidates"].clone()).unwrap();assert_eq!(cs.iter().filter(|c|c.lexical_admitted).count(),1);
+  let c=cs.iter().find(|c|!c.lexical_admitted).unwrap();assert_eq!(c.tree.class_ids[0],"invented-weak-class");assert_eq!(c.class_evidence[0].member_ids,vec![h(9999)]);assert!(!c.reusable_cover);
+ }
+ #[test]
+ fn a13c_indexed_direct_scan_charges_existing_meter_and_atomic_refuses(){
+  let (base,mut dir)=empty();let path=repeated_path();let t=tree(&path,0,&[None,Some(0),Some(3),Some(0)]);
+  let id=insert(&mut dir,fragment(&t,&[0,1,2,3],false,1,true));let d=Directory{base:&base,context:&dir};let limits=ComposeLimits::default();
+  let mut m=Meter::start(limits,Counts{complement_counts:Some(ComplementCounts::default()),..Counts::default()}).unwrap();
+  let a=placements_producer(&d,&[id.clone()],&path,&mut m).unwrap();let b=placements_checker(&d,&[id],&path,&mut m).unwrap();let mut f=IndexedPath::new(&d,&a,&b,path.components.len(),&mut m).unwrap();
+  let before=m.counts.structural_work;assert!(!f.filter(&t,&mut m).unwrap().is_empty());let delta=m.counts.structural_work-before;
+  assert!(m.counts.complement_counts.as_ref().unwrap().independent_scan_work>0&&delta>0);
+  let chain=f.chain.clone();let trees=f.trees;m.counts.structural_work=MAX_WORK-delta+1;
+  assert_eq!(f.filter(&t,&mut m).unwrap_err(),"resource:structural_work_limit");assert_eq!(f.chain,chain);assert_eq!(f.trees,trees);assert!(m.counts.structural_work<=MAX_WORK);
+ }
+ fn measured_closure(base:&FragmentCatalog,dir:&ContextDirectory,paths:&[PathAlternative],limits:&ComposeLimits)->Value{
+  let idx=build_index(base,dir).unwrap();let (r,a)=diagnose_selected(base,dir,&idx,paths).unwrap();
+  let (_,b)=verify_relevance_selected(base,dir,&idx,paths,&r).unwrap();let f=receipt(paths);
+  close_measured_with_limits(base,dir,paths,&r,&a,&b,&f,&f,limits).unwrap()
+ }
+ fn strip_measurement(mut v:Value)->Value{
+  v["schema"]=json!("idea-a13b-owner-closure-v1");
+  let obj=v.as_object_mut().unwrap();obj.remove("aggregate_state_cap");obj.remove("measured_state_accounting_verified");obj.remove("search_algorithm_changed");
+  for k in ["producer_counts","independent_counts"]{v[k].as_object_mut().unwrap().remove("stage_counts");}
+  v
+ }
+ #[test]
+ fn a13c_measured_legacy_full_tree_and_proof_receipt_exact(){
+  let (base,mut dir)=empty();let path=repeated_path();let trees=all_trees(&path);
+  for (i,t) in trees.iter().enumerate(){insert(&mut dir,fragment(t,&[0,1,2,3],false,i,true));}
+  insert(&mut dir,fragment(&trees[0],&[0,1,2,3],true,100,false));
+  let old=closure(&base,&dir,&[path.clone()],&ComposeLimits::default());
+  let got=measured_closure(&base,&dir,&[path],&ComposeLimits::default());
+  assert_eq!(got["candidate_count"],64);assert_eq!(got["measured_state_accounting_verified"],true);assert_eq!(got["search_algorithm_changed"],false);
+  assert_eq!(got["aggregate_state_cap"],65536);
+  assert!(got["producer_counts"]["stage_counts"]["placement_option_trials"].as_u64().unwrap()>0);
+  assert!(got["producer_counts"]["stage_counts"]["producer_full_matcher_trials"].as_u64().unwrap()>0);
+  assert!(got["independent_counts"]["stage_counts"]["checker_full_matcher_trials"].as_u64().unwrap()>0);
+  assert_eq!(strip_measurement(got),old);
+ }
+ #[test]
+ fn a13c_measured_atomic_refusal_and_path_carry_in_exact(){
+  let (base,mut dir)=empty();let path=repeated_path();let t=tree(&path,0,&[None,Some(0),Some(3),Some(0)]);
+  insert(&mut dir,fragment(&t,&[0],false,1,true));
+  let lim=ComposeLimits{max_states:1,..ComposeLimits::default()};
+  let old=closure(&base,&dir,&[path.clone()],&lim);let got=measured_closure(&base,&dir,&[path.clone()],&lim);
+  assert_eq!(got["status"],"abstain_resource_limit");assert_eq!(got["producer_counts"]["states"],1);
+  assert_eq!(got["producer_counts"]["stage_counts"]["placement_option_trials"],1);
+  assert_eq!(got["producer_counts"]["stage_counts"]["producer_full_matcher_trials"],0);
+  assert_eq!(got["candidates"],json!([]));assert_eq!(got["path_receipts"],json!([]));
+  assert_eq!(strip_measurement(got),old);
+  let ix=build_index(&base,&dir).unwrap();let (r,selected)=diagnose_selected(&base,&dir,&ix,&[path.clone()]).unwrap();let mut pr=receipt(&[path.clone()]);pr["search_states"]=json!(1);
+  let got=close_measured_with_limits(&base,&dir,&[path],&r,&selected,&selected,&pr,&pr,&lim).unwrap();
+  assert_eq!(got["status"],"abstain_resource_limit");assert_eq!(got["producer_counts"]["states"],1);
+  assert_eq!(got["producer_counts"]["stage_counts"]["path_inventory_states"],1);assert_eq!(got["producer_counts"]["stage_counts"]["placement_option_trials"],0);
+  assert_eq!(got["independent_counts"]["stage_counts"]["path_inventory_states"],1);
+  assert_eq!(got["measured_state_accounting_verified"],true);assert_eq!(got["candidates"],json!([]));
  }
 
 }

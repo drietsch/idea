@@ -62,6 +62,7 @@ mod a9w_relevance;
 mod a9w_relevance_verify;
 mod a9w_application;
 mod a13b_owner_join;
+mod a13c_obligation_index;
 mod a9x_event_core;
 mod a9x_event_evidence;
 mod a9x_event_procedures;
