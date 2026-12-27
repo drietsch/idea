@@ -1,0 +1,25 @@
+{
+  "base_commit_annotation_metadata": "bbd16fe69687b1052a7b5937ee7d20b641f2e642",
+  "entries": [
+    {
+      "bytes": 9337,
+      "path": "Idea-app/a14-annotation-comparator/README.md",
+      "sha256": "acc6f38e51ab7b82f502b847d8756cb35c5031c5bd811d55d37e03aa931c2f04"
+    },
+    {
+      "bytes": 40237,
+      "path": "Idea-app/a14-annotation-comparator/typed_annotation_compare.rs",
+      "sha256": "ad4abd3157e2dde994f0a739a57d16c6f2a7e196d4a8759a4bb8f7791beb07f7"
+    },
+    {
+      "bytes": 3409,
+      "path": "Idea-app/a14-annotation-comparator/cli_smoke.py",
+      "sha256": "2d63c75b80820a36fc428abd4a686452ff1fc05bbd53de8ffc62323996dd8f30"
+    }
+  ],
+  "finite_alpha_contrasts": 144,
+  "native_cli_authored_controls": 11,
+  "native_rust_tests": 11,
+  "no_corpus_access": true,
+  "schema": "idea-a14-strict-annotation-comparator-source-manifest-v1"
+}
