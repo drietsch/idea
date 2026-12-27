@@ -233,6 +233,20 @@ impl Store{
         };
         Ok(decorate(result,sentence,&tokens))
     }
+    /// Separate A16 provisional parser; never writes/merges a Store or learned
+    /// chart, and does not consult the unresolved WordNet morphology bridge.
+    pub(super) fn chart_parse_provisional_frame(&self,sentence:&str,surface:&str,activation:&str)->Res<Value>{
+        let tokens=tokenize(sentence);
+        let result=match self.active_chart()?{
+            Some(cache)=>cache.chart.parse_provisional_frame_json(&chart_input(&tokens),surface)?,
+            None=>json!({"status":"abstain","reason":"learned_chart_not_registered","candidates":[]})
+        };
+        let mut v=decorate(result,sentence,&tokens);
+        v["provenance"]["method"]=json!("Phase33 verified learned constructions plus isolated A16 authored-simulator provisional exact frame; strict role geometry; top-two bounded derivations");
+        v["provenance"]["provisional_frame_activation_sha256"]=json!(activation);
+        v["provenance"]["world_commitment"]=json!(false);
+        Ok(v)
+    }
     pub(super) fn chart_parse_with_forms(&self,sentence:&str,forms:&BTreeMap<usize,Vec<(String,String)>>)->Res<Value>{
         let tokens=tokenize(sentence);
         if forms.keys().any(|i|*i>=tokens.len()){return Err("lexical hypothesis token outside chart input".into())}

@@ -254,15 +254,36 @@ fn replace_gap(a:&mut [Atom],r:&Arg){for z in a{for x in &mut z.args{if matches!
 fn has_gap3(a:&[Atom])->bool{a.iter().any(|z|z.args.iter().any(|x|matches!(x,Arg::Name(s)if s==GAP)))}
 type Chart3=BTreeMap<(String,usize,usize),Vec<Cand3>>;
 fn get3<'a>(ch:&'a Chart3,k:&str,l:usize,r:usize)->&'a[Cand3]{ch.get(&(k.into(),l,r)).map(Vec::as_slice).unwrap_or(&[])}
-struct Parser3<'a>{base:Engine<'a>,g:&'a Grammar3,patterns:Vec<(&'a Pattern3,usize)>,transfer:bool}
+// Provisional A16 authored-simulator frame, scoped to exact physical tokens.
+// This provider cannot create grammar rules or modify historical Memory.
+struct ProvisionalFrame<'a>{surface:&'a str,indices:BTreeSet<usize>}
+// Check the learned construction itself, not just its unordered signature.
+// R1 attests raw slot0-V-slot1 with agent=slot0, theme=slot1. Only the
+// already learned active constructions and their single explicit gaps apply.
+fn compatible_provisional_pattern(p:&Pattern3,slot:usize)->bool{
+ let (agent,theme)=match (p.kind.as_str(),p.slots.iter().map(String::as_str).collect::<Vec<_>>().as_slice(),slot){
+  ("C",["NP","V","NP"],1)=>(Ref3::Slot(0),Ref3::Slot(2)),
+  ("G",["V","NP"],0)=>(Ref3::Gap,Ref3::Slot(1)),
+  ("G",["NP","V"],1)=>(Ref3::Slot(0),Ref3::Gap),
+  _=>return false
+ };
+ p.root==slot&&p.arcs.len()==2&&[(". agent",agent),(". theme",theme)].iter().all(|(role,arg)|
+    p.arcs.iter().any(|a|a.h==slot&&a.role==*role&&a.args==[Ref3::Slot(slot),arg.clone()]))
+}
+struct Parser3<'a>{base:Engine<'a>,g:&'a Grammar3,patterns:Vec<(&'a Pattern3,usize)>,transfer:bool,provisional:Option<ProvisionalFrame<'a>>}
 impl<'a> Parser3<'a>{
- fn new(m:&'a Memory,g:&'a Grammar3,transfer:bool)->Self{Self{base:Engine::new(m),g,patterns:g.rules.iter().filter(|(_,n)|**n>=2).map(|(p,n)|(p,*n)).collect(),transfer}}
+ fn new(m:&'a Memory,g:&'a Grammar3,transfer:bool)->Self{Self{base:Engine::new(m),g,patterns:g.rules.iter().filter(|(_,n)|**n>=2).map(|(p,n)|(p,*n)).collect(),transfer,provisional:None}}
  fn frames(&self,l:&str,req:&BTreeSet<String>)->Option<(i64,usize)>{let f=self.base.m.frames.get(l)?;let s=role_signature(req);if let Some(n)=f.get(&s){return Some((80+evidence3(*n),0))}let mut best=None;
   for (k,n) in f{let src:BTreeSet<_>=k.split('|').map(str::to_owned).collect();if req.is_subset(&src){let v=(30+evidence3(*n),0);best=Some(best.map_or(v,|b:(i64,usize)|b.max(v)));}else if self.transfer&&self.g.transfers.get(&(k.clone(),s.clone())).copied().unwrap_or(0)>=3&&req.difference(&src).all(|z|matches!(z.as_str(),". agent"|". theme"))&&src.difference(req).all(|z|matches!(z.as_str(),". agent"|". theme")){let v=(5+evidence3(*n),1);best=Some(best.map_or(v,|b:(i64,usize)|b.max(v)));}}
   best
  }
  fn leaf(&self,w:&[String],lex:&[Vec<Lexeme>],p:&Pattern3,slot:usize,i:usize)->Vec<Cand3>{let key=&p.slots[slot];if let Some(f)=key.strip_prefix("F:"){if norm(&w[i])==f{return vec![Cand3{root:Arg::Var(i),lemma:String::new(),atoms:vec![],score:0,transfers:0}]}return vec![]}
-  if key!="V"{return vec![]}let rs:BTreeSet<_>=p.arcs.iter().filter(|a|a.h==slot).map(|a|a.role.clone()).collect();let mut out=vec![];for l in &lex[i]{if l.cat!="V"{continue}if let Some((sc,t))=self.frames(&l.lemma,&rs){out.push(Cand3{root:Arg::Var(i),lemma:l.lemma.clone(),atoms:vec![],score:sc,transfers:t})}}top3(out,3)
+  if key!="V"{return vec![]}let rs:BTreeSet<_>=p.arcs.iter().filter(|a|a.h==slot).map(|a|a.role.clone()).collect();let mut out=vec![];for l in &lex[i]{if l.cat!="V"{continue}
+   if self.provisional.as_ref().is_some_and(|f|f.indices.contains(&i)&&f.surface==l.lemma){
+     if compatible_provisional_pattern(p,slot){out.push(Cand3{root:Arg::Var(i),lemma:l.lemma.clone(),atoms:vec![],score:0,transfers:0})}
+     continue // no fallback, role transfer, subset, or manufactured frame score
+   }
+   if let Some((sc,t))=self.frames(&l.lemma,&rs){out.push(Cand3{root:Arg::Var(i),lemma:l.lemma.clone(),atoms:vec![],score:sc,transfers:t})}}top3(out,3)
  }
  fn match_rule(&self,w:&[String],lex:&[Vec<Lexeme>],ch:&Chart3,p:&Pattern3,n:usize,l:usize,r:usize)->Vec<Cand3>{if p.slots.len()>r-l{return vec![]}let mut states=vec![(l,Vec::<Cand3>::new(),0i64)];for (j,s) in p.slots.iter().enumerate(){let mut next=vec![];let rem=p.slots.len()-j-1;for (i,seq,sc) in states{if i>=r||i+1+rem>r{continue}if matches!(s.as_str(),"NP"|"C"|"G"|"Q"){
     let last=r-rem;for end in i+1..=last{if j+1==p.slots.len()&&end!=r{continue}for c in get3(ch,s,i,end){let mut q=seq.clone();q.push(c.clone());next.push((end,q,sc+c.score));}}
@@ -385,7 +406,25 @@ impl LearnedChart {
     }
     fn parse_extra_json(&self,tokens:&str,extra:&BTreeMap<usize,Vec<Lexeme>>)->Value{
         let parser=Parser3::new(&self.m,&self.g,false);
-        let mut candidates=parser.candidates_with(tokens,extra);
+        Self::candidate_json(tokens,parser.candidates_with(tokens,extra))
+    }
+    /// A16 narrow internal entry point. Caller has already reverified the
+    /// entire R1 capsule. Unknown exact physical form only, no lexical bridge.
+    pub(crate) fn parse_provisional_frame_json(&self,tokens:&str,surface:&str)->Res<Value>{
+        if !self.lexical_categories(surface).is_empty()||self.has_function(surface)||self.has_verb_frame(surface){return Err("A16 surface collides with registered lexical/frame prior".into())}
+        let w=words(tokens);
+        let indices=w.iter().enumerate().filter(|(_,t)|t.as_str()==surface).map(|(i,_)|i).collect::<BTreeSet<_>>();
+        let extra=indices.iter().map(|i|(*i,vec![Lexeme{cat:"V".into(),lemma:surface.into(),count:0}])).collect();
+        let mut parser=Parser3::new(&self.m,&self.g,false);
+        let pattern_evidence=parser.patterns.iter().filter(|(p,_)|compatible_provisional_pattern(p,p.root)).map(|(p,n)|json!({"pattern":p,"support":n})).collect::<Vec<_>>();
+        parser.provisional=Some(ProvisionalFrame{surface,indices:indices.clone()});
+        let mut out=Self::candidate_json(tokens,parser.candidates_with(tokens,&extra));
+        out["provisional_frame_provider"]=json!({"surface":surface,"physical_token_indices":indices,
+            "compatible_learned_patterns":pattern_evidence,"source_frame_score":0,"zero_fabricated_support":true,
+            "exact_signature_only":true,"role_transfer":false,"candidate_census_complete":false});
+        Ok(out)
+    }
+    fn candidate_json(tokens:&str,mut candidates:Vec<Cand3>)->Value{
         let question=tokens.split_whitespace().last()==Some("?");
         let to_json=|c:&Cand3| {
             let fol=if question { None } else {extensional3(&c.atoms)};

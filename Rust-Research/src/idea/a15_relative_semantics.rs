@@ -428,7 +428,7 @@ fn execute(g:&Graph,b:&BuiltDiscourse,id:&str,plans:&[Value],generation:&str,ste
  Ok(Some(out))
 }
 
-fn propose(passage:&str,question:&str,pc:&Value,ps:&Value,qc:&Value,qs:&Value,generation:&str)->Res<Value>{
+pub(super) fn propose(passage:&str,question:&str,pc:&Value,ps:&Value,qc:&Value,qs:&Value,generation:&str)->Res<Value>{
  let mut out=json!({"schema":"idea-a15-relative-composition-v1","status":"unknown","passage_sha256":raw_sha(passage),
     "question_sha256":raw_sha(question),"generation_sha256":generation,
     "passage_chart":pc,"passage_scope_evidence":ps,"question_chart":qc,"question_scope_evidence":qs,
@@ -483,7 +483,7 @@ fn seal(mut out:Value)->Res<Value>{
  }
  Ok(out)
 }
-fn input_resource_reason(passage:&str,question:&str)->Option<&'static str>{
+pub(super) fn input_resource_reason(passage:&str,question:&str)->Option<&'static str>{
  if passage.is_empty()||question.is_empty()||passage.len()>MAX_BYTES||question.len()>MAX_BYTES{return Some("input_byte_budget")}
  // Use the exact same lossless tokenizer as chart_parse before chart search,
  // so the smaller A15 projection cap also bounds its actual parser work.
