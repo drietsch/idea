@@ -1,0 +1,40 @@
+name: IDEA V1 exact Wikidata verification (one shot)
+on:
+  push:
+    branches:
+      - idea-wikidata-v1-ci-r2-20261227-once
+permissions:
+  contents: read
+concurrency:
+  group: idea-wikidata-v1-ci-r2-20261227-once
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository == 'drietsch/idea' && github.event.created == false && github.event.deleted == false && github.event.forced == false && github.event.before == 'de3400135f4368c996efd7229b56af69fd01bc16' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify frozen source, build and test in private temp
+        shell: bash
+        working-directory: Idea-app/wikidata-ci-v1
+        run: |
+          set -euo pipefail
+          umask 077
+          if ! printf '%s  %s\n' 'ff72f5a36c13db5effe047e99d9b6621f2718f7601a0ff924a0aba35645f1402' SOURCE-MANIFEST.sha256 | sha256sum -c >/dev/null 2>&1; then echo '{"status":10}'; exit 10; fi
+          if ! sha256sum -c SOURCE-MANIFEST.sha256 >/dev/null 2>&1; then echo '{"status":11}'; exit 11; fi
+          if ! python3 -c 'import json,sys; sys.exit(0 if json.load(open("CI-SCOPE.json"))["authorization"]=="ROOT_REVIEWED_ONE_SHOT_CI_V1" else 1)' >/dev/null 2>&1; then echo '{"status":12}'; exit 12; fi
+          private_log=$(mktemp "$RUNNER_TEMP/idea-build-XXXXXX.log")
+          trap 'rm -f "$private_log"' EXIT
+          if ! timeout --signal=TERM --kill-after=5s 720s bash -c "python3 test_ci_gates.py && bash build_native.sh" >"$private_log" 2>&1; then echo '{"status":13}'; exit 13; fi
+          if ! sha256sum -c SOURCE-MANIFEST.sha256 >/dev/null 2>&1; then echo '{"status":14}'; exit 14; fi
+      - name: Verify exact V1 in one private ephemeral job
+        shell: bash
+        working-directory: Idea-app/wikidata-ci-v1
+        run: |
+          set -euo pipefail
+          umask 077
+          timeout --signal=TERM --kill-after=5s 19800s python3 ci_run.py --actual-ci --scope CI-SCOPE.json --native-binary native/harness/target/debug/idea-wikidata-lexeme-harness
