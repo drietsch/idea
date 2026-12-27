@@ -215,6 +215,16 @@ impl Store{
         if cache.files!=signatures(&p)?{return Err("Phase33 snapshot files changed during open Store".into())}
         Ok(Some(cache))
     }
+    /// A15 purpose-specific read of the same physically verified Phase33
+    /// grammar used to produce chart_parse. Historical parser JSON untouched.
+    pub(super) fn chart_relative_scope_evidence(&self,sentence:&str)->Res<Value>{
+        let ts=tokenize(sentence);let input=chart_input(&ts);
+        let Some(cache)=self.active_chart()?else{return Ok(json!({"registered":false,"chart_input":input}))};
+        let mut v=cache.chart.relative_scope_evidence(&input);
+        v["registered"]=json!(true);v["source"]=json!(KEY);v["grammar_digest"]=json!(GRAMMAR);
+        v["chart_digest"]=json!(CHART);v["chart_input"]=json!(input);
+        Ok(v)
+    }
     pub fn chart_parse(&self,sentence:&str)->Res<Value>{
         let tokens=tokenize(sentence);
         let result=match self.active_chart()? {

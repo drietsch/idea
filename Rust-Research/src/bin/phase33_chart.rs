@@ -361,6 +361,23 @@ impl LearnedChart {
     }
     pub(crate) fn lexical_categories(&self,word:&str)->Vec<String>{Engine::new(&self.m).lex(word).into_iter().map(|l|l.cat).collect()}
     pub(crate) fn has_function(&self,word:&str)->bool{self.m.functions.contains(&norm(word))}
+    /// Read-only evidence from the exact registered Grammar3. Relative
+    /// marker support comes from the same rc rule used by candidates_with;
+    /// WH prefixes and indefinite determiners use the same normalized keys.
+    /// This is a bounded syntax prior, not a derivation completeness proof.
+    pub(crate) fn relative_scope_evidence(&self,tokens:&str)->Value{
+        let w=words(tokens);
+        let relative_markers=w.iter().enumerate().filter_map(|(i,s)|
+            self.g.rc.get(&norm(s)).filter(|n|**n>=2).map(|n|json!({"index":i,"surface":s,"support":n}))
+        ).collect::<Vec<_>>();
+        let indefinite_determiners=w.iter().enumerate().filter_map(|(i,s)|
+            self.g.dets.get(&(norm(s),false)).filter(|n|**n>=2).map(|n|json!({"index":i,"surface":s,"support":n}))
+        ).collect::<Vec<_>>();
+        let wh_prefixes=self.g.wh.iter().filter(|(p,n)|**n>=2&&w.len()>p.len()&&
+            w.iter().zip(p.iter()).all(|(s,k)|norm(s)==*k))
+            .map(|(p,n)|json!({"surfaces":p,"support":n})).collect::<Vec<_>>();
+        json!({"relative_markers":relative_markers,"indefinite_determiners":indefinite_determiners,"wh_prefixes":wh_prefixes})
+    }
     pub(crate) fn has_verb_frame(&self,lemma:&str)->bool{self.m.frames.contains_key(lemma)}
     pub(crate) fn parse_bridge_json(&self,tokens:&str,forms:&BTreeMap<usize,Vec<(String,String)>>)->Value{
         let extra=forms.iter().map(|(i,entries)|(*i,entries.iter().map(|(cat,lemma)|Lexeme{cat:cat.clone(),lemma:lemma.clone(),count:0}).collect())).collect();
