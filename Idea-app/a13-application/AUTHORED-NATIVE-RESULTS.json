@@ -1,0 +1,64 @@
+{
+  "authored_only": true,
+  "human_competence_certified": false,
+  "legacy_rpc_byte_equal": 8,
+  "unchanged_graph_files": 19,
+  "cases": {
+    "known_positive": {
+      "legacy_status": "supported_by_passage_candidates",
+      "status": "conditional_a13_witnesses",
+      "legacy_selected_graph_witnesses": 2,
+      "retained_open_passage_references": 0,
+      "conditional_a13_witnesses": 2
+    },
+    "open_definite": {
+      "legacy_status": "supported_by_passage_candidates",
+      "status": "conditional_a13_witnesses",
+      "legacy_selected_graph_witnesses": 1,
+      "retained_open_passage_references": 1,
+      "conditional_a13_witnesses": 1
+    },
+    "scope_negation": {
+      "legacy_status": "unsupported_passage",
+      "status": "unsupported_passage",
+      "legacy_selected_graph_witnesses": 0,
+      "retained_open_passage_references": 0,
+      "conditional_a13_witnesses": 0
+    },
+    "named_open": {
+      "legacy_status": "reference_confirmation_required",
+      "status": "reference_confirmation_required",
+      "legacy_selected_graph_witnesses": 0,
+      "retained_open_passage_references": 0,
+      "conditional_a13_witnesses": 0
+    },
+    "quoted_scope": {
+      "legacy_status": "unsupported_passage",
+      "status": "unsupported_passage",
+      "legacy_selected_graph_witnesses": 0,
+      "retained_open_passage_references": 0,
+      "conditional_a13_witnesses": 0
+    },
+    "what_single": {
+      "legacy_status": "unsupported_passage",
+      "status": "unsupported_passage",
+      "legacy_selected_graph_witnesses": 0,
+      "retained_open_passage_references": 0,
+      "conditional_a13_witnesses": 0
+    },
+    "what_two": {
+      "legacy_status": "unsupported_question",
+      "status": "conditional_a13_witnesses",
+      "legacy_selected_graph_witnesses": 0,
+      "retained_open_passage_references": 0,
+      "conditional_a13_witnesses": 1
+    },
+    "unknown": {
+      "legacy_status": "unsupported_question",
+      "status": "unsupported_question",
+      "legacy_selected_graph_witnesses": 0,
+      "retained_open_passage_references": 0,
+      "conditional_a13_witnesses": 0
+    }
+  }
+}

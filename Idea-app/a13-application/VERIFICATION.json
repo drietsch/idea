@@ -1,0 +1,34 @@
+{
+  "actual_store_optional_tests_executed": 2,
+  "authored_only": true,
+  "baseline_cli_sha256": "89248015b4a9543acc6dbb7760ec41ec9edd343ba1d46ed4e3078ea56991e0a2",
+  "baseline_commit": "de3400135f4368c996efd7229b56af69fd01bc16",
+  "baseline_lib_tests": 393,
+  "candidate_cli_sha256": "020947515b04400e317fa4d9aca91efac982985671851e8b013af45a11c81432",
+  "candidate_lib_tests": 419,
+  "candidate_optimized_native_test_sha256": "5cd8971353d53dfa614ef206aa9aedf3cdbcd25483a4159f02fff40b0183398e",
+  "direct_persisted_authored_disposable_graph": {
+    "class_constraints_verified": 2,
+    "complete_candidate_census": false,
+    "exact_answer_source_span": {
+      "end_byte": 18,
+      "start_byte": 12,
+      "text": "a book"
+    },
+    "final_answer_verified": false,
+    "positive_witnesses_verified": 1,
+    "what_single": "unsupported_question",
+    "what_two_status": "conditional_candidates_only"
+  },
+  "fresh_cli_catalog_missing_refusal": true,
+  "fresh_cli_segmentation_exact_geometry": true,
+  "fresh_cli_syntax_exact_replay": true,
+  "fresh_cli_tampered_receipt_refused": true,
+  "grafeo": "0.6.4",
+  "human_competence_certified": false,
+  "independent_offline_eval_tests": 24,
+  "legacy_8_rpc_byte_equal": true,
+  "legacy_rpc_sha256": "995f3ce31f14a659348f75fda5c4339614edf120e571e323e64cb2215553f004",
+  "restored_read_only_graph_files_byte_unchanged": 19,
+  "rustc": "1.101.0 (4fe83d837 2026-12-22)"
+}

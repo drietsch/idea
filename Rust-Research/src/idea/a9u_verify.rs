@@ -1157,6 +1157,85 @@ mod tests{
   let mut lim=ComposeLimits::default();lim.max_states=1;let c=compose_finite(&cat,&q,"zx",&w,&stars,&lim).unwrap();
   let v=verify_finite(&cat,&q.source_lattice,&q,"zx",&w,&stars,&c).unwrap();assert_eq!(v["uniqueness_verified_within_bounded_catalogue"],false);assert!(!c.complete_search);
  }
+ // This helper wraps the actual two independently executed mechanics under the
+ // same exact application seal, without registering invented source evidence.
+ fn reader_bridge_parent(raw:&str,w:&WrapperCatalog,cat:&FragmentCatalog,stars:&StarCatalog,q:&A9sLattice,lim:&ComposeLimits)->Value{
+  let c=compose_finite(cat,q,raw,w,stars,lim).unwrap();
+  let v=verify_finite(cat,&q.source_lattice,q,raw,w,stars,&c).unwrap();
+  let unique=v["uniqueness_verified_within_bounded_catalogue"]==true;
+  let mut app=json!({"schema":"idea-a9u-app-syntax-receipt-v1","status":if unique{"syntax_candidate_requires_attestation"}else{c.status.as_str()},"source_sha256":raw_sha(raw),"syntax_candidate_admitted":unique,"human_parse_attested":false,"human_semantics_acquired":false,"scope_verified":false,"world_commitment":false,"measurement_written":false,"classic_weights":false,"lexical_semantic_equivalence_claimed":false,"parser":c,"independent_verification":v});
+  app["receipt_sha256"]=json!(super::super::sha(&app).unwrap());app
+ }
+ #[test]
+ fn reader_bridge_preserves_exact_unicode_components_and_dependencies(){
+  use super::super::a9u_reader_bridge::project_verified;
+  let (w,cat,stars,q)=fixture(vec![variant("µβ",&["µ","β"],false,false)]);
+  let parent=reader_bridge_parent("µβ",&w,&cat,&stars,&q,&ComposeLimits::default());
+  let got=project_verified("µβ",&parent).unwrap();
+  assert_eq!(got["status"],"conditional_unique_bounded_syntax");
+  assert_eq!(got["candidate_count"],1);assert_eq!(got["known_catalogue_candidate_set_verified"],true);
+  assert_eq!(got["human_parse_attested"],false);assert_eq!(got["semantic_roles_assigned"],false);assert_eq!(got["world_commitment"],false);
+  let a=&got["alternatives"][0];assert_eq!(a["root_component_index"],1);assert_eq!(a["components"][0]["source_surface"],"µ");
+  assert_eq!(a["components"][0]["source_start_byte"],0);assert_eq!(a["components"][0]["source_end_byte"],2);
+  assert_eq!(a["components"][1]["source_start_byte"],2);assert_eq!(a["components"][1]["source_end_byte"],4);
+  assert_eq!(a["components"][0]["parent_source_surface"],"µβ");assert_eq!(a["root_children"][0]["dependency_relation"],"invented_dep");
+  assert_eq!(a["root_children"][0]["subtree_components"],json!([0]));assert_eq!(a["root_children"][0]["exact_contiguous_source_span"]["surface"],"µ");
+  assert_eq!(a["root_children"][0]["semantic_role"],Value::Null);
+  assert_eq!(a["all_compatible_fragment_instances"],parent["parser"]["candidates"][0]["instances"]);
+  assert_eq!(a["components"][0]["class_evidence"],parent["parser"]["candidates"][0]["class_evidence"][0]);
+  assert_eq!(got,project_verified("µβ",&parent).unwrap());
+  assert!(project_verified("µα",&parent).is_err());
+  let mut bad=parent.clone();bad["parser"]["candidates"][0]["tree"]["edges"][0]["relation"]=json!("tampered");
+  bad.as_object_mut().unwrap().remove("receipt_sha256");bad["receipt_sha256"]=json!(super::super::sha(&bad).unwrap());
+  assert!(project_verified("µβ",&bad).is_err());
+ }
+ #[test]
+ fn reader_bridge_keeps_two_independently_verified_alternative_trees(){
+  use super::super::a9u_reader_bridge::project_verified;
+  let (w,cat,mut stars,q)=fixture(vec![variant("µβ",&["µ","β"],false,false)]);
+  let mut second=stars.entries.values().next().unwrap().clone();
+  second.body.edges[0].relation="invented_other_dep".into();
+  if let Incoming::Consumed{relation,..}=&mut second.body.vertices[0].incoming{*relation="invented_other_dep".into();}
+  let id=canonical_sha(&json!({"body":second.body,"contexts":second.contexts,"incoming_contexts":second.incoming_contexts,"outbound_contexts":second.outbound_contexts})).unwrap();
+  stars.entries.insert(id,second);
+  let parent=reader_bridge_parent("µβ",&w,&cat,&stars,&q,&ComposeLimits::default());
+  let got=project_verified("µβ",&parent).unwrap();
+  assert_eq!(got["status"],"conditional_alternative_bounded_syntax");
+  assert_eq!(got["unique_syntax_within_catalogue"],false);assert_eq!(got["usable_for_conditional_syntax_hypothesis"],true);
+  assert_eq!(got["candidate_count"],2);assert_eq!(got["physical_path_inventory"][0]["known_candidate_count"],2);
+  let labels=got["alternatives"].as_array().unwrap().iter().map(|a|a["root_children"][0]["dependency_relation"].as_str().unwrap()).collect::<BTreeSet<_>>();
+  assert_eq!(labels,BTreeSet::from(["invented_dep","invented_other_dep"]));
+  assert!(got["alternatives"].as_array().unwrap().iter().all(|a|a["conditional_not_answer"]==true&&a["semantic_roles_assigned"]==false));
+ }
+ #[test]
+ fn reader_bridge_keeps_weak_virtual_competitor_and_withholds_partial_search(){
+  use super::super::a9u_reader_bridge::project_verified;
+  let (w,cat,stars,q)=fixture(vec![variant("zx",&["z","x"],false,false),variant("zx",&["z","xy"],true,true)]);
+  let parent=reader_bridge_parent("zx",&w,&cat,&stars,&q,&ComposeLimits::default());
+  let got=project_verified("zx",&parent).unwrap();
+  assert_eq!(got["status"],"syntax_diagnostic_only_unresolved_or_weak_inventory");
+  assert_eq!(got["known_catalogue_candidate_set_verified"],true);assert_eq!(got["usable_for_conditional_syntax_hypothesis"],false);assert_eq!(got["unique_syntax_within_catalogue"],false);
+  assert_eq!(got["physical_path_inventory"].as_array().unwrap().len(),2);
+  let virtual_path=got["physical_path_inventory"].as_array().unwrap().iter().find(|p|p["parent_choices"][0]["alignment"]=="virtual_replace_whole").unwrap();
+  assert_eq!(virtual_path["parent_choices"][0]["ownership"][0]["raw_start"],Value::Null);
+  assert_eq!(virtual_path["parent_choices"][0]["ownership"][0]["virtual_component"],true);
+  let mut lim=ComposeLimits::default();lim.max_states=1;
+  let parent=reader_bridge_parent("zx",&w,&cat,&stars,&q,&lim);let got=project_verified("zx",&parent).unwrap();
+  assert_eq!(got["status"],"abstain_incomplete_independent_inventory");assert_eq!(got["candidate_count"],Value::Null);
+  assert_eq!(got["alternatives"],json!([]));assert_eq!(got["physical_path_inventory"],json!([]));
+ }
+ #[test]
+ fn reader_bridge_keeps_complete_empty_inventory_as_unknown_not_false(){
+  use super::super::a9u_reader_bridge::project_verified;
+  let (w,cat,mut stars,q)=fixture(vec![variant("µβ",&["µ","β"],false,false)]);
+  stars.entries.clear();
+  let parent=reader_bridge_parent("µβ",&w,&cat,&stars,&q,&ComposeLimits::default());
+  let got=project_verified("µβ",&parent).unwrap();
+  assert_eq!(got["status"],"abstain_no_known_syntax_tree");assert_eq!(got["candidate_count"],0);
+  assert_eq!(got["known_catalogue_candidate_set_verified"],true);
+  assert_eq!(got["physical_path_inventory"].as_array().unwrap().len(),1);assert_eq!(got["physical_path_inventory"][0]["known_candidate_count"],0);
+  assert_eq!(got["complete_answer_verified"],false);assert_eq!(got["world_commitment"],false);
+ }
  #[test]
  fn authored_open_port_is_not_internal_edge_or_optional_child(){
   use super::super::a9r_catalog::OpenPort;

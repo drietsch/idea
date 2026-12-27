@@ -1,7 +1,7 @@
 //! A9 passage reader: bounded, ephemeral, learned positive event questions.
 //! No passage writes, no answer from lexical overlap, no implicit identity.
 use super::{Res,Store,sha};
-use super::discourse_adapter::{BuiltDiscourse,build_discourse};
+use super::discourse_adapter::{BuiltDiscourse,build_discourse,build_discourse_reference_candidates};
 use super::discourse_inference::deduction;
 use super::question_compiler::{compile,proof_validation};
 use serde_json::{json,Value};
@@ -167,6 +167,132 @@ fn execute(text:&str,id:&str,maps:&[Mapping],built:&BuiltDiscourse,compiled:&Val
     }
     Ok(executions)
 }
+// Independent, source-coordinate receipt for an open definite reference.
+// This verifier uses emitted JSON rather than the typed candidate enumerator.
+// It checks the full local candidate census, including unknown class members;
+// it never verifies completeness of the real referent domain or any identity.
+fn remap_snapshot_span(text:&str,joined:&str,id:&str,maps:&[Mapping],v:&Value)->Res<Value>{
+    let r=span_range(v)?;
+    let mut span=v.clone();
+    span["text"]=json!(joined.get(r).ok_or("invalid snapshot UTF8 span")?);
+    remap(text,joined,id,maps,&span)
+}
+fn open_definite_receipts(text:&str,id:&str,maps:&[Mapping],snapshot:&Value)->Res<Option<Vec<Value>>>{
+    let joined=snapshot["source"]["text"].as_str().ok_or("missing joined source")?;
+    if snapshot["source"]["id"]!=id || snapshot["world_commitment"]!=false || snapshot["schema"]!="idea-a7-discourse-reference-candidates-v1"{return Err("invalid reference snapshot scope".into())}
+    let mut receipts=Vec::new();
+    let mut work=0usize;
+    let claims=snapshot["claims"].as_array().ok_or("missing reference claims")?;
+    let mut admitted_claim_ids=std::collections::BTreeSet::new();
+    for observation in snapshot["observations"].as_array().ok_or("missing reference observations")? {
+        let claim=&observation["claim"];
+        let status=observation["status"].as_str().ok_or("missing observation status")?;
+        if status=="abstain" {
+            if !claim.is_null(){return Err("abstained observation hides a claim".into())}
+            continue
+        }
+        if !matches!(status,"typed_passage_candidate"|"conditional_reference_candidate"){return Err("unknown admission status".into())}
+        let claim_id=claim["claim_id"].as_u64().ok_or("missing admitted claim ID")?;
+        if !admitted_claim_ids.insert(claim_id) || claims.iter().filter(|c|c["claim_id"]==claim["claim_id"]).count()!=1 || !claims.iter().any(|c|c==claim){return Err("admitted claim snapshot mismatch".into())}
+        let diagnostics=observation["reference_diagnostics"].as_array().ok_or("missing reference diagnostics")?;
+        let definite_atoms=observation["chart_candidate"]["meaning_graph"].as_array().ok_or("missing admitted chart atoms")?.iter()
+            .filter(|a|a["def"]==true&&a["suffix"]=="").count();
+        let any_open=["agent","theme","recipient"].iter().any(|role|!claim[*role].is_null()&&
+            (claim[*role]["exhaustive"]!=true||claim[*role]["resolved"].is_null()));
+        if status=="typed_passage_candidate" {
+            if definite_atoms!=0 || !diagnostics.is_empty() || any_open{return Err("typed admission hides open reference".into())}
+            continue
+        }
+        if !any_open||diagnostics.is_empty()||definite_atoms!=diagnostics.iter().filter(|d|d["reason"]=="definite_identity_open").count(){return Err("incomplete definite diagnostics".into())}
+        let mut mentions=std::collections::BTreeSet::new();
+        for diag in diagnostics {
+            if diag["reason"]!="definite_identity_open"{continue}
+            if diag["exhaustive"]!=false || observation["world_commitment"]!=false || claim["commitment"]!="passage_claim_only"{return Err("invalid open definite diagnostic".into())}
+            let mention=remap_snapshot_span(text,joined,id,maps,&diag["mention"])?;
+            if mention["text"]!=diag["surface"]{return Err("reference surface mismatch".into())}
+            let mention_bounds=span_range(&diag["mention"])?;
+            if !mentions.insert((mention_bounds.start,mention_bounds.end)){return Err("duplicate definite diagnostic mention".into())}
+            let mention_start=mention_bounds.start;
+            let classes=diag["required_class_features"].as_array().ok_or("missing definite class")?;
+            if classes.len()!=1{return Err("one exact nominal feature expected".into())}
+            let class=classes[0].as_str().ok_or("invalid definite class")?;
+            // Tie the class back to the same chart atom and exact definite
+            // token pair, independently of the emitted diagnostic's wording.
+            let sentence=span_range(&observation["sentence"])?;
+            let mention_range=span_range(&diag["mention"])?;
+            if observation["sentence"]!=claim["whole_evidence"] || mention_range.start<sentence.start || mention_range.end>sentence.end {return Err("reference outside sentence evidence".into())}
+            let chart=&observation["chart_candidate"];
+            if chart["input"].as_str()!=joined.get(sentence.clone()) || chart["status"]!="candidate"{return Err("reference chart mismatch".into())}
+            let tokens=chart["token_spans"].as_array().ok_or("missing reference token spans")?;
+            let start=mention_range.start-sentence.start;let end=mention_range.end-sentence.start;
+            let heads=tokens.windows(2).filter_map(|pair|{
+                let det=&pair[0];let head=&pair[1];
+                if det["start_byte"].as_u64()!=Some(start as u64) || head["end_byte"].as_u64()!=Some(end as u64) ||
+                    !det["surface"].as_str().is_some_and(|x|x.eq_ignore_ascii_case("the")){return None}
+                head["index"].as_u64()
+            }).collect::<Vec<_>>();
+            if heads.len()!=1 || chart["meaning_graph"].as_array().ok_or("missing definite chart atoms")?.iter().filter(|a|
+                a["def"]==true && a["suffix"]=="" && a["p"]==class && a["args"]==json!([{"Var":heads[0]}])).count()!=1{return Err("definite chart atom mismatch".into())}
+            let deny=format!("!{class}");
+            let mut candidates=Vec::new();let mut candidate_ids=Vec::new();let mut ground_spans=Vec::new();
+            for e in snapshot["entities"].as_array().ok_or("missing reference entities")? {
+                let intro=&e["introduced"];
+                if intro["source"]!=id{return Err("nonlocal candidate introduction".into())}
+                if span_range(intro)?.end>mention_start{continue}
+                let fs=e["features"].as_array().ok_or("missing candidate features")?;
+                if !fs.iter().all(Value::is_string){return Err("invalid entity feature".into())}
+                if fs.iter().any(|f|f.as_str()==Some(deny.as_str())){continue}
+                let key=e["entity_id"].as_u64().ok_or("missing candidate ID")?;
+                candidate_ids.push(key);ground_spans.push(intro.clone());
+                candidates.push(json!({"entity":format!("discourse:{id}:entity:{key}"),
+                    "introduction":remap_snapshot_span(text,joined,id,maps,intro)?,
+                    "class_evidence":if fs.iter().any(|f|f.as_str()==Some(class)){"positive_class_feature"}else{"unknown_class"}}));
+                work+=1;if work>MAX_OUTPUT_WITNESSES{return Ok(None)}
+            }
+            if diag["candidate_ids"]!=json!(candidate_ids){return Err("open candidate census mismatch".into())}
+            let mut roles=Vec::new();
+            for role in ["agent","theme","recipient"] {
+                let r=&claim[role];if r["mention"]!=diag["mention"]{continue}
+                if r["exhaustive"]!=false || !r["resolved"].is_null() || r["candidates"]!=diag["candidate_ids"] || r["grounds"]!=json!(ground_spans){return Err("open claim reference mismatch".into())}
+                roles.push(role);
+            }
+            if roles.is_empty(){return Err("definite diagnostic lacks claim role".into())}
+            work+=1;if work>MAX_OUTPUT_WITNESSES{return Ok(None)}
+            receipts.push(json!({"claim_id":claim["claim_id"],"roles":roles,"mention":mention,
+                "required_class":class,"candidates":candidates,"candidate_census_verified":true,
+                "antecedent_domain_closed":false,"identity_confirmed":false,
+                "conditional_not_answer":true}));
+        }
+    }
+    if admitted_claim_ids.len()!=claims.len(){return Err("missing admitted observation for claim".into())}
+    Ok(Some(receipts))
+}
+// Preserve the independent A13 report (and its receipt digest) byte-for-byte.
+// This separate view maps only already-verified hypothetical proof evidence
+// and class source anchors to original UTF-8 bytes; no answer promotion.
+fn a13_original_coordinates(text:&str,id:&str,maps:&[Mapping],built:&BuiltDiscourse,report:&Value)->Res<Value>{
+    let joined=built.snapshot["source"]["text"].as_str().ok_or("missing joined source")?;
+    let mut rows=Vec::new();let mut count=0usize;
+    for (i,row) in report["retained_candidates"].as_array().ok_or("missing A13 retained candidates")?.iter().enumerate(){
+        let executions=row["executions"].as_array().ok_or("missing A13 conditional executions")?;
+        if executions.is_empty(){continue}
+        let role=row["compiler"]["wh_role"].as_str().ok_or("missing A13 wh role")?;
+        if !matches!(role,"agent"|"theme"|"recipient"){return Err("unsupported A13 wh role".into())}
+        for (j,execution) in executions.iter().enumerate(){
+            if execution["conditional_not_answer"]!=true{return Err("A13 witness is not explicitly conditional".into())}
+            let answers=mapped_answers(text,joined,id,maps,&execution["execution"],role)?;
+            let classes=execution["class_constraints"].as_array().ok_or("missing A13 class constraints")?.iter().map(|c|{
+                Ok(json!({"role":c["role"],"class":c["class"],
+                    "original_class_span":remap(text,joined,id,maps,&c["candidate"]["class_evidence"])?}))
+            }).collect::<Res<Vec<_>>>()?;
+            count+=answers.len()+classes.len();
+            if count>MAX_OUTPUT_WITNESSES{return Ok(json!({"status":"unknown_resource_limit","reason":"A13_original_coordinate_output_budget","rows":[],"conditional_not_answer":true}))}
+            rows.push(json!({"retained_candidate_index":i,"execution_index":j,"wh_role":role,
+                "original_coordinate_answers":answers,"original_class_evidence":classes,"conditional_not_answer":true}));
+        }
+    }
+    Ok(json!({"status":"mapped","rows":rows,"conditional_not_answer":true,"complete_answer_verified":false}))
+}
 fn answer_count(v:&[Value])->usize{
     v.iter().map(|r|r["original_coordinate_answers"].as_array().map_or(0,Vec::len)).sum()
 }
@@ -182,10 +308,49 @@ impl Store{
     /// Ephemeral read of bounded literal positive passage blocks, using actual
     /// registered A7b/A9c priors and typed proof execution. Input is not stored.
     pub fn a9_read_evidence(&self,passage:&str,question:&str)->Res<Value>{
+        self.a9_read_evidence_mode(passage,question,false)
+    }
+    /// Retain exact chart-admitted definite references as open, unproved
+    /// discourse hypotheses; do not reject a whole block solely for them.
+    /// The positive proof checker still requires ALL roles to resolve.
+    pub fn a9_read_evidence_references(&self,passage:&str,question:&str)->Res<Value>{
+        let mut out=self.a9_read_evidence_mode(passage,question,true)?;
+        let legacy=out["status"].clone();
+        let selected=std::mem::replace(&mut out["verified_answers"],json!([]));
+        let has_selected=selected.as_array().is_some_and(|x|!x.is_empty());
+        let a13_has_mapped_positive=out["a13_conditional_original_coordinates"]["status"]=="mapped" &&
+            out["a13_conditional_original_coordinates"]["rows"].as_array().is_some_and(|rows|rows.iter().any(|r|
+                r["original_coordinate_answers"].as_array().is_some_and(|a|!a.is_empty())));
+        out["legacy_selected_graph_status"]=legacy.clone();
+        out["legacy_selected_graph_witnesses"]=selected;
+        out["legacy_selected_graph_witness_scope"]=json!("Conditionally verified relative to a legacy selected learned chart graph; not a score-independent resolution, complete answer, or world fact.");
+        if let Some(es)=out.as_object_mut().ok_or("reader object required")?.remove("executions"){
+            out["legacy_selected_graph_executions"]=es;
+        }
+        let a13_budget_refused=out["a13_conditional_execution"]["status"]=="unknown_resource_limit"||
+            out["a13_conditional_original_coordinates"]["status"]=="unknown_resource_limit";
+        if a13_budget_refused{out["status"]=json!("unknown_resource_limit");out["reason"]=json!("A13_conditional_budget");}
+        else if !matches!(legacy.as_str(),Some("unknown_resource_limit"|"reference_confirmation_required"|"missing_reference"|"ambiguous_reference")){
+            if a13_has_mapped_positive{out["status"]=json!("conditional_a13_witnesses");}
+            else if has_selected{out["status"]=json!("conditional_selected_graph_witnesses");}
+        }
+        Ok(out)
+    }
+    fn a9_read_evidence_mode(&self,passage:&str,question:&str,open_definites:bool)->Res<Value>{
         let mut out=base(passage,question)?;
+        let build=if open_definites{build_discourse_reference_candidates}else{build_discourse};
+        if open_definites {
+            out["schema"]=json!("idea-a13-evidence-reader-reference-candidates-v1");
+            out["open_passage_references"]=json!([]);
+            out["reference_scope"]=json!("open document-local definite antecedent hypotheses; no identity or closed-world claims");
+            out["passage_accounting"]=self.a13_passage_segments(passage)?;
+        }
         if passage.is_empty()||passage.len()>MAX_BYTES||question.is_empty()||question.len()>2048{
             out["status"]=json!("unknown_resource_limit");out["reason"]=json!("input_budget");return Ok(out)
         }
+        // The newer verified syntax inventory is a separate diagnostic, never a
+        // license to admit a passage claim or select a semantic interpretation.
+        if open_definites {out["question_syntax_hypotheses"]=self.a9u_reader_syntax_evidence(question)?;}
         let (groups,mut rejections)=segment(passage);
         if groups.iter().map(Vec::len).sum::<usize>()>MAX_SENTENCES{
             out["status"]=json!("unknown_resource_limit");out["reason"]=json!("sentence_count_budget");return Ok(out)
@@ -200,7 +365,7 @@ impl Store{
         for group in groups {
             let ss:Vec<String>=group.iter().map(|s|passage[s.original.clone()].to_owned()).collect();
             let cc=ss.iter().map(|s|self.a7b_decode(s)).collect::<Res<Vec<_>>>()?;
-            let probe=build_discourse(&id,&ss,&cc)?;
+            let probe=build(&id,&ss,&cc)?;
             // Reject an entire block if any split fragment fails interpretation;
             // otherwise the split could have removed a governing clause.
             if !probe.snapshot["rejections"].as_array().ok_or("bad block graph")?.is_empty(){
@@ -221,12 +386,23 @@ impl Store{
         out["admitted_fragments"]=json!(diagnostics);
         out["rejected_blocks"]=json!(rejections);
         if sentences.is_empty(){out["status"]=json!("unsupported_passage");return Ok(out)}
-        let built=build_discourse(&id,&sentences,&charts)?;
+        let built=build(&id,&sentences,&charts)?;
         out["source_snapshot_sha256"]=json!(sha(&built.snapshot)?);
+        if open_definites {
+            let Some(references)=open_definite_receipts(passage,&id,&maps,&built.snapshot)? else {
+                out["status"]=json!("unknown_resource_limit");out["reason"]=json!("open_reference_receipt_budget");return Ok(out)
+            };
+            out["open_passage_references"]=json!(references);
+        }
         out["source_id"]=json!(id);
         out["raw_source_text_persisted"]=json!(false);
         out["joined_coordinate_note"]=json!("Internal evidence receipts refer to an ephemeral newline-joined candidate snapshot; original-coordinate answer spans independently checked against supplied passage.");
         let chart=self.chart_parse(question)?;
+        if open_definites {
+            let a13=super::question_compiler::run_a13(&built,&id,question,&chart,None)?;
+            out["a13_conditional_original_coordinates"]=a13_original_coordinates(passage,&id,&maps,&built,&a13)?;
+            out["a13_conditional_execution"]=a13;
+        }
         let compiled=compile(question,&id,&chart,&built.snapshot,None)?;
         out["question_compiler"]=compiled.clone();
         out["question_chart_provenance"]=chart["provenance"].clone();
@@ -306,6 +482,79 @@ mod tests{
         assert!(remap(p,joined,"local",&maps,&bad).is_err());
         let cross=json!({"source":"local","start_byte":0,"end_byte":joined.len(),"text":joined});
         assert!(remap(p,joined,"local",&maps,&cross).is_err());
+    }
+    fn authored_named_chart(text:&str,name:&str,det:&str,noun:&str)->Value{
+        let parts=[name,"helped",det,noun,"."];let mut offset=0;
+        let tokens=parts.iter().enumerate().map(|(i,p)|{let start=offset+text[offset..].find(*p).unwrap();offset=start+p.len();json!({"index":i,"surface":p,"start_byte":start,"end_byte":offset})}).collect::<Vec<_>>();
+        json!({"input":text,"chart_input":parts.join(" "),"token_spans":tokens,"status":"candidate","root":{"Var":1},
+            "meaning_graph":[{"p":"help","suffix":". agent","args":[{"Var":1},{"Name":name}],"def":false},
+                {"p":"help","suffix":". theme","args":[{"Var":1},{"Var":3}],"def":false},
+                {"p":noun,"suffix":"","args":[{"Var":3}],"def":det=="the"}],"extensional_projection":"candidate extensional proposition",
+            "provenance":{"registered":true,"asserted_world_fact":false,"source":"source:phase33-chart","grammar_digest":"authored-schema-probe"}})
+    }
+    #[test]
+    fn definite_receipt_checks_exact_utf8_census_and_rejects_tampering(){
+        let s=["Néva helped a dog.".to_owned(),"Oril helped the dog.".to_owned()];
+        let text=format!("  {}   {}  ",s[0],s[1]);
+        let maps=vec![Mapping{original:2..2+s[0].len(),joined:0..s[0].len()},
+            Mapping{original:5+s[0].len()..5+s[0].len()+s[1].len(),joined:s[0].len()+1..s[0].len()+1+s[1].len()}];
+        let charts=[authored_named_chart(&s[0],"Néva","a","dog"),authored_named_chart(&s[1],"Oril","the","dog")];
+        let built=build_discourse_reference_candidates("p",&s,&charts).unwrap();
+        let receipts=open_definite_receipts(&text,"p",&maps,&built.snapshot).unwrap().unwrap();
+        assert_eq!(receipts.len(),1);let r=&receipts[0];assert_eq!(r["mention"]["text"],"the dog");assert_eq!(r["candidates"].as_array().unwrap().len(),3);
+        assert_eq!(r["candidates"][0]["introduction"]["text"],"Néva");
+        assert_eq!(r["candidates"][0]["class_evidence"],"unknown_class");
+        assert_eq!(r["candidates"][1]["class_evidence"],"positive_class_feature");
+        assert_eq!(r["identity_confirmed"],false);assert_eq!(r["antecedent_domain_closed"],false);
+        for (path,new) in [
+            ("/observations/1/status",json!("typed_passage_candidate")),
+            ("/observations/1/status",json!("abstain")),
+            ("/observations/1/status",json!("unknown_status")),
+            ("/observations",json!([built.snapshot["observations"][0].clone()])),
+            ("/observations/1/reference_diagnostics",json!([])),
+            ("/observations/1/reference_diagnostics/0/candidate_ids",json!([1])),
+            ("/observations/1/reference_diagnostics/0/required_class_features",json!(["cat"])),
+            ("/observations/1/reference_diagnostics/0/mention/start_byte",json!(0)),
+            ("/observations/1/claim/theme/exhaustive",json!(true)),
+            ("/observations/1/claim/theme/resolved",json!(1)),
+            ("/observations/1/claim/theme/grounds",json!([])),
+            ("/observations/1/chart_candidate/meaning_graph/2/p",json!("cat")),
+            ("/entities/1/introduced/source",json!("other")),
+        ] {let mut changed=built.snapshot.clone();*changed.pointer_mut(path).unwrap()=new;
+            assert!(open_definite_receipts(&text,"p",&maps,&changed).is_err(),"accepted tamper: {path}");}
+    }
+    #[test]
+    fn definite_receipt_budget_refuses_large_candidate_census(){
+        let mut ss=Vec::new();let mut charts=Vec::new();
+        for i in 0..22 {
+            let name=format!("Name{i}");let det=if i<12{"a"}else{"the"};let sentence=format!("{name} helped {det} dog.");
+            charts.push(authored_named_chart(&sentence,&name,det,"dog"));ss.push(sentence);
+        }
+        let text=ss.join("\n");let mut offset=0;
+        let maps=ss.iter().map(|s|{let span=offset..offset+s.len();offset=span.end+1;Mapping{original:span.clone(),joined:span}}).collect::<Vec<_>>();
+        let built=build_discourse_reference_candidates("p",&ss,&charts).unwrap();
+        assert_eq!(built.snapshot["conditional_sentences"],10);
+        assert!(open_definite_receipts(&text,"p",&maps,&built.snapshot).unwrap().is_none());
+    }
+    #[test]
+    fn actual_open_definite_reader_preserves_neighbor_without_identity(){
+        let Some(p)=std::env::var_os("IDEA_A9_READER_SMOKE_DB")else{return};
+        let store=Store::open(&std::path::PathBuf::from(p)).unwrap();let before=store.book.clone();
+        let text="  Néva helped a dog.   Oril helped the dog.  ";let q="Who helped a dog?";
+        let old=store.a9_read_evidence(text,q).unwrap();
+        assert_eq!(old["status"],"unsupported_passage","{old}");
+        let r=store.a9_read_evidence_references(text,q).unwrap();
+        assert!(matches!(r["status"].as_str(),Some("conditional_a13_witnesses"|"conditional_selected_graph_witnesses")),"{r}");
+        assert_eq!(r["verified_answers"],json!([]),"{r}");
+        assert_eq!(r["legacy_selected_graph_witnesses"].as_array().unwrap().len(),1,"{r}");
+        assert_eq!(r["legacy_selected_graph_witnesses"][0]["answer_spans"][0]["text"],"Néva");
+        assert_eq!(r["open_passage_references"][0]["mention"]["text"],"the dog");
+        assert_eq!(r["open_passage_references"][0]["identity_confirmed"],false);
+        assert_eq!(r["complete_answer_verified"],false);assert_eq!(r["world_commitment"],false);
+        let blocked=store.a9_read_evidence_references("Néva helped a dog. Oril did not help a dog.",q).unwrap();
+        assert_eq!(blocked["status"],"unsupported_passage","{blocked}");assert_eq!(blocked["verified_answers"],json!([]));
+        let same=store.a9_read_evidence_references(text,q).unwrap();assert_eq!(r,same);
+        assert_eq!(store.book,before,"reader writes are prohibited");
     }
     #[test]
     fn actual_registered_priors_ephemeral_reader(){

@@ -70,6 +70,9 @@ fn class_options(snapshot:&Value,id:&str,class:&str)->R<Vec<Value>>{
     Ok(out)
 }
 pub(super) fn compile(question:&str,id:&str,chart:&Value,snapshot:&Value,confirmed:Option<&str>)->R<Value>{
+    compile_mode(question,id,chart,snapshot,confirmed,false)
+}
+fn compile_mode(question:&str,id:&str,chart:&Value,snapshot:&Value,confirmed:Option<&str>,expanded:bool)->R<Value>{
     if question.is_empty()||question.len()>2048{return Err("question size".into())}
     if chart["input"].as_str()!=Some(question)||chart["provenance"]["registered"]!=true||
         chart["provenance"]["source"]!="source:phase33-chart"||chart["provenance"]["asserted_world_fact"]!=false{
@@ -94,8 +97,13 @@ pub(super) fn compile(question:&str,id:&str,chart:&Value,snapshot:&Value,confirm
     }
     // Marker check is a narrow safety boundary, NOT role mapping. Only the
     // actual learned graph's '?' gap identifies the selected role.
-    let wh:Vec<_>=ts.iter().filter(|t|t["surface"].as_str().is_some_and(|s|matches!(s.to_lowercase().as_str(),"who"|"whom"))).collect();
-    if wh.len()!=1{return Ok(fail("only_one_person_wh_marker_supported",Value::Null))}
+    let wh:Vec<_>=ts.iter().filter(|t|t["surface"].as_str().is_some_and(|s|match s.to_lowercase().as_str(){
+        "who"|"whom"=>true,"what"=>expanded,_=>false
+    })).collect();
+    if wh.len()!=1{return Ok(fail(if expanded{"only_one_supported_wh_marker"}else{"only_one_person_wh_marker_supported"},Value::Null))}
+    if expanded&&ts.iter().any(|t|t["surface"].as_str().is_some_and(|s|{
+        let w=s.to_lowercase(); matches!(w.as_str(),"not"|"never"|"no"|"cannot"|"must"|"might"|"may"|"could"|"would"|"should"|"can"|"if"|"all"|"every"|"any"|"either"|"neither"|"or"|"some"|"he"|"she"|"it"|"they"|"him"|"her"|"them"|"we"|"us"|"i"|"you"|"me")||w.ends_with("n't")||w.ends_with("n’t")
+    })){return Ok(fail("unsupported_surface_scope",Value::Null))}
     let root:usize=chart["root"]["Var"].as_u64().ok_or("non-event root")?.try_into().map_err(|_|"root overflow")?;
     let pred_span=token_span(question,ts,root)?;
     if root==wh[0]["index"].as_u64().unwrap() as usize||root+1==ts.len(){
@@ -104,11 +112,11 @@ pub(super) fn compile(question:&str,id:&str,chart:&Value,snapshot:&Value,confirm
     let mut predicate=None::<String>;
     let mut roles=BTreeMap::<String,Value>::new();
     let mut named=None::<(String,String,Value)>;
-    let mut class=None::<(String,String,Value,usize)>;
+    let mut classes=Vec::<(String,String,Value,usize)>::new();
     let mut wh_role=None::<String>;
     let mut used=BTreeSet::<usize>::from([root,wh[0]["index"].as_u64().unwrap() as usize]);
     let atoms=chart["meaning_graph"].as_array().ok_or("missing graph")?;
-    if atoms.is_empty()||atoms.len()>4{return Ok(fail("only_one_local_event_supported",Value::Null))}
+    if atoms.is_empty()||atoms.len()>if expanded{5}else{4}{return Ok(fail("only_one_local_event_supported",Value::Null))}
     // Learned unary noun-class evidence is indexed by the exact variable
     // that the learned semantic role graph refers to. No surface role guess.
     let mut nominals=BTreeMap::<usize,String>::new();
@@ -153,7 +161,7 @@ pub(super) fn compile(question:&str,id:&str,chart:&Value,snapshot:&Value,confirm
         }else if let Some(i)=args[1]["Var"].as_u64(){
             let i:usize=i.try_into().map_err(|_|"nominal role index")?;
             let Some(n)=nominals.remove(&i)else{return Ok(fail("untyped_nominal_role",a.clone()))};
-            if class.is_some(){return Ok(fail("multiple_class_constraints_not_supported",a.clone()))}
+            if classes.len()>=if expanded{2}else{1}{return Ok(fail("multiple_class_constraints_not_supported",a.clone()))}
             let noun=token_span(question,ts,i)?;
             let det=token_span(question,ts,i.checked_sub(1).ok_or("nominal without article")?)?;
             if !matches!(det["surface"].as_str().unwrap_or("").to_lowercase().as_str(),"a"|"an"){
@@ -164,7 +172,7 @@ pub(super) fn compile(question:&str,id:&str,chart:&Value,snapshot:&Value,confirm
             let nend=noun["end_byte"].as_u64().unwrap() as usize;
             let mention=json!({"start_byte":nstart,"end_byte":nend,"surface":question.get(nstart..nend).ok_or("nominal span")?,
                                "nominal_head":noun,"determiner":det});
-            class=Some((role.clone(),n.clone(),mention,i));
+            classes.push((role.clone(),n.clone(),mention,i));
             roles.insert(role,json!({"existential_class":n}));
         }else{return Ok(fail("malformed_role_argument",a.clone()))}
     }
@@ -188,7 +196,7 @@ pub(super) fn compile(question:&str,id:&str,chart:&Value,snapshot:&Value,confirm
             if unused_root_noun{continue}
             // If hypotheses were supplied at a noun atom, we cannot verify
             // that its selected class was acquired rather than hypothesized.
-            if class.as_ref().is_some_and(|(_,_,_,i)|e["token_index"].as_u64()==Some(*i as u64)){
+            if classes.iter().any(|(_,_,_,i)|e["token_index"].as_u64()==Some(*i as u64)){
                 return Ok(fail("unverified_nominal_class_hypothesis",e.clone()))
             }
             if named.as_ref().is_none_or(|(_,n,t)|e["surface"].as_str()!=Some(n)||e["token_index"]!=t["index"])||
@@ -221,7 +229,11 @@ pub(super) fn compile(question:&str,id:&str,chart:&Value,snapshot:&Value,confirm
         for (r,t) in roles{clause.insert(r.clone(),t.clone());}
         json!({"clauses":[clause],"select":["answer"]})
     };
-    if let Some((role,n,mention,_))=class{
+    if expanded&&classes.len()==2{
+        return a13::compile_two_classes(snapshot,id,&classes,&roles,&query_for,
+            &wh_role,wh[0],&pred_span,&grounding,&chart["provenance"]);
+    }
+    if let Some((role,n,mention,_))=classes.pop(){
         let candidates=class_options(snapshot,id,&n)?;
         // Never conflate distinct individuals of the same type. Each class
         // candidate is an explicit typed exact-key substitution and uses
@@ -252,6 +264,10 @@ pub(super) fn compile(question:&str,id:&str,chart:&Value,snapshot:&Value,confirm
         "chart_provenance":chart["provenance"],"world_commitment":false,
         "note":"One learned positive event question. Caller-confirmed document-local mention; no global identity or world truth."}))
 }
+
+#[path="a13_question_semantics.rs"]
+mod a13;
+pub(super) use a13::run as run_a13;
 
 // Independent receipt verifier adapted verbatim except visibility from
 // Idea-app/a9-staging/proof-checker/src/main.rs. It checks full proofs against

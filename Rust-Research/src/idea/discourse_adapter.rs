@@ -1,7 +1,7 @@
 //! Bounded bridge from real registered Phase33 chart JSON into the typed A7
 //! discourse core. Not unrestricted English, not lexical sense disambiguation.
 //! No fixture-special cases. Unsupported or lossy interpretations abstain.
-use super::discourse::{Alias, Claim, ClaimId, Commitment, Discourse, Entity, EntityId, Modality, Polarity, Reference, Span};
+use super::discourse::{Alias, Claim, ClaimId, Commitment, Discourse, DomainClosure, Entity, EntityId, MentionKind, Modality, Polarity, Reference, Span};
 use serde_json::{Value,json};
 use std::collections::{BTreeMap,BTreeSet};
 
@@ -151,8 +151,13 @@ fn fail(sentence:&Span,chart:&Value,e:Failure)->Value{json!({"status":"abstain",
 /// Root integration should persist the source, this envelope, and typed IDs
 /// atomically in Grafeo; re-use the same Discourse for all document sentences.
 pub fn ingest_chart_sentence(d:&mut Discourse,sentence:Span,chart:&Value)->Value{
+    ingest_chart_sentence_mode(d,sentence,chart,false)
+}
+fn ingest_chart_sentence_mode(d:&mut Discourse,sentence:Span,chart:&Value,open_definites:bool)->Value{
     let p=match plan(d,&sentence,chart){Ok(p)=>p,Err(e)=>return fail(&sentence,chart,e)};
-    for n in p.nominals.values(){if n.kind==NominalKind::Definite{return fail(&sentence,chart,Failure::with("unresolved_definite_reference",definite_diagnostic(d,n)))}}
+    if !open_definites {
+        for n in p.nominals.values(){if n.kind==NominalKind::Definite{return fail(&sentence,chart,Failure::with("unresolved_definite_reference",definite_diagnostic(d,n)))}}
+    }
     let mut draft=d.clone();
     let mut introduced=Vec::new();let mut refs=BTreeMap::<Arg,Reference<EntityId>>::new();let mut unresolved=Vec::new();
     // Process mentions in textual order; within the same graph identities are
@@ -160,7 +165,23 @@ pub fn ingest_chart_sentence(d:&mut Discourse,sentence:Span,chart:&Value)->Value
     let mut nominals:Vec<_>=p.nominals.values().collect();nominals.sort_by_key(|n|n.span.start);
     for n in nominals {
         let existing:Vec<_>=if n.kind==NominalKind::Named{draft.entities().flat_map(|e|e.aliases.iter().filter(|a|a.text==n.alias&&earlier(&a.evidence,&n.span)).map(move|a|(e.id,a.evidence.clone()))).collect()}else{vec![]};
-        let reference=if !existing.is_empty(){
+        let reference=if n.kind==NominalKind::Definite {
+            // Every earlier local entity remains possible unless explicitly
+            // incompatible. A missing class feature is not a negative fact.
+            // An empty or singleton set is still OPEN: the passage may omit
+            // the actual antecedent (deixis, bridging, unseen entities).
+            let grounds=draft.entities().filter(|e|earlier(&e.introduced,&n.span)&&
+                !n.features.iter().any(|f|e.features.contains(&format!("!{f}"))))
+                .map(|e|e.introduced.clone()).collect::<Vec<_>>();
+            let r=match draft.mention_candidates(MentionKind::Definite(n.features.clone()),n.span.clone(),DomainClosure::Open,grounds){
+                Ok(r)=>r,Err(e)=>return fail(&sentence,chart,Failure::with("reference_validation_failed",json!(e)))
+            };
+            unresolved.push(json!({"reason":"definite_identity_open","mention":span_json(&n.span),
+                "surface":n.alias,"required_class_features":n.features,
+                "candidate_ids":r.candidates.iter().map(|i|i.0).collect::<Vec<_>>(),
+                "exhaustive":false,"note":"A definite nominal is a local reference hypothesis only; positive class evidence is not identity."}));
+            Ok(r)
+        }else if !existing.is_empty(){
             // A repeated alias permits precise candidates but does not certify
             // identity: a new person may have the same name. Open singleton
             // references remain unresolved, as do multiple prior matches.
@@ -188,6 +209,14 @@ pub struct BuiltDiscourse { pub discourse:Discourse, pub snapshot:Value }
 /// Re-running on identical ordered sentences and chart values deterministically
 /// reproduces all accepted IDs, rejected diagnostics and provenance records.
 pub fn build_discourse(source_id:&str,sentences:&[String],charts:&[Value])->std::result::Result<BuiltDiscourse,String>{
+    build_discourse_mode(source_id,sentences,charts,false)
+}
+/// Versioned, ephemeral extension. Do NOT use for legacy persisted discourse
+/// replay: accepting a new conditional claim changes historical record IDs.
+pub(super) fn build_discourse_reference_candidates(source_id:&str,sentences:&[String],charts:&[Value])->std::result::Result<BuiltDiscourse,String>{
+    build_discourse_mode(source_id,sentences,charts,true)
+}
+fn build_discourse_mode(source_id:&str,sentences:&[String],charts:&[Value],open_definites:bool)->std::result::Result<BuiltDiscourse,String>{
     if sentences.len()!=charts.len()||sentences.is_empty()||sentences.len()>256||sentences.iter().any(|s|s.is_empty()||s.len()>8192){return Err("invalid discourse input lengths".into())}
     let source=sentences.join("\n");
     let mut discourse=Discourse::default();discourse.add_source(source_id,&source,super::discourse::SourceKind::Passage)?;
@@ -195,7 +224,7 @@ pub fn build_discourse(source_id:&str,sentences:&[String],charts:&[Value])->std:
     for (index,(sentence,chart)) in sentences.iter().zip(charts).enumerate(){
         let span=Span{source:source_id.into(),start:offset,end:offset+sentence.len()};
         offset=span.end+1;
-        let mut result=ingest_chart_sentence(&mut discourse,span,chart);
+        let mut result=if open_definites{ingest_chart_sentence_mode(&mut discourse,span,chart,true)}else{ingest_chart_sentence(&mut discourse,span,chart)};
         result["sentence_index"]=json!(index);
         result["chart_candidate"]=chart.clone();
         if result["status"]=="typed_passage_candidate"{accepted+=1;}
@@ -205,7 +234,7 @@ pub fn build_discourse(source_id:&str,sentences:&[String],charts:&[Value])->std:
     let entities:Vec<_>=discourse.entities().map(entity_json).collect();
     let claims:Vec<_>=discourse.claims().map(|r|claim_json(r.id,&r.claim)).collect();
     let rejected:Vec<_>=observations.iter().filter(|v|v["status"]=="abstain").map(|v|json!({"sentence_index":v["sentence_index"],"reason":v["reason"],"diagnostics":v["diagnostics"],"sentence":v["sentence"]})).collect();
-    let snapshot=json!({"schema":"idea-a7-discourse-chart-v1","source":{"id":source_id,"kind":"passage","text":source,"sentence_join":"newline"},"entities":entities,"claims":claims,"observations":observations,"rejections":rejected,"accepted_sentences":accepted,"conditional_sentences":conditional,"abstained_sentences":rejected.len(),"world_commitment":false});
+    let snapshot=json!({"schema":if open_definites{"idea-a7-discourse-reference-candidates-v1"}else{"idea-a7-discourse-chart-v1"},"source":{"id":source_id,"kind":"passage","text":source,"sentence_join":"newline"},"entities":entities,"claims":claims,"observations":observations,"rejections":rejected,"accepted_sentences":accepted,"conditional_sentences":conditional,"abstained_sentences":rejected.len(),"world_commitment":false});
     Ok(BuiltDiscourse{discourse,snapshot})
 }
 
@@ -245,6 +274,39 @@ mod tests {
         let records:Vec<_>=result.discourse.claims().collect();assert_eq!(records.len(),2);
         let agent=records[1].claim.agent.as_ref().unwrap();assert_eq!(agent.resolved(),None);assert_eq!(agent.candidates.len(),1);assert!(!agent.exhaustive);assert_eq!(agent.mention.start,s[0].len()+1);
         assert_eq!(result.snapshot["rejections"][0]["reason"],"unresolved_definite_reference");assert_eq!(result.snapshot["rejections"][0]["diagnostics"]["compatible_prior_mentions"].as_array().unwrap().len(),1);
+    }
+    #[test]fn open_definite_mode_preserves_full_prior_candidates_without_resolution(){
+        let s:[String;3]=["Amélie helped a rabbit.".into(),"Oril helped a dog.".into(),"Éla helped the rabbit.".into()];
+        let raw=[named(&s[0],"Amélie","helped","rabbit",false),named(&s[1],"Oril","helped","dog",false),named(&s[2],"Éla","helped","rabbit",true)];
+        let legacy=build_discourse("p",&s,&raw).unwrap();
+        let r=build_discourse_reference_candidates("p",&s,&raw).unwrap();
+        assert_eq!(legacy.snapshot["abstained_sentences"],1);
+        assert_eq!(r.snapshot["accepted_sentences"],2);assert_eq!(r.snapshot["conditional_sentences"],1);assert_eq!(r.snapshot["abstained_sentences"],0);
+        assert_eq!(r.discourse.entities().count(),5,"a definite must not invent an entity");
+        let c=&r.discourse.claims().last().unwrap().claim;
+        let theme=c.theme.as_ref().unwrap();
+        assert_eq!(theme.candidates,BTreeSet::from([EntityId(0),EntityId(1),EntityId(2),EntityId(3),EntityId(4)]));
+        assert_eq!(theme.grounds.len(),5);assert!(!theme.exhaustive);assert_eq!(theme.resolved(),None);
+        assert_eq!(r.discourse.surface(&theme.mention).unwrap(),"the rabbit");
+        assert_eq!(r.snapshot,build_discourse_reference_candidates("p",&s,&raw).unwrap().snapshot);
+        assert_eq!(legacy.snapshot,build_discourse("p",&s,&raw).unwrap().snapshot,"legacy cold replay unchanged");
+    }
+    #[test]fn empty_and_singleton_definite_domains_never_close(){
+        let s:[String;2]=["A rabbit ran.".into(),"The rabbit ran.".into()];
+        let raw=[chart(&s[0],&["A","rabbit","ran","."],2,vec![a("run",". agent",vec![v(2),v(1)],false),a("rabbit","",vec![v(1)],false)]),
+            chart(&s[1],&["The","rabbit","ran","."],2,vec![a("run",". agent",vec![v(2),v(1)],false),a("rabbit","",vec![v(1)],true)])];
+        for (sentences,charts,n) in [(&s[1..],&raw[1..],0),(&s[..],&raw[..],1)]{
+            let r=build_discourse_reference_candidates("p",sentences,charts).unwrap();
+            let claim=&r.discourse.claims().last().unwrap().claim;
+            let role=claim.agent.as_ref().unwrap();assert_eq!(role.candidates.len(),n);assert_eq!(role.resolved(),None);assert!(!role.exhaustive);
+            assert_eq!(r.snapshot["conditional_sentences"],1);assert_eq!(r.snapshot["abstained_sentences"],0);
+        }
+    }
+    #[test]fn open_definite_mode_keeps_other_scope_rejections(){
+        let input="He helped the rabbit.";
+        let raw=named(input,"He","helped","rabbit",true);
+        let r=build_discourse_reference_candidates("p",&[input.into()],&[raw]).unwrap();
+        assert_eq!(r.snapshot["abstained_sentences"],1);assert_eq!(r.discourse.claims().count(),0);assert_eq!(r.discourse.entities().count(),0);
     }
     #[test]fn malformed_spans_lexical_expansion_complements_and_negation_abstain_transactionally(){
         let s="Amélie helped a rabbit.";let mut d=Discourse::default();d.add_source("p",s,SourceKind::Passage).unwrap();let span=Span{source:"p".into(),start:0,end:s.len()};

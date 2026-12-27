@@ -97,6 +97,8 @@ mod a9u_scope_controller;
 mod a9u_compose;
 mod a9u_verify;
 mod a9u_application;
+mod a9u_reader_bridge;
+mod a13_passage_segments;
 pub(crate) mod a9v_owner_partition;
 #[cfg(test)]
 mod a9v_owner_oracle_tests;
@@ -893,4 +895,11 @@ struct World {
 }
 fn is_false(x: &bool) -> bool {
     !*x
+}
+
+// A13: read-only byte-level passage-accounting diagnostic.
+impl Store {
+    pub fn a13_passage_segments(&self, text: &str) -> Res<Value> {
+        Ok(a13_passage_segments::diagnose_passage_json(text))
+    }
 }

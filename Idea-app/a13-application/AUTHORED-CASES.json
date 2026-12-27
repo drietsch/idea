@@ -1,0 +1,42 @@
+[
+  [
+    "known_positive",
+    "  Néva helped a dog.   Télin helped a cat.\n\nOril helped a dog. ",
+    "Who helped a dog?"
+  ],
+  [
+    "open_definite",
+    "  Néva helped a dog.   Oril helped the dog.  ",
+    "Who helped a dog?"
+  ],
+  [
+    "scope_negation",
+    "Néva helped a dog. Oril did not help a dog.",
+    "Who helped a dog?"
+  ],
+  [
+    "named_open",
+    "Néva helped Oril.",
+    "Who helped Oril?"
+  ],
+  [
+    "quoted_scope",
+    "She said: Néva helped a dog.",
+    "Who helped a dog?"
+  ],
+  [
+    "what_single",
+    "A fox chased a rabbit.",
+    "What did a fox chase?"
+  ],
+  [
+    "what_two",
+    "A girl gave a book to a boy.",
+    "What did a girl give to a boy?"
+  ],
+  [
+    "unknown",
+    "Néva helped a dog.",
+    "Why did Néva help a dog?"
+  ]
+]
