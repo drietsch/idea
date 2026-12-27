@@ -73,6 +73,12 @@ pub(super) fn compile(question:&str,id:&str,chart:&Value,snapshot:&Value,confirm
     compile_mode(question,id,chart,snapshot,confirmed,false)
 }
 fn compile_mode(question:&str,id:&str,chart:&Value,snapshot:&Value,confirmed:Option<&str>,expanded:bool)->R<Value>{
+    compile_identity_mode(question,id,chart,snapshot,confirmed,expanded,false)
+}
+fn compile_hypothetical(question:&str,id:&str,chart:&Value,snapshot:&Value,key:&str)->R<Value>{
+    compile_identity_mode(question,id,chart,snapshot,Some(key),true,true)
+}
+fn compile_identity_mode(question:&str,id:&str,chart:&Value,snapshot:&Value,confirmed:Option<&str>,expanded:bool,hypothetical:bool)->R<Value>{
     if question.is_empty()||question.len()>2048{return Err("question size".into())}
     if chart["input"].as_str()!=Some(question)||chart["provenance"]["registered"]!=true||
         chart["provenance"]["source"]!="source:phase33-chart"||chart["provenance"]["asserted_world_fact"]!=false{
@@ -222,7 +228,11 @@ fn compile_mode(question:&str,id:&str,chart:&Value,snapshot:&Value,confirmed:Opt
             return Ok(fail("confirmed_key_not_a_local_alias_candidate",grounding))
         }
         roles.insert(role,json!({"entity":key}));
-        grounding["explicit_caller_choice"]=json!(key);
+        if hypothetical{
+            grounding["hypothetical_local_choice"]=json!(key);
+            grounding["identity_confirmed"]=json!(false);
+            grounding["conditional_not_answer"]=json!(true);
+        }else{grounding["explicit_caller_choice"]=json!(key);}
     }else if confirmed.is_some(){return Ok(fail("unexpected_reference_confirmation",Value::Null))}
     let query_for=|roles:&BTreeMap<String,Value>|{
         let mut clause=serde_json::Map::new();clause.insert("predicate".into(),json!(pred));
@@ -248,6 +258,14 @@ fn compile_mode(question:&str,id:&str,chart:&Value,snapshot:&Value,confirmed:Opt
                  "chart_provenance":chart["provenance"],"world_commitment":false}))
         }
         if candidates.len()>MAX_CLASS_CANDIDATES{
+            if hypothetical {
+                // A13b requires exact open branch identity and known class
+                // census even on resource refusal. Historical envelopes stay
+                // unchanged for both legacy and explicit-choice A13 modes.
+                return Ok(json!({"status":"unknown_resource_limit","reason":"class_candidate_budget","class_grounding":base,
+                    "wh_role":wh_role,"wh_span":wh[0],"predicate_span":pred_span,"grounding":grounding,
+                    "chart_provenance":chart["provenance"],"world_commitment":false}))
+            }
             return Ok(json!({"status":"unknown_resource_limit","reason":"class_candidate_budget","class_grounding":base,"world_commitment":false}))
         }
         let alternatives:Vec<_>=candidates.iter().map(|candidate|{
@@ -262,12 +280,13 @@ fn compile_mode(question:&str,id:&str,chart:&Value,snapshot:&Value,confirmed:Opt
     Ok(json!({"status":"typed_query_candidate","query":query_for(&roles),
         "wh_role":wh_role,"wh_span":wh[0],"predicate_span":pred_span,"grounding":grounding,
         "chart_provenance":chart["provenance"],"world_commitment":false,
-        "note":"One learned positive event question. Caller-confirmed document-local mention; no global identity or world truth."}))
+        "note":if hypothetical{"One learned positive event question under a hypothetical local alias choice, not confirmation; no global identity or world truth."}else{"One learned positive event question. Caller-confirmed document-local mention; no global identity or world truth."}}))
 }
 
 #[path="a13_question_semantics.rs"]
 mod a13;
 pub(super) use a13::run as run_a13;
+pub(super) use a13::run_named as run_a13b;
 
 // Independent receipt verifier adapted verbatim except visibility from
 // Idea-app/a9-staging/proof-checker/src/main.rs. It checks full proofs against

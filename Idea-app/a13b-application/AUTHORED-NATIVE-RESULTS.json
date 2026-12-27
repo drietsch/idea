@@ -1,0 +1,64 @@
+{
+  "authored_only": true,
+  "human_competence_certified": false,
+  "a13a_rpc_byte_equal": 8,
+  "unchanged_graph_files": 19,
+  "cases": {
+    "named_class": {
+      "a13a_status": "unsupported_question",
+      "status": "conditional_a13b_witnesses",
+      "mapped_reference_hypotheses": 1,
+      "mapped_plan_rows": 1,
+      "conditional_witness_count": 1
+    },
+    "missing_name": {
+      "a13a_status": "unsupported_question",
+      "status": "conditional_candidates_only",
+      "mapped_reference_hypotheses": 0,
+      "mapped_plan_rows": 0,
+      "conditional_witness_count": 0
+    },
+    "missing_class": {
+      "a13a_status": "unsupported_question",
+      "status": "conditional_candidates_only",
+      "mapped_reference_hypotheses": 1,
+      "mapped_plan_rows": 0,
+      "conditional_witness_count": 0
+    },
+    "repeated_name": {
+      "a13a_status": "unsupported_question",
+      "status": "conditional_a13b_witnesses",
+      "mapped_reference_hypotheses": 1,
+      "mapped_plan_rows": 1,
+      "conditional_witness_count": 1
+    },
+    "negation_scope": {
+      "a13a_status": "unsupported_passage",
+      "status": "unsupported_passage",
+      "mapped_reference_hypotheses": 0,
+      "mapped_plan_rows": 0,
+      "conditional_witness_count": 0
+    },
+    "quoted_scope": {
+      "a13a_status": "unsupported_passage",
+      "status": "unsupported_passage",
+      "mapped_reference_hypotheses": 0,
+      "mapped_plan_rows": 0,
+      "conditional_witness_count": 0
+    },
+    "direct_classes": {
+      "a13a_status": "conditional_a13_witnesses",
+      "status": "conditional_a13b_witnesses",
+      "mapped_reference_hypotheses": 0,
+      "mapped_plan_rows": 1,
+      "conditional_witness_count": 1
+    },
+    "unsupported_question": {
+      "a13a_status": "unsupported_question",
+      "status": "unsupported_question",
+      "mapped_reference_hypotheses": 0,
+      "mapped_plan_rows": 0,
+      "conditional_witness_count": 0
+    }
+  }
+}

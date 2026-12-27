@@ -128,6 +128,14 @@ fn has_virtual(path:&PathAlternative)->bool{
 fn digest_ids(ids:&BTreeSet<String>)->Res<String>{sha(&ids.iter().collect::<Vec<_>>())}
 fn union_add(union:&mut BTreeSet<String>,selected:&BTreeSet<String>,limit:usize)->Res<()>{union.extend(selected.iter().cloned());need(union.len()<=limit,"A9w complete all-path union exceeds cap")}
 pub(super) fn diagnose(base:&FragmentCatalog,context:&ContextDirectory,index:&AnchorIndex,paths:&[PathAlternative])->Res<RelevanceReceipt>{
+ diagnose_inner(base,context,index,paths,None)
+}
+/// Materialize the exact already-accounted selection only for the separate
+/// closure diagnostic; the historical relevance route does not allocate it.
+pub(super) fn diagnose_selected(base:&FragmentCatalog,context:&ContextDirectory,index:&AnchorIndex,paths:&[PathAlternative])->Res<(RelevanceReceipt,Vec<Vec<String>>)>{
+ let mut selected=Vec::new();let r=diagnose_inner(base,context,index,paths,Some(&mut selected))?;Ok((r,selected))
+}
+fn diagnose_inner(base:&FragmentCatalog,context:&ContextDirectory,index:&AnchorIndex,paths:&[PathAlternative],mut inventory:Option<&mut Vec<Vec<String>>>)->Res<RelevanceReceipt>{
  let (expected,all,witness_count)=directory(base,context)?;
  let mut posting_map=BTreeMap::new();let mut total=0;
  for p in &index.postings{
@@ -169,6 +177,7 @@ pub(super) fn diagnose(base:&FragmentCatalog,context:&ContextDirectory,index:&An
   union_add(&mut union,&selected,MAX_UNION)?;
   per.push(PathReceipt{path_id:path.path_id.clone(),selected_count:selected.len(),selected_sha256:digest_ids(&selected)?,
     omitted_count:omitted.len(),omitted_sha256:digest_ids(&omitted)?,unresolved:not_resolved,has_virtual:has_virtual(path)});
+  if let Some(selected_inventory)=inventory.as_deref_mut(){selected_inventory.push(selected.into_iter().collect());}
  }
  let receipt=RelevanceReceipt{paths:per,union_count:union.len(),union_sha256:digest_ids(&union)?,
  body_count:all.len(),witness_count,postings_examined,key_operations,has_unresolved:unresolved,

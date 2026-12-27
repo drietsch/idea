@@ -1,0 +1,10 @@
+[
+  ["named_class", "Emma gave a book to a boy.", "What did Emma give to a boy?"],
+  ["missing_name", "Emma gave a book to a boy.", "What did Olivia give to a boy?"],
+  ["missing_class", "Emma gave a book to a boy.", "What did Emma give to a girl?"],
+  ["repeated_name", "Emma gave a book to a boy. Emma gave a ring to a girl.", "What did Emma give to a boy?"],
+  ["negation_scope", "Emma gave a book to a boy. Emma did not give a coin to a boy.", "What did Emma give to a boy?"],
+  ["quoted_scope", "She said: Emma gave a book to a boy.", "What did Emma give to a boy?"],
+  ["direct_classes", "A girl gave a book to a boy.", "What did a girl give to a boy?"],
+  ["unsupported_question", "Emma gave a book to a boy.", "Why did Emma give a book to a boy?"]
+]

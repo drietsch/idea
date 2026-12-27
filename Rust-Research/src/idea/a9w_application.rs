@@ -123,5 +123,56 @@ impl A9wDiagnostic{
   let actual=self.evaluate(text)?;require(actual==receipt,"A9w exact current diagnostic receipt mismatch")?;
   Ok(json!({"schema":"idea-a9w-diagnostic-replay-v1","status":"verified_exact_current_diagnostic_receipt","proposal_status":actual["status"],"receipt_sha256":actual["receipt_sha256"],"syntax_candidate_admitted":false,"new_catalog_admitted":false,"placement_closure_verified":false,"human_semantics_acquired":false,"world_commitment":false}))
  })();self.check()?;result}
+ /// New source-expanded closure diagnostic under the original A9w
+ /// directory authentication and unchanged A9u per-request bounds. The
+ /// registered A9u admission catalogue and old A9w UI remain unchanged.
+ fn owner_base(text:&str,status:&str)->Value{
+  json!({"schema":"idea-a13b-actual-owner-closure-v1","status":status,"source_sha256":hash_bytes(text.as_bytes()),
+   "old_global_admission_cap":50000,"local_all_path_union_cap":50000,"syntax_candidate_admitted":false,
+   "new_catalog_admitted":false,"placement_closure_verified":false,"complete_candidate_set_verified":false,
+   "human_parse_attested":false,"human_semantics_acquired":false,"scope_verified":false,"world_commitment":false,
+   "measurement_written":false,"classic_weights":false,"candidate_count":Value::Null})
+ }
+ fn owner_bound(text:&str,v:Value)->Res<Value>{
+  if serde_json::to_vec(&v)?.len()>MAX_RECEIPT_BYTES-100{let mut b=Self::owner_base(text,"abstain_application_receipt_limit");b["receipt_byte_limit"]=json!(MAX_RECEIPT_BYTES);return seal(b)}
+  seal(v)
+ }
+ fn evaluate_owner_closure(&self,text:&str)->Res<Value>{
+  use super::{a9w_relevance::diagnose_selected,a9w_relevance_verify::verify_relevance_selected,a13b_owner_join::close_selected};
+  let mut v=Self::owner_base(text,"abstain_no_complete_path_inventory");v["directory_evidence"]=self.evidence();
+  let lattice=self.store.a9s_lexical_lattice(text)?;
+  let partition=super::a9s_lattice::a9s_verify_partition(text,&lattice)?;
+  let paths=enumerate_verified(text,&lattice,&self.wrapper)?;
+  v["class_partition_verification"]=partition;v["lexical_lattice_sha256"]=json!(sha(&lattice)?);
+  v["producer_path_receipt_sha256"]=json!(sha(&paths.producer)?);v["independent_path_receipt_sha256"]=json!(sha(&paths.independent)?);
+  v["path_count"]=json!(paths.paths.len());v["complete_independent_path_inventory"]=json!(paths.complete);v["path_inventory_unresolved"]=json!(paths.unresolved);
+  if !paths.complete||paths.unresolved{return Self::owner_bound(text,v)}
+  let (selection,producer_ids)=match diagnose_selected(&self.catalog,&self.context,&self.index,&paths.paths){
+   Ok(x)=>x,Err(_)=>{v["status"]=json!("abstain_relevance_producer_refused");return Self::owner_bound(text,v)}
+  };
+  let (verified,independent_ids)=match verify_relevance_selected(&self.catalog,&self.context,&self.index,&paths.paths,&selection){
+   Ok(x)=>x,Err(_)=>{v["status"]=json!("abstain_independent_relevance_refused");return Self::owner_bound(text,v)}
+  };
+  v["relevance"]=serde_json::to_value(&selection)?;v["independent_relevance"]=verified.clone();
+  if verified["complete_omission_necessity_verified"]!=true{v["status"]=json!("abstain_incomplete_omission_proof");return Self::owner_bound(text,v)}
+  let closure=close_selected(&self.catalog,&self.context,&paths.paths,&selection,&producer_ids,&independent_ids,&paths.producer,&paths.independent)?;
+  v["status"]=closure["status"].clone();v["placement_closure_verified"]=closure["placement_closure_verified"].clone();
+  v["complete_candidate_set_verified"]=closure["complete_candidate_set_verified"].clone();
+  v["candidate_count"]=closure["candidate_count"].clone();
+  v["closure"]=closure;
+  Self::owner_bound(text,v)
+ }
+ pub fn owner_closure_propose(&mut self,text:&str)->Res<Value>{
+  self.check()?;let result=self.evaluate_owner_closure(text);self.check()?;result
+ }
+ pub fn owner_closure_replay(&mut self,text:&str,receipt:Value)->Res<Value>{
+  require(serde_json::to_vec(&receipt)?.len()<=MAX_RECEIPT_BYTES,"A13b closure replay receipt byte cap")?;
+  self.check()?;let result=(||->Res<Value>{
+   let current=self.evaluate_owner_closure(text)?;require(current==receipt,"A13b exact current owner closure receipt mismatch")?;
+   Ok(json!({"schema":"idea-a13b-owner-closure-replay-v1","status":"verified_exact_current_owner_closure","receipt_sha256":current["receipt_sha256"],
+     "proposal_status":current["status"],"placement_closure_verified":current["placement_closure_verified"],
+     "syntax_candidate_admitted":false,"new_catalog_admitted":false,"human_semantics_acquired":false,"world_commitment":false}))
+  })();self.check()?;result
+ }
  pub fn close(self)->Res<()>{self.store.close()}
 }

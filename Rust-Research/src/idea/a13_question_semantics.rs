@@ -198,6 +198,10 @@ impl Store{
     }
 }
 
+#[path="a13b_named_question.rs"]
+mod named;
+pub(in crate::idea) use named::run_named;
+
 #[cfg(test)]
 mod tests{
     use super::*;

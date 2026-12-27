@@ -102,6 +102,16 @@ pub(super) fn verify_index(base:&FragmentCatalog,context:&ContextDirectory,index
 /// An Err refuses the entire certificate; no partial inventory returned.
 pub(super) fn verify_relevance(base:&FragmentCatalog,context:&ContextDirectory,index:&AnchorIndex,
  paths:&[PathAlternative],receipt:&RelevanceReceipt)->Res<Value>{
+ verify_relevance_inner(base,context,index,paths,receipt,None)
+}
+/// Independent scan's exact selected IDs; no producer-selected list is used
+/// as input. Hash/count/complement checks remain the frozen A9w contract.
+pub(super) fn verify_relevance_selected(base:&FragmentCatalog,context:&ContextDirectory,index:&AnchorIndex,
+ paths:&[PathAlternative],receipt:&RelevanceReceipt)->Res<(Value,Vec<Vec<String>>)>{
+ let mut selected=Vec::new();let v=verify_relevance_inner(base,context,index,paths,receipt,Some(&mut selected))?;Ok((v,selected))
+}
+fn verify_relevance_inner(base:&FragmentCatalog,context:&ContextDirectory,index:&AnchorIndex,
+ paths:&[PathAlternative],receipt:&RelevanceReceipt,mut inventory:Option<&mut Vec<Vec<String>>>)->Res<Value>{
  require(!receipt.syntax_candidate_admitted,"A9w verifier received forbidden syntax admission")?;
  require(serde_json::to_vec(receipt)?.len()<=3*1024*1024,"A9w verifier receipt byte limit")?;
  let body_count=base.entries.len().checked_add(context.entries.len()).ok_or("A9w verifier body overflow")?;
@@ -151,6 +161,7 @@ pub(super) fn verify_relevance(base:&FragmentCatalog,context:&ContextDirectory,i
   require(r.selected_count==selected.len()&&r.selected_sha256==digest(&selected)?&&r.omitted_count==omitted.len()&&r.omitted_sha256==digest(&omitted)?,"A9w verifier exact complement mismatch")?;
   require(r.unresolved==unresolved&&r.has_virtual==virtual_component,"A9w verifier path uncertainty mismatch")?;
   all_resolved&=!unresolved;
+  if let Some(selected_inventory)=inventory.as_deref_mut(){selected_inventory.push(selected.into_iter().map(str::to_owned).collect());}
  }
  require(receipt.union_count==union.len()&&receipt.union_sha256==digest(&union.iter().copied().collect::<Vec<_>>())?
   &&receipt.postings_examined==examined&&receipt.key_operations==operations&&receipt.has_unresolved==!all_resolved,

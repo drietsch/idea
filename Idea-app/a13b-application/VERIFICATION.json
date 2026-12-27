@@ -1,0 +1,39 @@
+{
+  "actual_store_optional_tests_executed": 3,
+  "actual_valid_private_owner_directory_exercised": false,
+  "authored_only": true,
+  "baseline_cli_sha256": "020947515b04400e317fa4d9aca91efac982985671851e8b013af45a11c81432",
+  "baseline_commit": "64530474b51069b9918fb5abd2d29a9b41bcb216",
+  "baseline_lib_tests": 419,
+  "candidate_cli_sha256": "c65809a88214fd48da886d543dd2f3bab20b7746cc1620064f4471a3daae0bf0",
+  "candidate_lib_tests": 437,
+  "candidate_optimized_native_test_sha256": "35ddca7d09ee297c8c1aece5ad726cdd154876460e49ff1f6d0fa055a373e7f5",
+  "direct_persisted_authored_disposable_graph": {
+    "class_constraints_verified": 1,
+    "complete_candidate_census": false,
+    "exact_answer_source_span": {
+      "end_byte": 16,
+      "start_byte": 10,
+      "text": "a book"
+    },
+    "final_answer_verified": false,
+    "identity_confirmed": false,
+    "missing_name_witnesses": 0,
+    "new_A13b_named_witnesses": 1,
+    "old_A13a_named_witnesses": 0,
+    "positive_witnesses_verified": 1,
+    "referent_census_exhaustive": false
+  },
+  "exhaustive_four_component_authored_rooted_trees": 64,
+  "fresh_cli_invalid_owner_directory_propose_refused": true,
+  "fresh_cli_invalid_owner_directory_replay_refused": true,
+  "grafeo": "0.6.4",
+  "human_competence_certified": false,
+  "independent_mapper_standalone_tests": 3,
+  "independent_named_standalone_tests": 32,
+  "independent_owner_closure_standalone_tests": 24,
+  "legacy_A13a_8_rpc_byte_equal": true,
+  "legacy_A13a_rpc_sha256": "0fa71bf93efba50fd529023dd92d72c706756e25c76851f5bb3d1ea3a1a26b11",
+  "restored_read_only_graph_files_byte_unchanged": 19,
+  "rustc": "1.101.0 (4fe83d837 2026-12-22)"
+}

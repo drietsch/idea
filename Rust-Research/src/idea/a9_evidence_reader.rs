@@ -293,6 +293,227 @@ fn a13_original_coordinates(text:&str,id:&str,maps:&[Mapping],built:&BuiltDiscou
     }
     Ok(json!({"status":"mapped","rows":rows,"conditional_not_answer":true,"complete_answer_verified":false}))
 }
+// A13b is a new reader scope: the semantic receipt remains byte-identical;
+// this view only remaps all local alias/class/proof evidence to the exact raw
+// passage. An alias hypothesis is retained even without a positive witness.
+// A remap budget refusal discards every mapped row and hypothesis.
+fn a13b_map_refusal()->Value{
+    json!({"status":"unknown_resource_limit","reason":"A13b_original_coordinate_output_budget",
+        "rows":[],"reference_hypotheses":[],"conditional_not_answer":true,"complete_answer_verified":false})
+}
+fn a13b_charge(count:&mut usize,n:usize,limit:usize)->Res<bool>{
+    *count=count.checked_add(n).ok_or("A13b remap work overflow")?;Ok(*count<=limit)
+}
+// Pure remap geometry: every joined byte belongs to exactly one ordered
+// sentence or the one inserted newline separator. Raw admitted ranges must be
+// increasing and disjoint, even if two original sentence texts are identical.
+fn a13b_validate_mapping(text:&str,joined:&str,id:&str,maps:&[Mapping],snapshot:&Value)->Res<()>{
+    let observations=snapshot["observations"].as_array().ok_or("missing A13b sentence census")?;
+    if maps.len()!=observations.len()||maps.is_empty(){return Err("A13b mapping/sentence census mismatch".into())}
+    let mut orig_end=0usize;let mut joined_end=0usize;
+    for (i,(m,o)) in maps.iter().zip(observations).enumerate(){
+        let expected=if i==0{0}else{
+            let end=joined_end.checked_add(1).ok_or("A13b separator overflow")?;
+            if joined.get(joined_end..end)!=Some("\n"){return Err("A13b joined separator mismatch".into())}
+            end
+        };
+        let sentence=&o["sentence"];
+        if m.original.start<orig_end||m.original.start>=m.original.end||m.joined.start!=expected||m.joined.start>=m.joined.end||
+            sentence["source"]!=id||span_range(sentence)?!=m.joined||o["sentence_index"].as_u64()!=Some(i as u64){return Err("A13b nonmonotone or mismatched sentence mapping".into())}
+        let raw=text.get(m.original.clone()).ok_or("invalid raw sentence UTF8 mapping")?;
+        if joined.get(m.joined.clone())!=Some(raw){return Err("A13b mapped sentence bytes differ".into())}
+        orig_end=m.original.end;joined_end=m.joined.end;
+    }
+    if joined_end!=joined.len(){return Err("A13b joined mapping leaves bytes unaccounted".into())}
+    Ok(())
+}
+/// Independently enumerate the ordered expected execution plan from the retained
+/// compiler, including zero-witness plans. Named census digests use exactly
+/// the compiler's ordered direct query or single-class candidate/query rows.
+fn a13b_expected_plans(compiler:&Value,executions:&[Value])->Res<(Vec<Value>,Vec<Value>)>{
+    let mut expected=Vec::new();let mut digest_rows=Vec::new();let mut class_census=Vec::new();
+    match compiler["status"].as_str(){
+        Some("typed_query_candidate")=>{
+            if !compiler["query"].is_object()||!compiler["query_candidates"].is_null(){return Err("A13b malformed direct plan".into())}
+            digest_rows.push(compiler["query"].clone());expected.push(json!({"query":compiler["query"],"class_constraints":[]}));
+        }
+        Some("typed_class_query_candidates")=>{
+            let g=&compiler["class_grounding"];let candidates=g["candidates"].as_array().ok_or("missing A13b class plan census")?;
+            let qs=compiler["query_candidates"].as_array().ok_or("missing A13b class query plans")?;
+            if candidates.is_empty()||candidates.len()!=qs.len()||g["inventory_closed"]!=false{return Err("A13b class/query plan census mismatch".into())}
+            class_census=candidates.clone();
+            for (c,q) in candidates.iter().zip(qs){
+                if q["class_candidate"]!=*c||!q["query"].is_object()||c["class"]!=g["class"]{return Err("A13b ordered class query mismatch".into())}
+                digest_rows.push(q.clone());
+                expected.push(json!({"query":q["query"],"class_constraints":[{"role":g["role"],"class":g["class"],"candidate":c}]}));
+            }
+        }
+        Some("typed_multi_class_query_candidates")=>{
+            let gs=compiler["class_groundings"].as_array().ok_or("missing A13b class groups")?;
+            let qs=compiler["query_candidates"].as_array().ok_or("missing A13b product plans")?;
+            if gs.len()!=2||gs[0]["role"]==gs[1]["role"]||gs.iter().any(|g|g["inventory_closed"]!=false){return Err("A13b class group scope mismatch".into())}
+            let a=gs[0]["candidates"].as_array().ok_or("missing first A13b class census")?;let b=gs[1]["candidates"].as_array().ok_or("missing second A13b class census")?;
+            if a.is_empty()||b.is_empty()||a.len().checked_mul(b.len())!=Some(qs.len()){return Err("A13b ordered class product census mismatch".into())}
+            for ((x,y),q) in a.iter().flat_map(|x|b.iter().map(move|y|(x,y))).zip(qs){
+                let constraints=json!([{"role":gs[0]["role"],"class":gs[0]["class"],"candidate":x},{"role":gs[1]["role"],"class":gs[1]["class"],"candidate":y}]);
+                if q["class_constraints"]!=constraints||!q["query"].is_object(){return Err("A13b ordered class product plan mismatch".into())}
+                digest_rows.push(q.clone());expected.push(json!({"query":q["query"],"class_constraints":constraints}));
+            }
+        }
+        Some("unknown_class_membership")=>{
+            if !compiler["query"].is_null()||compiler["query_candidates"].as_array().is_some_and(|x|!x.is_empty()){return Err("A13b unknown class emitted executable plan".into())}
+            if let Some(cs)=compiler["class_grounding"]["candidates"].as_array(){
+                if !cs.is_empty(){return Err("A13b single class falsely marked unknown".into())}
+            }
+        }
+        Some("unsupported_question"|"missing_reference"|"reference_confirmation_required")=>{},
+        _=>return Err("A13b unexpected non-refusal compiler status".into())
+    }
+    if expected.len()!=executions.len(){return Err("A13b complete execution plan census mismatch".into())}
+    for (p,e) in expected.iter().zip(executions){
+        if p["query"]!=e["query"]||p["class_constraints"]!=e["class_constraints"]{return Err("A13b ordered execution plan/constraints mismatch".into())}
+    }
+    Ok((digest_rows,class_census))
+}
+fn a13b_map_executions(text:&str,joined:&str,id:&str,maps:&[Mapping],snapshot_sha:&str,
+                        compiler:&Value,executions:&[Value],graph:usize,alias:Option<usize>,
+                        count:&mut usize,limit:usize)->Res<Option<Vec<Value>>>{
+    let mut rows=Vec::new();
+    if executions.is_empty(){return Ok(Some(rows))}
+    let role=compiler["wh_role"].as_str().ok_or("missing A13b wh role")?;
+    if !matches!(role,"agent"|"theme"|"recipient"){return Err("unsupported A13b wh role".into())}
+    for (j,e) in executions.iter().enumerate(){
+        let proof=&e["proof_verification"];
+        let query_sha=sha(&e["query"])?;
+        if e["conditional_not_answer"]!=true||proof["source_snapshot_sha256"]!=snapshot_sha||
+            proof["query_sha256"]!=query_sha||proof["result_sha256"]!=sha(&e["execution"])?||
+            proof["world_truth_verified"]!=false||proof["completeness_verified"]!=false{
+            return Err("A13b proof receipt scope mismatch".into())
+        }
+        let answers=mapped_answers(text,joined,id,maps,&e["execution"],role)?;
+        if proof["verified_positive_witnesses"].as_u64()!=Some(answers.len() as u64){return Err("A13b witness count mismatch".into())}
+        let constraints=e["class_constraints"].as_array().ok_or("missing A13b class constraints")?;
+        let checks=e["class_constraint_verifications"].as_array().ok_or("missing A13b class verifications")?;
+        if constraints.len()!=checks.len(){return Err("A13b class receipt census mismatch".into())}
+        let classes=constraints.iter().zip(checks).map(|(c,v)|{
+            if v["class_constraint_verified"]!=true||v["source_snapshot_sha256"]!=snapshot_sha||
+                v["query_sha256"]!=query_sha||v["candidate_sha256"]!=sha(&c["candidate"])?||
+                v["role"]!=c["role"]||v["class"]!=c["class"]||v["entity"]!=c["candidate"]["entity"]||
+                v["world_truth_verified"]!=false||v["inventory_closed"]!=false{
+                return Err("A13b class receipt scope mismatch".into())
+            }
+            Ok(json!({"role":c["role"],"class":c["class"],"entity":c["candidate"]["entity"],
+                "original_class_span":remap(text,joined,id,maps,&c["candidate"]["class_evidence"])?}))
+        }).collect::<Res<Vec<_>>>()?;
+        if !a13b_charge(count,1+answers.len()+classes.len(),limit)?{return Ok(None)}
+        rows.push(json!({"retained_candidate_index":graph,"hypothetical_reference_index":alias,
+            "execution_index":j,"wh_role":role,"original_coordinate_answers":answers,
+            "original_class_evidence":classes,"conditional_not_answer":true}));
+    }
+    Ok(Some(rows))
+}
+fn a13b_original_coordinates(text:&str,id:&str,maps:&[Mapping],built:&BuiltDiscourse,report:&Value,limit:usize)->Res<Value>{
+    let snapshot_sha=sha(&built.snapshot)?;
+    let joined=built.snapshot["source"]["text"].as_str().ok_or("missing joined source")?;
+    if built.snapshot["source"]["id"]!=id||built.snapshot["world_commitment"]!=false||
+        report["schema"]!="idea-a13b-named-conditional-question-v1"||report["source_snapshot_sha256"]!=snapshot_sha||
+        report["world_commitment"]!=false||report["asserted_world_fact"]!=false||report["uses_candidate_scores_for_semantic_choice"]!=false||report["identity_confirmed"]!=false||
+        report["referent_census_exhaustive"]!=false||report["complete_candidate_census"]!=false||
+        report["complete_answer_verified"]!=false||report["final_answer_verified"]!=false{
+        return Err("A13b reader receipt scope mismatch".into())
+    }
+    let mut payload=report.clone();let receipt=payload.as_object_mut().ok_or("A13b receipt object")?.remove("receipt_sha256").ok_or("missing A13b receipt hash")?;
+    if receipt!=sha(&payload)?{return Err("A13b receipt digest mismatch".into())}
+    let graphs=report["retained_candidates"].as_array().ok_or("A13b retained graph census")?;
+    a13b_validate_mapping(text,joined,id,maps,&built.snapshot)?;
+    if report["status"]=="unknown_resource_limit" {
+        // Native planning may have emitted a partial hypothesis inventory before
+        // refusing. It must not emit executions, and no prefix is remapped.
+        for g in graphs {
+            if g["executions"]!=json!([])||g["hypothetical_references"].as_array().ok_or("missing refused hypotheses")?.iter().any(|h|h["executions"]!=json!([])){
+                return Err("A13b budget refusal exposed executions".into())
+            }
+        }
+        if report["positive_witnesses_emitted"]!=0{return Err("A13b budget refusal exposed witnesses".into())}
+        let mut refusal=a13b_map_refusal();
+        refusal["reason"]=report["reason"].as_str().map(|x|json!(x)).unwrap_or_else(||json!("A13b_semantic_budget"));
+        return Ok(refusal)
+    }
+    if !matches!(report["status"].as_str(),Some("conditional_candidates_only"|"unsupported_question")){return Err("unknown A13b receipt status".into())}
+    let question=report["question"].as_str().ok_or("missing A13b question")?;
+    let mut rows=Vec::new();let mut hypotheses=Vec::new();let mut count=0usize;let mut named_count=0usize;let mut witness_count=0usize;let mut typed_plan_count=0usize;
+    for (i,g) in graphs.iter().enumerate(){
+        if g["retained_index"].as_u64()!=Some(i as u64)||g["conditional_on_graph"]!=true{return Err("A13b retained graph scope mismatch".into())}
+        let comp=&g["compiler"];
+        let direct=g["executions"].as_array().ok_or("missing A13b direct executions")?;
+        let hs=g["hypothetical_references"].as_array().ok_or("missing A13b alias hypotheses")?;
+        if matches!(comp["status"].as_str(),Some("reference_confirmation_required"|"missing_reference")){
+            let gc=&comp["grounding"];let census=&g["named_reference_census_verification"];
+            let candidates=gc["candidates"].as_array().ok_or("missing A13b candidate census")?;
+            if !direct.is_empty()||gc["exhaustive"]!=false||gc["requires_explicit_confirmation"]!=true||
+                (comp["status"]=="missing_reference")!=candidates.is_empty()||hs.len()!=candidates.len()||
+                census["known_local_alias_census_verified"]!=true||census["known_local_candidates"].as_u64()!=Some(candidates.len() as u64)||
+                census["candidate_census_sha256"]!=sha(candidates)?||census["source_snapshot_sha256"]!=snapshot_sha||
+                census["question_sha256"]!=sha(&question)?||census["identity_confirmed"]!=false||census["referent_census_exhaustive"]!=false{
+                return Err("A13b alias census receipt mismatch".into())
+            }
+            let mention=&gc["question_mention"];
+            let surface=question.get(span_range(mention)?).ok_or("invalid named question span")?;
+            if mention["surface"]!=surface||census["question_mention"]!=*mention||census["named_role"]!=gc["role"]{
+                return Err("A13b question mention receipt mismatch".into())
+            }
+            named_count=named_count.checked_add(candidates.len()).ok_or("A13b alias count overflow")?;
+            for (h_idx,(h,c)) in hs.iter().zip(candidates).enumerate(){
+                let key=c["entity"].as_str().ok_or("missing A13b alias entity")?;
+                if h["hypothetical_reference"]!=*c||h["identity_confirmed"]!=false||h["referent_census_exhaustive"]!=false||h["conditional_not_answer"]!=true||
+                    c["identity_resolved_by_question"]!=false||h["compiler"]["grounding"]["hypothetical_local_choice"]!=key||
+                    h["compiler"]["grounding"]["identity_confirmed"]!=false||h["compiler"]["grounding"].get("explicit_caller_choice").is_some(){
+                    return Err("A13b alias identity scope mismatch".into())
+                }
+                let grounds=c["grounds"].as_array().ok_or("missing A13b alias grounds")?;
+                if grounds.is_empty()||grounds.iter().any(|s|s["text"]!=surface){return Err("missing A13b exact alias anchors".into())}
+                let original=grounds.iter().map(|s|remap(text,joined,id,maps,s)).collect::<Res<Vec<_>>>()?;
+                if !a13b_charge(&mut count,1+original.len(),limit)?{return Ok(a13b_map_refusal())}
+                hypotheses.push(json!({"retained_candidate_index":i,"hypothetical_reference_index":h_idx,"entity":key,
+                    "named_role":gc["role"],"question_mention":mention,"original_reference_grounds":original,
+                    "identity_confirmed":false,"referent_census_exhaustive":false,"conditional_not_answer":true}));
+                let es=h["executions"].as_array().ok_or("missing A13b alias executions")?;
+                let (expected,classes)=a13b_expected_plans(&h["compiler"],es)?;
+                if h["compiler"]["status"]=="typed_multi_class_query_candidates"{return Err("unexpected A13b named multi-class plan".into())}
+                typed_plan_count=typed_plan_count.checked_add(expected.len()).ok_or("A13b typed plan count overflow")?;
+                let plans=&h["exact_named_plan_census_verification"];
+                if plans["known_local_positive_plan_census_verified"]!=true||plans["typed_plans"].as_u64()!=Some(expected.len() as u64)||
+                    plans["exact_plan_census_sha256"]!=sha(&expected)?||plans["known_positive_class_candidates"].as_u64()!=Some(classes.len() as u64)||
+                    plans["known_positive_class_census_sha256"]!=sha(&classes)?||
+                    plans["candidate_sha256"]!=sha(c)?||plans["source_snapshot_sha256"]!=snapshot_sha||
+                    plans["class_inventory_closed"]!=false||plans["identity_confirmed"]!=false||plans["world_commitment"]!=false{
+                    return Err("A13b named plan census receipt mismatch".into())
+                }
+                let bindings=h["exact_binding_verifications"].as_array().ok_or("missing A13b binding verifications")?;
+                if bindings.len()!=es.len(){return Err("A13b binding receipt census mismatch".into())}
+                for (b,e) in bindings.iter().zip(es){
+                    if b["exact_hypothetical_binding_verified"]!=true||b["identity_confirmed"]!=false||
+                        b["world_commitment"]!=false||b["entity"]!=key||b["named_role"]!=gc["role"]||
+                        b["candidate_sha256"]!=sha(c)?||b["query_sha256"]!=sha(&e["query"])?{
+                        return Err("A13b binding receipt mismatch".into())
+                    }
+                }
+                let Some(mut mapped)=a13b_map_executions(text,joined,id,maps,&snapshot_sha,&h["compiler"],es,i,Some(h_idx),&mut count,limit)? else{return Ok(a13b_map_refusal())};
+                witness_count+=answer_count(&mapped);rows.append(&mut mapped);
+            }
+        }else{
+            if !hs.is_empty()||g.get("named_reference_census_verification").is_some(){return Err("A13b unexpected alias hypotheses".into())}
+            let (expected,_)=a13b_expected_plans(comp,direct)?;
+            typed_plan_count=typed_plan_count.checked_add(expected.len()).ok_or("A13b typed plan count overflow")?;
+            let Some(mut mapped)=a13b_map_executions(text,joined,id,maps,&snapshot_sha,comp,direct,i,None,&mut count,limit)? else{return Ok(a13b_map_refusal())};
+            witness_count+=answer_count(&mapped);rows.append(&mut mapped);
+        }
+    }
+    if report["known_local_named_alternatives"].as_u64()!=Some(named_count as u64)||report["positive_witnesses_emitted"].as_u64()!=Some(witness_count as u64)||
+        report["typed_plans_counted"].as_u64()!=Some(typed_plan_count as u64){return Err("A13b aggregate remap census mismatch".into())}
+    Ok(json!({"status":"mapped","rows":rows,"reference_hypotheses":hypotheses,
+        "conditional_not_answer":true,"complete_answer_verified":false}))
+}
 fn answer_count(v:&[Value])->usize{
     v.iter().map(|r|r["original_coordinate_answers"].as_array().map_or(0,Vec::len)).sum()
 }
@@ -308,13 +529,13 @@ impl Store{
     /// Ephemeral read of bounded literal positive passage blocks, using actual
     /// registered A7b/A9c priors and typed proof execution. Input is not stored.
     pub fn a9_read_evidence(&self,passage:&str,question:&str)->Res<Value>{
-        self.a9_read_evidence_mode(passage,question,false)
+        self.a9_read_evidence_mode(passage,question,false,false)
     }
     /// Retain exact chart-admitted definite references as open, unproved
     /// discourse hypotheses; do not reject a whole block solely for them.
     /// The positive proof checker still requires ALL roles to resolve.
     pub fn a9_read_evidence_references(&self,passage:&str,question:&str)->Res<Value>{
-        let mut out=self.a9_read_evidence_mode(passage,question,true)?;
+        let mut out=self.a9_read_evidence_mode(passage,question,true,false)?;
         let legacy=out["status"].clone();
         let selected=std::mem::replace(&mut out["verified_answers"],json!([]));
         let has_selected=selected.as_array().is_some_and(|x|!x.is_empty());
@@ -336,7 +557,13 @@ impl Store{
         }
         Ok(out)
     }
-    fn a9_read_evidence_mode(&self,passage:&str,question:&str,open_definites:bool)->Res<Value>{
+    /// Distinct opt-in A13b route; no caller-provided identity, no final answer.
+    /// A13a/legacy routes retain their exact prior behavior. The actual shared
+    /// segmentation/decoder/reference construction runs only once.
+    pub fn a9_read_evidence_named_hypotheses(&self,passage:&str,question:&str)->Res<Value>{
+        self.a9_read_evidence_mode(passage,question,true,true)
+    }
+    fn a9_read_evidence_mode(&self,passage:&str,question:&str,open_definites:bool,named_hypotheses:bool)->Res<Value>{
         let mut out=base(passage,question)?;
         let build=if open_definites{build_discourse_reference_candidates}else{build_discourse};
         if open_definites {
@@ -345,12 +572,21 @@ impl Store{
             out["reference_scope"]=json!("open document-local definite antecedent hypotheses; no identity or closed-world claims");
             out["passage_accounting"]=self.a13_passage_segments(passage)?;
         }
+        if named_hypotheses {
+            out["schema"]=json!("idea-a13b-evidence-reader-named-hypotheses-v1");
+            out["final_answer_verified"]=json!(false);
+            out["identity_confirmed"]=json!(false);
+            out["referent_census_exhaustive"]=json!(false);
+            out["question_syntax_hypotheses_executed"]=json!(false);
+            out["reference_scope"]=json!("open local definite and exact-spelling named hypotheses over introduced featureless names in admitted paragraphs, not all raw named occurrences; no identity or closed-world claims");
+            out["proof_scope"]=json!("positive witnesses conditional on individual retained learned charts, admitted paragraph candidates and hypothetical local aliases; rejected paragraphs are outside proof scope, no full-source answer or world truth");
+        }
         if passage.is_empty()||passage.len()>MAX_BYTES||question.is_empty()||question.len()>2048{
             out["status"]=json!("unknown_resource_limit");out["reason"]=json!("input_budget");return Ok(out)
         }
         // The newer verified syntax inventory is a separate diagnostic, never a
         // license to admit a passage claim or select a semantic interpretation.
-        if open_definites {out["question_syntax_hypotheses"]=self.a9u_reader_syntax_evidence(question)?;}
+        if open_definites&&!named_hypotheses {out["question_syntax_hypotheses"]=self.a9u_reader_syntax_evidence(question)?;}
         let (groups,mut rejections)=segment(passage);
         if groups.iter().map(Vec::len).sum::<usize>()>MAX_SENTENCES{
             out["status"]=json!("unknown_resource_limit");out["reason"]=json!("sentence_count_budget");return Ok(out)
@@ -398,6 +634,23 @@ impl Store{
         out["raw_source_text_persisted"]=json!(false);
         out["joined_coordinate_note"]=json!("Internal evidence receipts refer to an ephemeral newline-joined candidate snapshot; original-coordinate answer spans independently checked against supplied passage.");
         let chart=self.chart_parse(question)?;
+        if named_hypotheses {
+            let a13b=super::question_compiler::run_a13b(&built,&id,question,&chart)?;
+            let mapped=a13b_original_coordinates(passage,&id,&maps,&built,&a13b,MAX_OUTPUT_WITNESSES)?;
+            out["status"]=if mapped["status"]=="unknown_resource_limit"{json!("unknown_resource_limit")}
+                else if mapped["rows"].as_array().is_some_and(|rows|answer_count(rows)>0){json!("conditional_a13b_witnesses")}
+                else{a13b["status"].clone()};
+            if mapped["status"]=="unknown_resource_limit"{out["reason"]=mapped["reason"].clone();}
+            // No raw proof prefix escapes a local remap budget refusal. The
+            // semantic report itself may be attached only intact, or withheld.
+            if mapped["status"]=="unknown_resource_limit"&&a13b["status"]!="unknown_resource_limit"{
+                out["a13b_conditional_execution_withheld"]=json!(true);
+                out["a13b_conditional_execution_receipt_sha256"]=a13b["receipt_sha256"].clone();
+            }else{out["a13b_conditional_execution"]=a13b;}
+            out["a13b_conditional_original_coordinates"]=mapped;
+            out["question_chart_provenance"]=chart["provenance"].clone();
+            return Ok(out)
+        }
         if open_definites {
             let a13=super::question_compiler::run_a13(&built,&id,question,&chart,None)?;
             out["a13_conditional_original_coordinates"]=a13_original_coordinates(passage,&id,&maps,&built,&a13)?;
@@ -555,6 +808,149 @@ mod tests{
         assert_eq!(blocked["status"],"unsupported_passage","{blocked}");assert_eq!(blocked["verified_answers"],json!([]));
         let same=store.a9_read_evidence_references(text,q).unwrap();assert_eq!(r,same);
         assert_eq!(store.book,before,"reader writes are prohibited");
+    }
+    fn a13b_authored_chart(text:&str,root:usize,atoms:Vec<Value>,q:bool)->Value{
+        let graph=json!({"root":{"Var":root},"root_lemma":"give","meaning_graph":atoms,"evidence_score":1,"role_transfers":0,
+            "extensional_projection":if q{Value::Null}else{json!("authored extensional projection")},
+            "definite_presupposition_anchors":if q{Value::Null}else{json!([])}});
+        let mut c=graph.clone();let ts=super::super::chart::token_spans(text);
+        c["input"]=json!(text);c["token_spans"]=ts.clone();c["chart_input"]=json!(ts.as_array().unwrap().iter().map(|t|t["surface"].as_str().unwrap()).collect::<Vec<_>>().join(" "));
+        c["status"]=json!("candidate");c["candidates"]=json!([graph]);
+        c["provenance"]=json!({"registered":true,"source":"source:phase33-chart","asserted_world_fact":false,"grammar_digest":"authored-schema-probe"});c
+    }
+    fn a13b_atom(p:&str,s:&str,args:Vec<Value>)->Value{json!({"p":p,"suffix":s,"args":args,"def":false})}
+    fn a13b_give(name:&str,theme:&str,recipient:&str)->(String,Value){
+        let s=format!("{name} gave a {theme} to a {recipient}.");let v=|i|json!({"Var":i});let n=|s:&str|json!({"Name":s});
+        let c=a13b_authored_chart(&s,1,vec![a13b_atom(theme,"",vec![v(3)]),a13b_atom(recipient,"",vec![v(6)]),
+            a13b_atom("give",". agent",vec![v(1),n(name)]),a13b_atom("give",". theme",vec![v(1),v(3)]),a13b_atom("give",". recipient",vec![v(1),v(6)])],false);(s,c)
+    }
+    fn a13b_give_question(name:&str,class:&str)->(String,Value){
+        let q=format!("What did {name} give to a {class}?");let v=|i|json!({"Var":i});let n=|s:&str|json!({"Name":s});
+        let c=a13b_authored_chart(&q,3,vec![a13b_atom(class,"",vec![v(6)]),a13b_atom("give",". agent",vec![v(3),n(name)]),
+            a13b_atom("give",". theme",vec![v(3),n("?")]),a13b_atom("give",". recipient",vec![v(3),v(6)])],true);(q,c)
+    }
+    fn a13b_remap_fixture()->(String,Vec<Mapping>,BuiltDiscourse){
+        let (ss,cc):(Vec<_>,Vec<_>)=[a13b_give("Amélie","ring","girl"),a13b_give("Léna","coin","girl")].into_iter().unzip();
+        let text=format!("  {}   \n\n {}  ",ss[0],ss[1]);
+        let a=text.find(&ss[0]).unwrap();let b=text.find(&ss[1]).unwrap();
+        let maps=vec![Mapping{original:a..a+ss[0].len(),joined:0..ss[0].len()},Mapping{original:b..b+ss[1].len(),joined:ss[0].len()+1..ss[0].len()+1+ss[1].len()}];
+        let built=build_discourse_reference_candidates("a13b-fixture",&ss,&cc).unwrap();(text,maps,built)
+    }
+    fn a13b_reseal(report:&mut Value){report.as_object_mut().unwrap().remove("receipt_sha256");report["receipt_sha256"]=json!(sha(report).unwrap());}
+    #[test]
+    fn a13b_maps_exact_alias_class_and_answer_with_no_identity_or_union(){
+        let (text,maps,built)=a13b_remap_fixture();let (q,chart)=a13b_give_question("Amélie","girl");
+        let report=super::super::question_compiler::run_a13b(&built,"a13b-fixture",&q,&chart).unwrap();let before=report.clone();
+        let mapped=a13b_original_coordinates(&text,"a13b-fixture",&maps,&built,&report,MAX_OUTPUT_WITNESSES).unwrap();
+        assert_eq!(report,before);assert_eq!(mapped["status"],"mapped");assert_eq!(mapped["conditional_not_answer"],true);
+        let h=&mapped["reference_hypotheses"][0];assert_eq!(h["identity_confirmed"],false);assert_eq!(h["referent_census_exhaustive"],false);
+        assert_eq!(h["original_reference_grounds"][0]["text"],"Amélie");assert_eq!(h["original_reference_grounds"][0]["start_byte"],2);
+        let rows=mapped["rows"].as_array().unwrap();assert_eq!(rows.len(),2);
+        assert!(rows.iter().all(|r|r["retained_candidate_index"]==0&&r["hypothetical_reference_index"]==0&&r["conditional_not_answer"]==true));
+        let mut answer_spans=rows.iter().flat_map(|r|r["original_coordinate_answers"].as_array().unwrap()).flat_map(|a|a["answer_spans"].as_array().unwrap());
+        let ans=answer_spans.next().unwrap();assert_eq!(ans["text"],"a ring");assert_eq!(&text[span_range(ans).unwrap()],"a ring");assert!(answer_spans.next().is_none());
+        for row in rows{let c=&row["original_class_evidence"][0]["original_class_span"];assert_eq!(&text[span_range(c).unwrap()],"a girl");}
+        // Missing class still preserves a known local alias hypothesis, not a proof.
+        let (q,chart)=a13b_give_question("Amélie","boy");let report=super::super::question_compiler::run_a13b(&built,"a13b-fixture",&q,&chart).unwrap();
+        let mapped=a13b_original_coordinates(&text,"a13b-fixture",&maps,&built,&report,MAX_OUTPUT_WITNESSES).unwrap();
+        assert_eq!(mapped["reference_hypotheses"].as_array().unwrap().len(),1);assert_eq!(mapped["rows"],json!([]));
+    }
+    #[test]
+    fn a13b_remaps_each_retained_graph_independently(){
+        let (text,maps,built)=a13b_remap_fixture();let (q,mut chart)=a13b_give_question("Amélie","girl");
+        let mut other=chart["candidates"][0].clone();
+        other["meaning_graph"][1]["args"][1]=json!({"Name":"?"});
+        other["meaning_graph"][2]["args"][1]=json!({"Name":"Amélie"});
+        other["evidence_score"]=json!(0);chart["candidates"].as_array_mut().unwrap().push(other);
+        let report=super::super::question_compiler::run_a13b(&built,"a13b-fixture",&q,&chart).unwrap();
+        let mapped=a13b_original_coordinates(&text,"a13b-fixture",&maps,&built,&report,MAX_OUTPUT_WITNESSES).unwrap();
+        let hs=mapped["reference_hypotheses"].as_array().unwrap();assert_eq!(hs.len(),2);
+        assert_eq!(hs[0]["retained_candidate_index"],0);assert_eq!(hs[1]["retained_candidate_index"],1);
+        assert_eq!(hs[0]["hypothetical_reference_index"],0);assert_eq!(hs[1]["hypothetical_reference_index"],0);
+        assert_eq!(hs[0]["named_role"],"agent");assert_eq!(hs[1]["named_role"],"theme");
+        let rows=mapped["rows"].as_array().unwrap();assert_eq!(rows.len(),4);
+        assert_eq!(rows.iter().filter(|r|r["retained_candidate_index"]==0).count(),2);
+        assert!(rows.iter().filter(|r|r["retained_candidate_index"]==1).all(|r|r["original_coordinate_answers"]==json!([])));
+        assert_eq!(answer_count(rows),1);
+    }
+    #[test]
+    fn a13b_remap_rejects_resealed_scope_and_coordinate_tampering_and_discards_budget_prefix(){
+        let (text,maps,built)=a13b_remap_fixture();let (q,chart)=a13b_give_question("Amélie","girl");
+        let report=super::super::question_compiler::run_a13b(&built,"a13b-fixture",&q,&chart).unwrap();
+        for (path,new) in [
+            ("/identity_confirmed",json!(true)),
+            ("/retained_candidates/0/hypothetical_references/0/identity_confirmed",json!(true)),
+            ("/retained_candidates/0/hypothetical_references/0/hypothetical_reference/grounds/0/start_byte",json!(1)),
+            ("/retained_candidates/0/hypothetical_references/0/exact_named_plan_census_verification/typed_plans",json!(1)),
+            ("/retained_candidates/0/hypothetical_references/0/executions/0/proof_verification/result_sha256",json!("bad")),
+            ("/retained_candidates/0/hypothetical_references/0/executions/0/class_constraints/0/candidate/class_evidence/source",json!("other")),
+            ("/retained_candidates/0/hypothetical_references",json!([])),
+        ]{let mut bad=report.clone();*bad.pointer_mut(path).unwrap()=new;a13b_reseal(&mut bad);
+            assert!(a13b_original_coordinates(&text,"a13b-fixture",&maps,&built,&bad,MAX_OUTPUT_WITNESSES).is_err(),"accepted {path}");}
+        let small=a13b_original_coordinates(&text,"a13b-fixture",&maps,&built,&report,3).unwrap();
+        assert_eq!(small["status"],"unknown_resource_limit");assert_eq!(small["rows"],json!([]));assert_eq!(small["reference_hypotheses"],json!([]));
+        // Simulate native refusal after hypotheses were planned: no mapped prefix.
+        let mut refused=report.clone();refused["status"]=json!("unknown_resource_limit");refused["positive_witnesses_emitted"]=json!(0);a13b_reseal(&mut refused);
+        assert!(a13b_original_coordinates(&text,"a13b-fixture",&maps,&built,&refused,MAX_OUTPUT_WITNESSES).is_err(),"refusal leaked executions");
+        refused["retained_candidates"][0]["hypothetical_references"][0]["executions"]=json!([]);a13b_reseal(&mut refused);
+        let mapped=a13b_original_coordinates(&text,"a13b-fixture",&maps,&built,&refused,MAX_OUTPUT_WITNESSES).unwrap();
+        assert_eq!(mapped["status"],"unknown_resource_limit");assert_eq!(mapped["rows"],json!([]));assert_eq!(mapped["reference_hypotheses"],json!([]));
+    }
+    #[test]
+    fn a13b_rejects_jointly_omitted_named_and_direct_zero_witness_plans(){
+        let (text,maps,built)=a13b_remap_fixture();let (q,chart)=a13b_give_question("Amélie","girl");
+        let named=super::super::question_compiler::run_a13b(&built,"a13b-fixture",&q,&chart).unwrap();
+        let mut bad=named.clone();let h=&mut bad["retained_candidates"][0]["hypothetical_references"][0];
+        assert_eq!(h["executions"].as_array().unwrap().len(),2);
+        assert_eq!(h["executions"][1]["execution"]["answers"],json!([]));
+        h["executions"].as_array_mut().unwrap().pop();h["exact_binding_verifications"].as_array_mut().unwrap().pop();
+        h["exact_named_plan_census_verification"]["typed_plans"]=json!(1);bad["typed_plans_counted"]=json!(1);a13b_reseal(&mut bad);
+        assert!(a13b_original_coordinates(&text,"a13b-fixture",&maps,&built,&bad,MAX_OUTPUT_WITNESSES).is_err());
+        for (path,new) in [
+            ("/retained_candidates/0/hypothetical_references/0/exact_named_plan_census_verification/exact_plan_census_sha256",json!("bad")),
+            ("/retained_candidates/0/hypothetical_references/0/exact_named_plan_census_verification/known_positive_class_census_sha256",json!("bad")),
+            ("/retained_candidates/0/hypothetical_references/0/exact_binding_verifications/0/candidate_sha256",json!("bad")),
+            ("/typed_plans_counted",json!(1)),("/asserted_world_fact",json!(true)),("/uses_candidate_scores_for_semantic_choice",json!(true)),
+        ]{let mut bad=named.clone();*bad.pointer_mut(path).unwrap()=new;a13b_reseal(&mut bad);
+            assert!(a13b_original_coordinates(&text,"a13b-fixture",&maps,&built,&bad,MAX_OUTPUT_WITNESSES).is_err(),"accepted {path}");}
+        let q="Who gave a girl?";let v=|i|json!({"Var":i});let n=|s:&str|json!({"Name":s});
+        let chart=a13b_authored_chart(q,1,vec![a13b_atom("girl","",vec![v(3)]),a13b_atom("give",". agent",vec![v(1),n("?")]),a13b_atom("give",". theme",vec![v(1),v(3)])],true);
+        let direct=super::super::question_compiler::run_a13b(&built,"a13b-fixture",q,&chart).unwrap();
+        let es=direct["retained_candidates"][0]["executions"].as_array().unwrap();assert_eq!(es.len(),2);assert!(es.iter().all(|e|e["execution"]["answers"]==json!([])));
+        let mapped=a13b_original_coordinates(&text,"a13b-fixture",&maps,&built,&direct,MAX_OUTPUT_WITNESSES).unwrap();assert_eq!(mapped["rows"].as_array().unwrap().len(),2);
+        let mut bad=direct.clone();bad["retained_candidates"][0]["executions"].as_array_mut().unwrap().pop();a13b_reseal(&mut bad);
+        assert!(a13b_original_coordinates(&text,"a13b-fixture",&maps,&built,&bad,MAX_OUTPUT_WITNESSES).is_err());
+        bad["typed_plans_counted"]=json!(1);a13b_reseal(&mut bad);
+        assert!(a13b_original_coordinates(&text,"a13b-fixture",&maps,&built,&bad,MAX_OUTPUT_WITNESSES).is_err());
+    }
+    #[test]
+    fn a13b_rejects_swapped_identical_raw_sentence_occurrences(){
+        let (s,c)=a13b_give("Amélie","ring","girl");let ss=[s.clone(),s.clone()];let cc=[c.clone(),c];
+        let text=format!("  {s}   \n\n {s}  ");let a=text.find(&s).unwrap();let b=text.rfind(&s).unwrap();
+        let maps=vec![Mapping{original:a..a+s.len(),joined:0..s.len()},Mapping{original:b..b+s.len(),joined:s.len()+1..2*s.len()+1}];
+        let built=build_discourse_reference_candidates("a13b-fixture",&ss,&cc).unwrap();let (q,chart)=a13b_give_question("Amélie","girl");
+        let report=super::super::question_compiler::run_a13b(&built,"a13b-fixture",&q,&chart).unwrap();
+        assert!(a13b_original_coordinates(&text,"a13b-fixture",&maps,&built,&report,MAX_OUTPUT_WITNESSES).is_ok());
+        let mut swapped=maps.clone();swapped[0].original=maps[1].original.clone();swapped[1].original=maps[0].original.clone();
+        assert!(a13b_original_coordinates(&text,"a13b-fixture",&swapped,&built,&report,MAX_OUTPUT_WITNESSES).is_err());
+        let mut dup=maps.clone();dup[1].original=maps[0].original.clone();
+        assert!(a13b_original_coordinates(&text,"a13b-fixture",&dup,&built,&report,MAX_OUTPUT_WITNESSES).is_err());
+    }
+    #[test]
+    fn actual_a13b_named_reader_remains_conditional_and_rejects_unsupported_scope(){
+        let Some(p)=std::env::var_os("IDEA_A9_READER_SMOKE_DB")else{return};
+        let store=Store::open(&std::path::PathBuf::from(p)).unwrap();let before=store.book.clone();
+        let text="   Emma gave a book to a boy.  ";let q="What did Emma give to a boy?";
+        let got=store.a9_read_evidence_named_hypotheses(text,q).unwrap();
+        assert_eq!(got["status"],"conditional_a13b_witnesses","{got}");assert_eq!(got["verified_answers"],json!([]));
+        assert_eq!(got["identity_confirmed"],false);assert_eq!(got["final_answer_verified"],false);assert_eq!(got["world_commitment"],false);
+        let mapped=&got["a13b_conditional_original_coordinates"];
+        let r=&mapped["reference_hypotheses"][0]["original_reference_grounds"][0];assert_eq!(r["text"],"Emma");assert_eq!(r["start_byte"],3);
+        assert!(mapped["rows"].as_array().unwrap().iter().flat_map(|r|r["original_coordinate_answers"].as_array().unwrap()).any(|a|a["answer_spans"][0]["text"]=="a book"));
+        assert_eq!(got,store.a9_read_evidence_named_hypotheses(text,q).unwrap());
+        let blocked=store.a9_read_evidence_named_hypotheses("Emma gave a book to a boy. Emma did not give a coin to a boy.",q).unwrap();
+        assert_eq!(blocked["status"],"unsupported_passage","{blocked}");assert_eq!(blocked["verified_answers"],json!([]));assert!(blocked.get("a13b_conditional_execution").is_none());
+        assert_eq!(store.book,before,"A13b raw reader must not write graph records");
     }
     #[test]
     fn actual_registered_priors_ephemeral_reader(){
